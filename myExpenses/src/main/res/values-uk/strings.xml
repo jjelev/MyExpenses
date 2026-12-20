@@ -456,6 +456,7 @@
     <string name="transform_subcategory_to_main">Перетворити в основну категорію</string>
     <string name="preferences_week_start_day_title">Тиждень починається в</string>
     <string name="preferences_month_start_date_title">Місяць починається з</string>
+    <string name="preferences_year_start_date_title">Рік починається з</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">Періоди групування</string>
     <string name="exchange_rate">Курс обміну валюти</string>
@@ -527,10 +528,27 @@
     <string name="pref_webdav_timeout_title">WebDAV таймаут (у секундах)</string>
     <string name="sync_state_restored">Стан синхронізації відновлено для %d рахунків.</string>
     <string name="sync_state_could_not_be_restored">Стан синхронізації не вдалося відновити для %d рахунків.</string>
-    <string name="onboarding_ui_title">{app_name} пристосовується до ваших уподобань</string>
-    <string name="onboarding_data_title">Давайте налаштуємо ваш перший рахунок</string>
+    <string name="onboarding_step_1_title">Спочатку про головне</string>
+    <string name="onboarding_step_2_title">Зберігайте в безпеці</string>
+    <string name="onboarding_step_3_title">Налаштуйте свій гаманець</string>
+    <string name="onboarding_account_setup_intro">Створіть свій початковий рахунок нижче. Додаткові рахунки можна додати в будь-який час.</string>
     <string name="onboarding_restore_from_cloud">Відновити з хмарної синхронізації</string>
     <string name="onboarding_restore_from_local">Відновлення локального файлу резервної копії</string>
+    <string name="onboarding_welcome_title">Ласкаво просимо до %s</string>
+    <string name="onboarding_welcome_subtitle">100% приватні та локальні особисті фінанси</string>
+    <string name="onboarding_privacy_bullet_no_account">Реєстрація облікового запису або електронної пошти не потрібна</string>
+    <string name="onboarding_privacy_bullet_local_only">Ваші фінансові дані залишаються виключно на вашому пристрої</string>
+    <string name="onboarding_privacy_bullet_byoc">Необов\'язкова синхронізація з вашим власним хмарним сховищем (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Відновити резервну копію</string>
+    <string name="onboarding_path_sync_cloud">Синхронізувати з хмари</string>
+    <string name="onboarding_step_restore_title">Вибрати резервну копію</string>
+    <string name="onboarding_step_sync_title">Вибрати хмарне сховище</string>
+    <string name="onboarding_sqlcrypt_download_title">Завантажити модуль шифрування</string>
+    <string name="onboarding_sqlcrypt_download_message">Для шифрування бази даних потрібно завантажити модуль шифрування. Завантажити його зараз?</string>
+    <string name="onboarding_no_backups_found">Резервних копій не знайдено.</string>
+    <string name="onboarding_sync_accounts_available">Доступні рахунки для синхронізації.</string>
+    <string name="onboarding_no_sync_accounts_found">Рахунків для синхронізації не знайдено.</string>
+    <string name="onboarding_backups_available">Доступні резервні копії.</string>
     <string name="contributed_by">Внесок зроблено %s</string>
     <string name="pref_sync_notification_summary">Повідомляти про хід синхронізації</string>
     <string name="pref_debug_logging_summary">Записувати інформацію налагоджування в системний журнал</string>
@@ -642,6 +660,7 @@
     <string name="pref_security_export_passphrase_summary">Резервні копії будуть зашифровані за допомогою цієї фрази</string>
     <string name="backup_is_encrypted">Файл резервної копії зашифровано. Для розшифрування, потрібно ввести фразу-пароль.</string>
     <string name="backup_wrong_password">Файл резервної копії зашифровано іншим паролем.</string>
+    <string name="backup_error_passphrase_decryption">Не вдається розшифрувати збережену фразу-пароль резервної копії. Будь ласка, скиньте фразу-пароль у Налаштуваннях.</string>
     <string name="passphrase_for_synchronization">Введіть фразу пароль, якщо хочете, щоб дані на цьому сервері були зашифровані.</string>
     <string name="sync_backend_is_encrypted">Віддалений сервер зашифровано. Потрібно вказати фразу-пароль.</string>
     <string name="sync_backend_wrong_passphrase">Віддалений сервер зашифровано іншим паролем.</string>
@@ -1095,5 +1114,8 @@
     <string name="search_fts_help_or">кава OR чай: знаходить транзакції з кавою або чаєм</string>
     <string name="search_fts_help_phrase">\"кава та чай\": знаходить точну фразу «кава та чай»</string>
     <string name="search_fts_help_prefix">кав* : знаходить слова, що починаються на кав (наприклад, кава, кав\'ярня)</string>
+    <string name="search_fts_help_column">Використовуйте префікс, щоб обмежити пошук конкретним стовпцем (наприклад payee:сільпо, category:їжа, tag:робота). Доступні: \'comment\' (нотатки), \'payee\' (контрагент), \'category\' (категорія), \'tag\' (мітки), \'ref\' (номер посилання)</string>
+    <string name="search_fts_error_malformed">Неповний оператор пошуку або незакриті лапки</string>
     <string name="parent_category">Батьківська категорія</string>
+    <string name="inactive_accounts_tooltip_text">Облікові записи, позначені як неактивні, приховані зі списку облікових записів. Ви можете керувати ними або знову відобразити їх у %1$s &gt; %2$s.</string>
 </resources>

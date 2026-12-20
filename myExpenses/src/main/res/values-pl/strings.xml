@@ -459,6 +459,7 @@
     <string name="transform_subcategory_to_main">Przekształć w główną kategorię</string>
     <string name="preferences_week_start_day_title">Pierwszy dzień tygodnia</string>
     <string name="preferences_month_start_date_title">Miesiąc zaczyna się</string>
+    <string name="preferences_year_start_date_title">Rok zaczyna się</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">Okresy grupowania</string>
     <string name="exchange_rate">Kurs wymiany</string>
@@ -528,10 +529,27 @@
     <string name="pref_webdav_timeout_title">Limit czasu WebDAV (w sekundach)</string>
     <string name="sync_state_restored">Stan synchronizacji został przywrócony dla %d kont.</string>
     <string name="sync_state_could_not_be_restored">Nie można przywrócić stanu synchronizacji dla %d kont.</string>
-    <string name="onboarding_ui_title">{app_name} dostosowuje się do Twoich preferencji</string>
-    <string name="onboarding_data_title">Załóżmy swoje pierwsze konto</string>
+    <string name="onboarding_step_1_title">Najpierw najważniejsze</string>
+    <string name="onboarding_step_2_title">Zadbaj o bezpieczeństwo</string>
+    <string name="onboarding_step_3_title">Skonfiguruj swój portfel</string>
+    <string name="onboarding_account_setup_intro">Utwórz swoje pierwsze konto poniżej. Dodatkowe konta możesz dodać w dowolnym momencie.</string>
     <string name="onboarding_restore_from_cloud">Przywróć z synchronizowanej chmury</string>
     <string name="onboarding_restore_from_local">Przywróć lokalną kopię</string>
+    <string name="onboarding_welcome_title">Witamy w %s</string>
+    <string name="onboarding_welcome_subtitle">W 100% prywatne i lokalne finanse osobiste</string>
+    <string name="onboarding_privacy_bullet_no_account">Nie wymaga zakładania konta ani rejestracji e-mail</string>
+    <string name="onboarding_privacy_bullet_local_only">Twoje dane finansowe pozostają wyłącznie na Twoim urządzeniu</string>
+    <string name="onboarding_privacy_bullet_byoc">Opcjonalna synchronizacja z własną chmurą (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Przywróć kopię zapasową</string>
+    <string name="onboarding_path_sync_cloud">Synchronizuj z chmury</string>
+    <string name="onboarding_step_restore_title">Wybierz kopię zapasową</string>
+    <string name="onboarding_step_sync_title">Wybierz usługę w chmurze</string>
+    <string name="onboarding_sqlcrypt_download_title">Pobierz moduł szyfrowania</string>
+    <string name="onboarding_sqlcrypt_download_message">Szyfrowanie bazy danych wymaga pobrania modułu szyfrowania. Czy chcesz go teraz pobrać?</string>
+    <string name="onboarding_no_backups_found">Nie znaleziono kopii zapasowych.</string>
+    <string name="onboarding_sync_accounts_available">Dostępne są konta synchronizacji.</string>
+    <string name="onboarding_no_sync_accounts_found">Nie znaleziono kont synchronizacji.</string>
+    <string name="onboarding_backups_available">Dostępne są kopie zapasowe.</string>
     <string name="contributed_by">Wniesione przez %s</string>
     <string name="pref_sync_notification_summary">Powiadamiaj o postępie synchronizacji</string>
     <string name="pref_debug_logging_summary">Zapisuj informacje debugowania w dzienniku systemowym</string>
@@ -840,6 +858,7 @@
     <string name="debt_installment_pay">Płacę ratę w wysokości %s.</string>
     <string name="notifications_permission_required_planner"><i>{app_name}</i> potrzebuje uprawnień do wysyłania powiadomień o księgowaniu przyszłych transakcji.</string>
     <string name="backup_wrong_password">Plik kopii zapasowej wydaje się zaszyfrowany przy użyciu innego hasła.</string>
+    <string name="backup_error_passphrase_decryption">Zapisane hasło kopii zapasowej nie może zostać odszyfrowane. Zresetuj swoje hasło w Ustawieniach.</string>
     <string name="menu_tag">Tag</string>
     <string name="warning_delete_category_with_budget">Dla co najmniej jednej wybranej kategorii istnieją przydziały budżetowe, które również zostaną usunięte.</string>
     <string name="backup_save_to_sync_backend">Zapisz w %s</string>
@@ -1097,4 +1116,7 @@
         <item quantity="other">%d nieużywanych podmiotów zostanie usuniętych.</item>
     </plurals>
     <string name="pref_summary_gms_document_scanner">Użyj skanera dokumentów Usług Google Play z automatycznym przycinaniem i ulepszaniem tekstu</string>
+    <string name="pick_image_intent_chooser_title">Zawsze oferuj wybór aplikacji</string>
+    <string name="pref_title_gms_document_scanner">Użyj skanera dokumentów</string>
+    <string name="inactive_accounts_tooltip_text">Konta oznaczone jako nieaktywne są ukryte na liście kont. Możesz nimi zarządzać lub przywrócić ich widoczność w %1$s &gt; %2$s.</string>
 </resources>

@@ -426,6 +426,7 @@
     <string name="transform_subcategory_to_main">Chuyển đổi thành danh mục chính</string>
     <string name="preferences_week_start_day_title">Tuần bắt đầu vào</string>
     <string name="preferences_month_start_date_title">Tháng bắt đầu vào</string>
+    <string name="preferences_year_start_date_title">Năm bắt đầu vào</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">Chu kỳ gộp nhóm</string>
     <string name="exchange_rate">Tỷ giá</string>
@@ -495,10 +496,27 @@
     <string name="pref_webdav_timeout_title">Thời gian chờ WebDAV (tính bằng giây)</string>
     <string name="sync_state_restored">Trạng thái đồng bộ hóa đã được khôi phục cho %d tài khoản.</string>
     <string name="sync_state_could_not_be_restored">Không thể khôi phục trạng thái đồng bộ hóa cho %d tài khoản.</string>
-    <string name="onboarding_ui_title">{app_name} được thay đổi cho phù hợp với cài đặt của bạn</string>
-    <string name="onboarding_data_title">Hãy thiết lập tài khoản đầu tiên của bạn</string>
+    <string name="onboarding_step_1_title">Điều quan trọng trước tiên</string>
+    <string name="onboarding_step_2_title">Giữ an toàn cho dữ liệu</string>
+    <string name="onboarding_step_3_title">Thiết lập ví của bạn</string>
+    <string name="onboarding_account_setup_intro">Tạo tài khoản ban đầu của bạn bên dưới. Bạn có thể thêm các tài khoản khác bất cứ lúc nào.</string>
     <string name="onboarding_restore_from_cloud">Khôi phục từ bản đồng bộ trực tuyến</string>
     <string name="onboarding_restore_from_local">Khôi phục từ tập tin sao lưu trong máy</string>
+    <string name="onboarding_welcome_title">Chào mừng đến với %s</string>
+    <string name="onboarding_welcome_subtitle">Tài chính cá nhân 100% riêng tư &amp; ưu tiên lưu trữ cục bộ</string>
+    <string name="onboarding_privacy_bullet_no_account">Không cần đăng ký tài khoản hay email</string>
+    <string name="onboarding_privacy_bullet_local_only">Dữ liệu tài chính của bạn chỉ nằm duy nhất trên thiết bị của bạn</string>
+    <string name="onboarding_privacy_bullet_byoc">Tùy chọn đồng bộ hóa với bộ nhớ đám mây của riêng bạn (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Khôi phục bản sao lưu</string>
+    <string name="onboarding_path_sync_cloud">Đồng bộ hóa từ đám mây</string>
+    <string name="onboarding_step_restore_title">Chọn bản sao lưu</string>
+    <string name="onboarding_step_sync_title">Chọn dịch vụ đám mây</string>
+    <string name="onboarding_sqlcrypt_download_title">Tải xuống mô-đun mã hóa</string>
+    <string name="onboarding_sqlcrypt_download_message">Mã hóa cơ sở dữ liệu yêu cầu tải xuống mô-đun mã hóa. Bạn có muốn tải xuống ngay bây giờ không?</string>
+    <string name="onboarding_no_backups_found">Không tìm thấy bản sao lưu nào.</string>
+    <string name="onboarding_sync_accounts_available">Có sẵn tài khoản đồng bộ hóa.</string>
+    <string name="onboarding_no_sync_accounts_found">Không tìm thấy tài khoản đồng bộ hóa nào.</string>
+    <string name="onboarding_backups_available">Có sẵn bản sao lưu.</string>
     <string name="contributed_by">Đóng góp bởi %s</string>
     <string name="pref_sync_notification_summary">Thông báo về quá trình đồng bộ hoá</string>
     <string name="pref_debug_logging_summary">Ghi thông tin gỡ lỗi vào nhật ký hệ thống</string>
@@ -844,6 +862,7 @@
     <string name="pref_sync_changes_immediately_summary">Viết các thay đổi cục bộ ngay lập tức vào phần phụ trợ</string>
     <string name="synchronization_postponed">Đồng bộ hóa bị hoãn lại.</string>
     <string name="backup_wrong_password">Tệp sao lưu dường như được mã hóa bằng một cụm mật khẩu khác.</string>
+    <string name="backup_error_passphrase_decryption">Không thể giải mã cụm mật khẩu sao lưu đã lưu. Vui lòng đặt lại cụm mật khẩu của bạn trong Cài đặt.</string>
     <string name="passphrase_for_synchronization">Nhập cụm mật khẩu, nếu bạn muốn dữ liệu đồng bộ hóa trên chương trình phụ trợ này được mã hóa.</string>
     <string name="sync_backend_is_encrypted">Backend từ xa được mã hóa. Bạn cần chỉ định một cụm mật khẩu.</string>
     <string name="sync_backend_wrong_passphrase">Phụ trợ từ xa dường như được mã hóa bằng một cụm mật khẩu khác.</string>
@@ -1032,4 +1051,7 @@
     <string name="warning_unarchive">Kho lưu trữ sẽ được giải nén. Tất cả các giao dịch sẽ được chèn lại vào danh sách.</string>
     <string name="webui_download_no_data">Sau khi in, xuất hoặc tạo bản sao lưu trong ứng dụng, các tệp sẽ có sẵn tại đây để tải xuống.</string>
     <string name="pref_summary_gms_document_scanner">Sử dụng trình quét tài liệu Dịch vụ Google Play với tính năng tự động cắt và cải thiện văn bản</string>
+    <string name="pick_image_intent_chooser_title">Luôn đề xuất bộ chọn ứng dụng</string>
+    <string name="pref_title_gms_document_scanner">Sử dụng Trình quét tài liệu</string>
+    <string name="inactive_accounts_tooltip_text">Các tài khoản được đánh dấu là không hoạt động sẽ bị ẩn khỏi danh sách tài khoản. Bạn có thể quản lý hoặc hiển thị lại chúng trong %1$s &gt; %2$s.</string>
 </resources>

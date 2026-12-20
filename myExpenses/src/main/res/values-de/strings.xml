@@ -230,7 +230,7 @@
     <string name="pref_category_title_import">Import</string>
     <string name="pref_category_title_manage">Verwalten</string>
     <string name="pref_category_title_more_information">Mehr Information</string>
-    <string name="pref_category_title_ui">Benutzerschnittstelle</string>
+    <string name="pref_category_title_ui">Benutzeroberfläche</string>
     <string name="pref_contrib_purchase_title_upgrade">Schlüssel erweitern</string>
     <string name="pref_enter_licence_title">Schlüssel eingeben</string>
     <string name="pref_export_format_title">Datenformat</string>
@@ -515,10 +515,27 @@
     <string name="pref_webdav_timeout_title">WebDAV Zeitüberschreitung (in Sekunden)</string>
     <string name="sync_state_restored">Sync-Status wurde für %d Konten wiederhergestellt.</string>
     <string name="sync_state_could_not_be_restored">Sync-Status konnte für %d Konten nicht wiederhergestellt werden.</string>
-    <string name="onboarding_ui_title">{app_name} passt sich Ihren Vorlieben an</string>
-    <string name="onboarding_data_title">Lassen Sie uns Ihr erstes Konto einrichten</string>
+    <string name="onboarding_step_1_title">Das Wichtigste zuerst</string>
+    <string name="onboarding_step_2_title">Sicher aufbewahren</string>
+    <string name="onboarding_step_3_title">Ihre Geldbörse einrichten</string>
+    <string name="onboarding_account_setup_intro">Erstellen Sie unten Ihr erstes Konto. Weitere Konten können jederzeit hinzugefügt werden.</string>
     <string name="onboarding_restore_from_cloud">Wiederherstellung von Cloud-Synchronisation</string>
     <string name="onboarding_restore_from_local">Wiederherstellung einer lokalen Sicherungsdatei</string>
+    <string name="onboarding_welcome_title">Willkommen bei %s</string>
+    <string name="onboarding_welcome_subtitle">100 % private &amp; lokal gespeicherte persönliche Finanzen</string>
+    <string name="onboarding_privacy_bullet_no_account">Kein Konto und keine E-Mail-Registrierung erforderlich</string>
+    <string name="onboarding_privacy_bullet_local_only">Ihre Finanzdaten bleiben ausschließlich auf Ihrem Gerät</string>
+    <string name="onboarding_privacy_bullet_byoc">Optionale Synchronisierung mit Ihrem eigenen Cloud-Speicher (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Sicherung wiederherstellen</string>
+    <string name="onboarding_path_sync_cloud">Aus der Cloud synchronisieren</string>
+    <string name="onboarding_step_restore_title">Sicherung auswählen</string>
+    <string name="onboarding_step_sync_title">Cloud-Backend auswählen</string>
+    <string name="onboarding_sqlcrypt_download_title">Verschlüsselungsmodul herunterladen</string>
+    <string name="onboarding_sqlcrypt_download_message">Für die Verschlüsselung der Datenbank muss das Verschlüsselungsmodul heruntergeladen werden. Möchten Sie es jetzt herunterladen?</string>
+    <string name="onboarding_no_backups_found">Keine Sicherungen gefunden.</string>
+    <string name="onboarding_sync_accounts_available">Synchronisationskonten sind verfügbar.</string>
+    <string name="onboarding_no_sync_accounts_found">Keine Synchronisationskonten gefunden.</string>
+    <string name="onboarding_backups_available">Sicherungen sind verfügbar.</string>
     <string name="contributed_by">Beigetragen von %s</string>
     <string name="pref_sync_notification_summary">Über Fortschritt der Synchronisierung benachrichtigen</string>
     <string name="pref_debug_logging_summary">Debugging-Informationen in das Systemprotokoll schreiben</string>
@@ -629,6 +646,7 @@
     <string name="pref_security_export_passphrase_summary">Sicherungsdateien werden mit dieser Passphrase verschlüsselt</string>
     <string name="backup_is_encrypted">Die Sicherungsdatei ist verschlüsselt. Um diese zu entschlüsseln, müssen Sie deren Passphrase angeben.</string>
     <string name="backup_wrong_password">Die Sicherungsdatei scheint mit einer anderen Passphrase verschlüsselt zu sein.</string>
+    <string name="backup_error_passphrase_decryption">Die gespeicherte Passphrase für Sicherungen kann nicht entschlüsselt werden. Bitte setzen Sie Ihre Passphrase in den Einstellungen zurück.</string>
     <string name="passphrase_for_synchronization">Geben Sie eine Passphrase ein, wenn die Synchronisationsdaten in diesem Backend verschlüsselt werden sollen.</string>
     <string name="sync_backend_is_encrypted">Das Backend ist verschlüsselt. Sie müssen eine Passphrase angeben.</string>
     <string name="sync_backend_wrong_passphrase">Das Backend scheint mit einer anderen Passphrase verschlüsselt zu sein.</string>
@@ -1095,4 +1113,8 @@
     <string name="search_fts_error_malformed">Unvollständiger Suchoperator oder nicht übereinstimmende Anführungszeichen</string>
     <string name="parent_category">Übergeordnete Kategorie</string>
     <string name="pref_summary_gms_document_scanner">Dokumentenscanner der Google Play-Dienste mit automatischem Zuschneiden und Textverbesserung verwenden</string>
+    <string name="pick_image_intent_chooser_title">Immer App-Auswahl anbieten</string>
+    <string name="pref_title_gms_document_scanner">Dokumentenscanner verwenden</string>
+    <string name="preferences_year_start_date_title">Jahr beginnt am</string>
+    <string name="inactive_accounts_tooltip_text">Als inaktiv gekennzeichnete Konten werden in der Kontoliste ausgeblendet. Sie können diese unter %1$s &gt; %2$s verwalten oder wieder einblenden.</string>
 </resources>

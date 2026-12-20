@@ -43,7 +43,7 @@ import java.time.LocalDate
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.activity.BalanceSheetOptions
 import org.totschnig.myexpenses.activity.BalanceSheetViewInner
-import org.totschnig.myexpenses.compose.TEST_TAG_FAB_ACCOUNTS
+import org.totschnig.myexpenses.compose.TestTags
 import org.totschnig.myexpenses.compose.main.AppEvent
 import org.totschnig.myexpenses.compose.main.AppEventHandler
 import org.totschnig.myexpenses.compose.main.FloatingActionButtonMenu
@@ -81,6 +81,11 @@ fun AccountsScreen(
 
     val canCreatePortfolio by viewModel.canCreatePortfolio.collectAsState()
     val premiumNudgeDismissed by viewModel.premiumNudgeDismissed.asState()
+    val inactiveTooltipDismissed by viewModel.inactiveAccountTooltipDismissed.asState()
+    val hasInactiveAccounts by viewModel.hasInactiveAccounts.collectAsState()
+    val showInactiveTooltip = hasInactiveAccounts && !inactiveTooltipDismissed
+    val dynamicExchangeRatesPerAccount by
+        viewModel.dynamicExchangeRatesPerAccount.collectAsState(true)
 
     fun navigateToAccount(id: Long) {
         viewModel.selectAccount(id)
@@ -123,7 +128,13 @@ fun AccountsScreen(
                                 onSort = { onEvent(AppEvent.Sort) }
                             )
 
-                            ManageEntitiesMenu(onEvent)
+                            ManageEntitiesMenu(
+                                onEvent = onEvent,
+                                showInactiveTooltip = showInactiveTooltip,
+                                onDismissInactiveTooltip = {
+                                    viewModel.dismissInactiveAccountTooltip()
+                                }
+                            )
                         }
 
                         AccountsScreenTab.BALANCE_SHEET -> {
@@ -146,7 +157,7 @@ fun AccountsScreen(
         bottomBar = bottomBar,
         floatingActionButton = {
             FloatingActionButtonMenu(
-                modifier = Modifier.testTag(TEST_TAG_FAB_ACCOUNTS),
+                modifier = Modifier.testTag(TestTags.Accounts.FAB),
                 primaryAction = Action.AddAccount,
                 actions = listOf(Action.AddAccount, Action.AddPortfolio),
                 onAction = { action ->
@@ -223,7 +234,8 @@ fun AccountsScreen(
                 bankIcon = bankIcon,
                 showPremiumNudge = !canCreatePortfolio && !premiumNudgeDismissed,
                 onUpgrade = { onEvent(AppEvent.ShowUpgrade(ContribFeature.PORTFOLIO)) },
-                onDismissPremiumNudge = viewModel::dismissPremiumNudge
+                onDismissPremiumNudge = viewModel::dismissPremiumNudge,
+                isDynamicExchangeRatesPerAccount = dynamicExchangeRatesPerAccount
             )
         }
     }

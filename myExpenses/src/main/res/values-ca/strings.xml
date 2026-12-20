@@ -383,7 +383,26 @@
     <string name="progress_dialog_checking_sync_backend">Verificant sistema de servei</string>
     <string name="sync_io_error_cannot_connect">Impossible connectar amb la sincronització a sistema de servei.</string>
     <string name="synchronization_end_success_none">No hi ha canvis per sincronitzar.</string>
+    <string name="onboarding_step_1_title">El més important primer</string>
+    <string name="onboarding_step_2_title">Mantingueu-ho segur</string>
+    <string name="onboarding_step_3_title">Configureu la vostra cartera</string>
+    <string name="onboarding_account_setup_intro">Creeu el vostre compte inicial a continuació. Podeu afegir comptes addicionals en qualsevol moment.</string>
     <string name="onboarding_restore_from_local">Restaurar des de còpia de seguretat local</string>
+    <string name="onboarding_welcome_title">Us donem la benvinguda a %s</string>
+    <string name="onboarding_welcome_subtitle">Finances personals 100% privades i locals</string>
+    <string name="onboarding_privacy_bullet_no_account">No cal registrar cap compte ni correu electrònic</string>
+    <string name="onboarding_privacy_bullet_local_only">Les vostres dades financeres romanen exclusivament al vostre dispositiu</string>
+    <string name="onboarding_privacy_bullet_byoc">Sincronització opcional amb el vostre propi emmagatzematge al núvol (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Restaura una còpia de seguretat</string>
+    <string name="onboarding_path_sync_cloud">Sincronitza des del núvol</string>
+    <string name="onboarding_step_restore_title">Tria la còpia de seguretat</string>
+    <string name="onboarding_step_sync_title">Tria el servidor al núvol</string>
+    <string name="onboarding_sqlcrypt_download_title">Baixa el mòdul d\'encriptació</string>
+    <string name="onboarding_sqlcrypt_download_message">Encriptar la base de dades requereix baixar el mòdul d\'encriptació. Voleu baixar-lo ara?</string>
+    <string name="onboarding_no_backups_found">No s\'ha trobat cap còpia de seguretat.</string>
+    <string name="onboarding_sync_accounts_available">Hi ha comptes de sincronització disponibles.</string>
+    <string name="onboarding_no_sync_accounts_found">No s\'ha trobat cap compte de sincronització.</string>
+    <string name="onboarding_backups_available">Hi ha còpies de seguretat disponibles.</string>
     <string name="contributed_by">Contribució de %s</string>
     <string name="plan_custom_recurrence_info">Siuplau desi la plantilla. abans. S\'obrirà el projecte a l\'aplicació de calendari on podrà configurar una reaparició personalitzada.</string>
     <string name="button_validate">Valida</string>
@@ -434,8 +453,6 @@
     <string name="sync_database_error">Un error a la base de dades s\'ha produït durant la sincronització.</string>
     <string name="sync_io_exception_unlocking">Error mentre s\'eliminava el bloqueig del sistema de servei remot.</string>
     <string name="onboarding_restore_from_cloud">Restaurar des de sincronització al núvol</string>
-    <string name="onboarding_ui_title">{app_name} s\'adapta a les vostres preferències</string>
-    <string name="onboarding_data_title">Configurem el vostre primer compte</string>
     <string name="pref_sync_notification_summary">Notifica el progrés de sincronització</string>
     <string name="pref_debug_logging_summary">Escriu informació de depuració al registre del sistema</string>
     <string name="eu_vat_info">Per residents a l\'Unió Europea, els preus apareixen sense IVA.</string>
@@ -539,6 +556,7 @@
     <string name="pref_custom_decimal_format_summary">Si no us satisfà el format per defecte de la llengua, el podeu adaptar. Deixi en blanc per restaurar el format per defecte.</string>
     <string name="calendar_permission_required"><i>{app_name}</i> necessita permís per accedir al vostre calendari per tal de crear-hi projectes en un futur o bé transaccions recurrents.</string>
     <string name="preferences_month_start_date_title">El mes comença en</string>
+    <string name="preferences_year_start_date_title">L\'any comença en</string>
     <string name="paypal_callback_info">La vostra transacció s\'ha completat, un rebut de la vostra compra s\'ha enviat al vostre correu electrònic. Pots entrar al compte a www.paypal.com per veure més detalls de la transacció.</string>
     <string name="crash_dialog_text">Un error inesperat s\'ha produït fent que l\'aplicació s\'aturi. Siusplau ajudi\'ns a solucionar-ho enviant-nos les dades de l\'error, si ho vol fer toqui OK.</string>
     <string name="dialog_confirm_sync_unlink">Si desemparella aquest compte de %s, la sincronització es perd. Emparellar de nou més tard requereix executar una sincronització completa.</string>
@@ -610,6 +628,7 @@
     <string name="roadmap_vote">Votar full de ruta</string>
     <string name="warning_account_for_transaction_is_closed">Com a mínim una de les següents transaccions no pot ser editada:</string>
     <string name="backup_wrong_password">La còpia de seguretat sembla encriptada amb una contrasenya diferent.</string>
+    <string name="backup_error_passphrase_decryption">No es pot desencriptar la contrasenya de còpia de seguretat desada. Si us plau, restabliu la contrasenya a Configuració.</string>
     <string name="pref_exchange_rates_api_key_summary">Siusplau registri un compte gratuït a %s i proveeixi la seva App ID</string>
     <string name="budget_onetime">Un cop</string>
     <string name="content_description_download_exchange_rate">Descarregar tipus de canvi</string>
@@ -944,17 +963,17 @@
     <string name="pref_ui_home_screen_shortcuts_show_new_balance_title">Mostra el nou saldo després de desar la transacció</string>
     <string name="print_configuration_empty">Afegiu almenys un camp per imprimir.</string>
     <plurals name="import_prices_success_message">
-            <item quantity="one">S\'han trobat dades vàlides en %d línia.</item>
-            <item quantity="other">S\'han trobat dades vàlides en %d línies.</item>
-        </plurals>
+        <item quantity="one">S\'han trobat dades vàlides en %d línia.</item>
+        <item quantity="other">S\'han trobat dades vàlides en %d línies.</item>
+    </plurals>
     <plurals name="import_prices_failure_message">
-            <item quantity="one">No s\'ha pogut processar %d línia.</item>
-            <item quantity="other">No s\'han pogut processar %d línies.</item>
-        </plurals>
+        <item quantity="one">No s\'ha pogut processar %d línia.</item>
+        <item quantity="other">No s\'han pogut processar %d línies.</item>
+    </plurals>
     <plurals name="import_trades_missing_assets_message">
-            <item quantity="one">%1$d línia fa referència a actius desconeguts: %2$s.</item>
-            <item quantity="other">%1$d línies fan referència a actius desconeguts: %2$s.</item>
-        </plurals>
+        <item quantity="one">%1$d línia fa referència a actius desconeguts: %2$s.</item>
+        <item quantity="other">%1$d línies fan referència a actius desconeguts: %2$s.</item>
+    </plurals>
     <string name="confirm_process_file_message">Esteu segur que voleu importar els preus de \'%1$s\' des de \'%2$s\'? Els nous preus poden afectar els imports equivalents existents.</string>
     <string name="warning_expense_category_credit">Esteu assignant una categoria de despesa a una transacció d\'ingrés. Com a conseqüència, la transacció reduirà la suma de les vostres despeses i, per defecte, es mostrarà en vermell.</string>
     <string name="warning_income_category_debit">Esteu assignant una categoria d\'ingrés a una transacció de despesa. Com a conseqüència, la transacció reduirà la suma dels vostres ingressos i, per defecte, es mostrarà en verd.</string>
@@ -966,9 +985,9 @@
     <string name="parent_category">Categoria mare</string>
     <string name="category_description_base">%1$s, nivell %2$d</string>
     <plurals name="category_description_children_suffix">
-            <item quantity="one">, conté una subcategoria de nivell %2$d.</item>
-            <item quantity="other">, conté %1$d subcategories de nivell %2$d.</item>
-        </plurals>
+        <item quantity="one">, conté una subcategoria de nivell %2$d.</item>
+        <item quantity="other">, conté %1$d subcategories de nivell %2$d.</item>
+    </plurals>
     <string name="edit_account_type">Edita el tipus de compte</string>
     <string name="new_account_type">Nou tipus de compte</string>
     <string name="pref_print_layout_summary">Configura l\'amplada i la composició de les columnes</string>
@@ -983,9 +1002,9 @@
     <string name="select_accounts_for_flag">Selecciona els comptes per al marcador %s</string>
     <string name="menu_cleanup">Neteja</string>
     <plurals name="warning_cleanup_parties">
-            <item quantity="one">S\'eliminarà %d tercer no utilitzat.</item>
-            <item quantity="other">S\'eliminaran %d tercers no utilitzats.</item>
-        </plurals>
+        <item quantity="one">S\'eliminarà %d tercer no utilitzat.</item>
+        <item quantity="other">S\'eliminaran %d tercers no utilitzats.</item>
+    </plurals>
     <string name="show_invisible">Comptes ocults</string>
     <string name="show_zero">Comptes amb saldo zero</string>
     <string name="content_description_clear_party">Esborra el tercer seleccionat</string>
@@ -1030,4 +1049,7 @@
     <string name="single_pane_view">Panell únic</string>
     <string name="split_pane_view">Vista dividida</string>
     <string name="pref_summary_gms_document_scanner">Utilitza el escàner de documents de Google Play Services amb retallat automàtic i millora de text</string>
+    <string name="pick_image_intent_chooser_title">Ofereix sempre el selector d\'aplicacions</string>
+    <string name="pref_title_gms_document_scanner">Utilitza l\'escàner de documents</string>
+    <string name="inactive_accounts_tooltip_text">Els comptes marcats com a inactius s\'oculten de la llista de comptes. Podeu gestionar-los o tornar-los a mostrar a %1$s &gt; %2$s.</string>
 </resources>

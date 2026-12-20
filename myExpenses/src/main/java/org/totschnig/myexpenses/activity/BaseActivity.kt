@@ -417,6 +417,9 @@ abstract class BaseActivity :
         }
     }
 
+    @CallSuper
+    open fun onFeatureError(throwable: Throwable, feature: Feature? = null) {}
+
     fun harmonizeColors() {
         HarmonizedColors.applyToContextIfAvailable(
             this,
@@ -449,7 +452,6 @@ abstract class BaseActivity :
             enableEdgeToEdge()
         }
         with(injector) {
-            inject(ocrViewModel)
             inject(featureViewModel)
             inject(baseViewModel)
         }
@@ -499,6 +501,7 @@ abstract class BaseActivity :
                             report(this)
                             message?.let { showSnackBar(it) }
                         }
+                        onFeatureError(featureState.throwable, featureState.feature)
                     }
 
                     is FeatureViewModel.FeatureState.LanguageLoading -> showSnackBar(
@@ -516,6 +519,7 @@ abstract class BaseActivity :
             }
         )
         super.onCreate(savedInstanceState)
+        injector.inject(ocrViewModel)
         tracker.init(this, licenceHandler.licenceStatus)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -534,6 +538,20 @@ abstract class BaseActivity :
                             it == BaseFunctionalityViewModel.Scheme.HTTPS
                         ) {
                             showDismissibleSnackBar("HTTP PUT completed successfully.", callback)
+                        }
+                    }
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ocrViewModel.preparedCaptureResult.collect { result ->
+                    result?.let {
+                        ocrViewModel.clearPreparedCaptureResult()
+                        it.onSuccess { uri ->
+                            ocrViewModel.showPreview(uri, supportFragmentManager)
+                        }.onFailure { throwable ->
+                            if (throwable is Exception) processImageCaptureError(throwable)
                         }
                     }
                 }
@@ -745,6 +763,7 @@ abstract class BaseActivity :
                 PrefKey.DB_SAFE_MODE,
                 PrefKey.GROUP_MONTH_STARTS,
                 PrefKey.GROUP_WEEK_STARTS,
+                PrefKey.GROUP_YEAR_STARTS,
                 PrefKey.HOME_CURRENCY,
                 PrefKey.PROTECTION_ALLOW_SCREENSHOT,
                 PrefKey.PROTECTION_DEVICE_LOCK_SCREEN,
@@ -1174,12 +1193,12 @@ abstract class BaseActivity :
             requireApplication().setUserPreferredLocale(
                 AppCompatDelegate.getApplicationLocales()[0]
             )
+            DatabaseConstants.buildLocalized(
+                getLocale(),
+                this,
+                prefHandler
+            )
         }
-        DatabaseConstants.buildLocalized(
-            getLocale(),
-            this,
-            prefHandler
-        )
     }
 
     fun deleteFailureMessage(message: String?) =
@@ -1721,9 +1740,12 @@ abstract class BaseActivity :
             builder.setInsets(
                 WindowInsetsCompat.Type.displayCutout(),
                 Insets.of(
-                    if (scrollsHorizontally) displayCutoutInsets.left else 0, // Left consumed by 'v'
-                    if (drawToTopEdge) displayCutoutInsets.top else 0, // Top consumed by 'v'),
-                    if (scrollsHorizontally) displayCutoutInsets.right else 0, // Right consumed by 'v'
+                    // Left consumed by 'v'
+                    if (scrollsHorizontally) displayCutoutInsets.left else 0,
+                    // Top consumed by 'v'
+                    if (drawToTopEdge) displayCutoutInsets.top else 0,
+                    // Right consumed by 'v'
+                    if (scrollsHorizontally) displayCutoutInsets.right else 0,
                     0
                 )
             )
@@ -1733,7 +1755,8 @@ abstract class BaseActivity :
             builder.setInsets(
                 WindowInsetsCompat.Type.ime(),
                 Insets.of(
-                    imeInsets.left, // IME usually doesn't have horizontal insets, but preserve if they exist
+                    // IME usually doesn't have horizontal insets, but preserve if they exist
+                    imeInsets.left,
                     imeInsets.top,
                     imeInsets.right,
                     0 // Bottom IME inset consumed by 'v'

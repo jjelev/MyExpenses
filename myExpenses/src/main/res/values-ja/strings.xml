@@ -431,6 +431,7 @@
     <string name="transform_subcategory_to_main">主分類に変換</string>
     <string name="preferences_week_start_day_title">週の開始日</string>
     <string name="preferences_month_start_date_title">月の開始日</string>
+    <string name="preferences_year_start_date_title">年の開始日</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">期間のグループ化</string>
     <string name="exchange_rate">為替レート</string>
@@ -502,10 +503,27 @@
     <string name="pref_webdav_timeout_title">WebDAVタイムアウト（秒）</string>
     <string name="sync_state_restored">%d アカウントの同期状態が復元されました。</string>
     <string name="sync_state_could_not_be_restored">%d のアカウントで同期状態を復元できませんでした。</string>
-    <string name="onboarding_ui_title">{app_name}はあなたのお好みに適応します</string>
-    <string name="onboarding_data_title">最初のアカウントを設定しましょう</string>
+    <string name="onboarding_step_1_title">まずは基本から</string>
+    <string name="onboarding_step_2_title">安全に保護する</string>
+    <string name="onboarding_step_3_title">ウォレットを設定</string>
+    <string name="onboarding_account_setup_intro">以下から最初のアカウントを作成してください。追加のアカウントはいつでも作成できます。</string>
     <string name="onboarding_restore_from_cloud">クラウド同期から復元</string>
     <string name="onboarding_restore_from_local">ローカルのバックアップファイルを復元</string>
+    <string name="onboarding_welcome_title">%s へようこそ</string>
+    <string name="onboarding_welcome_subtitle">100% プライベート＆ローカルファーストの個人家計管理</string>
+    <string name="onboarding_privacy_bullet_no_account">アカウント登録やメールアドレスの登録は不要</string>
+    <string name="onboarding_privacy_bullet_local_only">あなたの財務データはお使いの端末内にのみ保存されます</string>
+    <string name="onboarding_privacy_bullet_byoc">ご自身のクラウドストレージとの任意同期 (WebDAV、Nextcloud、Drive、Dropbox)</string>
+    <string name="onboarding_path_restore_backup">バックアップを復元</string>
+    <string name="onboarding_path_sync_cloud">クラウドから同期</string>
+    <string name="onboarding_step_restore_title">バックアップを選択</string>
+    <string name="onboarding_step_sync_title">クラウドバックエンドを選択</string>
+    <string name="onboarding_sqlcrypt_download_title">暗号化モジュールをダウンロード</string>
+    <string name="onboarding_sqlcrypt_download_message">データベースを暗号化するには暗号化モジュールをダウンロードする必要があります。今すぐダウンロードしますか？</string>
+    <string name="onboarding_no_backups_found">バックアップが見つかりませんでした。</string>
+    <string name="onboarding_sync_accounts_available">同期アカウントが利用可能です。</string>
+    <string name="onboarding_no_sync_accounts_found">同期アカウントが見つかりませんでした。</string>
+    <string name="onboarding_backups_available">バックアップが利用可能です。</string>
     <string name="contributed_by">貢献者 %s</string>
     <string name="pref_sync_notification_summary">同期の進行状況を通知する</string>
     <string name="pref_debug_logging_summary">システムログにデバッグ情報を書き込む</string>
@@ -615,6 +633,7 @@
     <string name="pref_security_export_passphrase_summary">このパスフレーズでバックアップが暗号化されます</string>
     <string name="backup_is_encrypted">バックアップファイルが暗号化されます。復号化するには、パスフレーズを指定する必要があります。</string>
     <string name="backup_wrong_password">バックアップファイルは違うパスフレーズで暗号化されているようです。</string>
+    <string name="backup_error_passphrase_decryption">保存されたバックアップのパスフレーズを復号できません。設定でパスフレーズを再設定してください。</string>
     <string name="passphrase_for_synchronization">このバックエンドで暗号化して同期したい場合は、パスフレーズを入力してください。</string>
     <string name="sync_backend_is_encrypted">リモートバックエンドが暗号化されます。パスフレーズを指定する必要があります。</string>
     <string name="sync_backend_wrong_passphrase">リモートバックエンドは違うパスフレーズで暗号化されているようです。</string>
@@ -820,24 +839,24 @@
     <string name="debts">債務・債権</string>
     <string name="warning_party_delete_debt">この取引先を削除すると、関連する債務も削除されます。</string>
     <plurals name="debt_mapped_transactions">
-            <item quantity="other">債務 %1$s には %2$d 件の取引が関連付けられています。</item>
-        </plurals>
+        <item quantity="other">債務 %1$s には %2$d 件の取引が関連付けられています。</item>
+    </plurals>
     <string name="object_sealed_debt">オブジェクトは完了した債務を参照しています。</string>
     <string name="title_activity_debt_overview">債務概要</string>
     <string name="cb_label_merge_accounts">勘定を統合</string>
     <string name="pref_mlkit_script_title">MlKit 用スクリプト</string>
     <plurals name="import_categories_icons_updated">
-            <item quantity="other">%1$d 個の分類のアイコンが更新されました。</item>
-        </plurals>
+        <item quantity="other">%1$d 個の分類のアイコンが更新されました。</item>
+    </plurals>
     <string name="setup_completed">セットアップ完了</string>
     <string name="menu_parent_category_selection">短押しで親分類を選択</string>
     <string name="purge_backups">以下の古いバックアップが削除されます:</string>
     <plurals name="purge_backup_success">
-            <item quantity="other">%d 件の古いバックアップが削除されました。</item>
-        </plurals>
+        <item quantity="other">%d 件の古いバックアップが削除されました。</item>
+    </plurals>
     <plurals name="purge_backup_failure">
-            <item quantity="other">%d 件の古いバックアップを削除できませんでした。</item>
-        </plurals>
+        <item quantity="other">%d 件の古いバックアップを削除できませんでした。</item>
+    </plurals>
     <string name="pref_purge_backup_keep_title">保持する最新バックアップの最大数</string>
     <string name="pref_purge_backup_require_confirmation_summary">ファイルを削除する前に確認メッセージを表示</string>
     <string name="pref_debug_logging_share_summary">ログファイルを共有</string>
@@ -948,12 +967,12 @@
     <string name="recalculate_equivalent_amounts_warning">適切な保存済み為替レートが利用可能な場合、換算額が (再) 計算されます。</string>
     <string name="full_text_search">全文検索</string>
     <string name="search_full_text">すべてのフィールドを検索</string>
-    <string name="search_fts_help_and">coffee tea : 「coffee」と「tea」の両方を含む取引を検索</string>
-    <string name="search_fts_help_not">coffee -tea : 「coffee」を含み「tea」を含まない取引を検索</string>
-    <string name="search_fts_help_or">coffee OR tea : 「coffee」または「tea」のいずれかを含む取引を検索</string>
-    <string name="search_fts_help_phrase">\"coffee and tea\" : 完全一致フレーズ \"coffee and tea\" を検索</string>
-    <string name="search_fts_help_prefix">coff* : coff で始まる単語を検索 (例: coffee, coffeeshop)</string>
-    <string name="search_fts_help_column">プレフィックスを使用して検索を特定列に制限 (例: payee:walmart, category:food, tag:work)。利用可能: \'comment\' (メモ), \'payee\' (取引先), \'category\' (分類), \'tag\' (タグ), \'ref\' (参照番号)</string>
+    <string name="search_fts_help_and">コーヒー お茶 : 「コーヒー」と「お茶」の両方を含む取引を検索</string>
+    <string name="search_fts_help_not">コーヒー -お茶 : 「コーヒー」を含み「お茶」を含まない取引を検索</string>
+    <string name="search_fts_help_or">コーヒー OR お茶 : 「コーヒー」または「お茶」のいずれかを含む取引を検索</string>
+    <string name="search_fts_help_phrase">\"コーヒーとお茶\" : 完全一致フレーズ \"コーヒーとお茶\" を検索</string>
+    <string name="search_fts_help_prefix">コーヒー* : 「コーヒー」で始まる単語を検索 (例: コーヒー, コーヒーショップ)</string>
+    <string name="search_fts_help_column">プレフィックスを使用して検索を特定列に制限 (例: payee:イオン, category:食費, tag:仕事)。利用可能: \'comment\' (メモ), \'payee\' (取引先), \'category\' (分類), \'tag\' (タグ), \'ref\' (参照番号)</string>
     <string name="search_fts_error_malformed">検索演算子が不完全か、引用符が一致していません</string>
     <string name="account_closed">閉鎖済み勘定</string>
     <string name="mark_as_cleared">消込済としてマーク</string>
@@ -966,14 +985,14 @@
     <string name="pref_ui_home_screen_shortcuts_show_new_balance_title">取引保存後に新しい残高を表示</string>
     <string name="print_configuration_empty">印刷するフィールドを少なくとも1つ追加してください。</string>
     <plurals name="import_prices_success_message">
-            <item quantity="other">%d 行目に有効なデータが見つかりました。</item>
-        </plurals>
+        <item quantity="other">%d 行目に有効なデータが見つかりました。</item>
+    </plurals>
     <plurals name="import_prices_failure_message">
-            <item quantity="other">%d 行を処理できませんでした。</item>
-        </plurals>
+        <item quantity="other">%d 行を処理できませんでした。</item>
+    </plurals>
     <plurals name="import_trades_missing_assets_message">
-            <item quantity="other">%1$d 行が不明な資産を参照しています: %2$s。</item>
-        </plurals>
+        <item quantity="other">%1$d 行が不明な資産を参照しています: %2$s。</item>
+    </plurals>
     <string name="confirm_process_file_message">\'%2$s\' から \'%1$s\' の価格をインポートしてもよろしいですか? 新しい価格は既存の換算額に影響を与える可能性があります。</string>
     <string name="warning_expense_category_credit">収入取引に支出分類を割り当てようとしています。その結果、この取引は支出合計を減少させ、デフォルトでは赤字で表示されます。</string>
     <string name="warning_income_category_debit">支出取引に収入分類を割り当てようとしています。その結果、この取引は収入合計を減少させ、デフォルトでは緑字で表示されます。</string>
@@ -985,8 +1004,8 @@
     <string name="parent_category">親分類</string>
     <string name="category_description_base">%1$s、レベル %2$d</string>
     <plurals name="category_description_children_suffix">
-            <item quantity="other">、レベル %2$d の副分類が %1$d 個含まれています。</item>
-        </plurals>
+        <item quantity="other">、レベル %2$d の副分類が %1$d 個含まれています。</item>
+    </plurals>
     <string name="edit_account_type">勘定種類を編集</string>
     <string name="new_account_type">新しい勘定種類</string>
     <string name="pref_print_layout_summary">列の幅と構成を設定</string>
@@ -1001,8 +1020,8 @@
     <string name="select_accounts_for_flag">フラグ %s の勘定を選択</string>
     <string name="menu_cleanup">クリーンアップ</string>
     <plurals name="warning_cleanup_parties">
-            <item quantity="other">%d 件の未使用の取引先が削除されます。</item>
-        </plurals>
+        <item quantity="other">%d 件の未使用の取引先が削除されます。</item>
+    </plurals>
     <string name="show_invisible">非表示の勘定</string>
     <string name="show_zero">残高ゼロの勘定</string>
     <string name="content_description_clear_party">選択した取引先をクリア</string>
@@ -1047,4 +1066,7 @@
     <string name="single_pane_view">単一ペイン</string>
     <string name="split_pane_view">分割表示</string>
     <string name="pref_summary_gms_document_scanner">自動トリミングとテキスト補正機能を備えたGoogle Play開発者サービスのドキュメントスキャナーを使用する</string>
+    <string name="pick_image_intent_chooser_title">常にアプリ選択を表示</string>
+    <string name="pref_title_gms_document_scanner">ドキュメントスキャナーを使用</string>
+    <string name="inactive_accounts_tooltip_text">非アクティブとしてフラグが立てられた口座は口座リストから非表示になります。%1$s &gt; %2$s で管理または再表示できます。</string>
 </resources>

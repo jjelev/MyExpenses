@@ -1,8 +1,11 @@
 package org.totschnig.myexpenses.retrofit
 
 import com.google.common.truth.Truth
+import java.time.LocalDate
+import javax.net.SocketFactory
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
@@ -11,13 +14,11 @@ import org.totschnig.myexpenses.BuildConfig
 import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.di.DaggerAppComponent
 import org.totschnig.myexpenses.di.NetworkModule
-import java.time.LocalDate
-import javax.net.SocketFactory
 
 @RunWith(RobolectricTestRunner::class)
 class ExchangeRateServiceTest {
     private val service: ExchangeRateService = DaggerAppComponent.builder()
-        .networkModule(object: NetworkModule() {
+        .networkModule(object : NetworkModule() {
             override fun provideSocketFactory() = SocketFactory.getDefault()
         })
         .applicationContext(mock(MyApplication::class.java))
@@ -49,6 +50,7 @@ class ExchangeRateServiceTest {
     }
 
     @Test
+    @Ignore("CoinApi does not provide free credits for testing")
     fun coinApiIsAlive() {
         Assume.assumeFalse(BuildConfig.COIN_API_API_KEY.isEmpty())
         runBlocking {
@@ -64,11 +66,15 @@ class ExchangeRateServiceTest {
         }
     }
 
-
     @Test
     fun frankfurterLatest() {
         runBlocking {
-            val rates = service.getLatest(ExchangeRateApi.Frankfurter, null, "EUR", listOf("AUD", "GBP", "CHF"))
+            val rates = service.getLatest(
+                ExchangeRateApi.Frankfurter,
+                null,
+                "EUR",
+                listOf("AUD", "GBP", "CHF")
+            )
             Truth.assertThat(rates.second).hasSize(3)
             println(rates.second.joinToString())
         }
@@ -78,17 +84,28 @@ class ExchangeRateServiceTest {
     fun openExchangeRateLatest() {
         Assume.assumeFalse(BuildConfig.OPEN_EXCHANGE_RATES_API_KEY.isEmpty())
         runBlocking {
-            val rates = service.getLatest(ExchangeRateApi.OpenExchangeRates, BuildConfig.OPEN_EXCHANGE_RATES_API_KEY, "EUR", listOf("AUD", "GBP", "CHF"))
+            val rates = service.getLatest(
+                ExchangeRateApi.OpenExchangeRates,
+                BuildConfig.OPEN_EXCHANGE_RATES_API_KEY,
+                "EUR",
+                listOf("AUD", "GBP", "CHF")
+            )
             Truth.assertThat(rates.second).hasSize(3)
             println(rates.second.joinToString())
         }
     }
 
     @Test
+    @Ignore("CoinApi does not provide free credits for testing")
     fun coinApiRateLatest() {
         Assume.assumeFalse(BuildConfig.COIN_API_API_KEY.isEmpty())
         runBlocking {
-            val rates = service.getLatest(ExchangeRateApi.CoinApi, BuildConfig.COIN_API_API_KEY, "EUR", listOf("AUD", "GBP", "CHF"))
+            val rates = service.getLatest(
+                ExchangeRateApi.CoinApi,
+                BuildConfig.COIN_API_API_KEY,
+                "EUR",
+                listOf("AUD", "GBP", "CHF")
+            )
             Truth.assertThat(rates.second).hasSize(3)
             println(rates.second.joinToString())
         }
@@ -97,7 +114,14 @@ class ExchangeRateServiceTest {
     @Test
     fun frankfurterTimeSeries() {
         runBlocking {
-            val (rates, _) = service.getTimeSeries(ExchangeRateApi.Frankfurter, null, LocalDate.now().minusDays(10), LocalDate.now(), "EUR","AUD")
+            val (rates, _) = service.getTimeSeries(
+                ExchangeRateApi.Frankfurter,
+                null,
+                LocalDate.now().minusDays(10),
+                LocalDate.now(),
+                "EUR",
+                "AUD"
+            )
             Truth.assertThat(rates).isNotEmpty()
             println(rates.joinToString())
         }
@@ -107,7 +131,14 @@ class ExchangeRateServiceTest {
     fun openExchangeRateTimeSeries() {
         Assume.assumeFalse(BuildConfig.OPEN_EXCHANGE_RATES_API_KEY.isEmpty())
         runBlocking {
-            val (rates, exception) = service.getTimeSeries(ExchangeRateApi.OpenExchangeRates, BuildConfig.OPEN_EXCHANGE_RATES_API_KEY, LocalDate.now().minusDays(10), LocalDate.now(), "EUR","AUD")
+            val (rates, exception) = service.getTimeSeries(
+                ExchangeRateApi.OpenExchangeRates,
+                BuildConfig.OPEN_EXCHANGE_RATES_API_KEY,
+                LocalDate.now().minusDays(10),
+                LocalDate.now(),
+                "EUR",
+                "AUD"
+            )
             Truth.assertThat(rates).isNotEmpty()
             Truth.assertThat(exception).isNull()
             println(rates.joinToString())
@@ -115,10 +146,18 @@ class ExchangeRateServiceTest {
     }
 
     @Test
+    @Ignore("CoinApi does not provide free credits for testing")
     fun coinApiTimeSeries() {
         Assume.assumeFalse(BuildConfig.COIN_API_API_KEY.isEmpty())
         runBlocking {
-            val (rates, _) = service.getTimeSeries(ExchangeRateApi.CoinApi, BuildConfig.COIN_API_API_KEY, LocalDate.now().minusDays(10), LocalDate.now(), "EUR","AUD")
+            val (rates, _) = service.getTimeSeries(
+                ExchangeRateApi.CoinApi,
+                BuildConfig.COIN_API_API_KEY,
+                LocalDate.now().minusDays(10),
+                LocalDate.now(),
+                "EUR",
+                "AUD"
+            )
             Truth.assertThat(rates).isNotEmpty()
             println(rates.joinToString())
         }

@@ -462,6 +462,7 @@
     <string name="transform_subcategory_to_main">Превратить в основную категорию</string>
     <string name="preferences_week_start_day_title">Начало недели:</string>
     <string name="preferences_month_start_date_title">Начало месяца</string>
+    <string name="preferences_year_start_date_title">Начало года</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">Периоды группировки</string>
     <string name="exchange_rate">Обменный курс</string>
@@ -533,10 +534,27 @@
     <string name="pref_webdav_timeout_title">Время ожидания WebDAV (в секундах)</string>
     <string name="sync_state_restored">Состояние синхронизации было восстановлено для %d счетов.</string>
     <string name="sync_state_could_not_be_restored">Не удалось восстановить состояние синхронизации для %d счетов.</string>
-    <string name="onboarding_ui_title">{app_name} адаптируется к вашим предпочтениям</string>
-    <string name="onboarding_data_title">Давайте настроим ваш первый счет</string>
+    <string name="onboarding_step_1_title">Сначала о главном</string>
+    <string name="onboarding_step_2_title">Храните в безопасности</string>
+    <string name="onboarding_step_3_title">Настройте свой кошелёк</string>
+    <string name="onboarding_account_setup_intro">Создайте свой первый счёт ниже. Дополнительные счета можно добавить в любое время.</string>
     <string name="onboarding_restore_from_cloud">Восстановить из облака</string>
     <string name="onboarding_restore_from_local">Восстановить из локального файла</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в %s</string>
+    <string name="onboarding_welcome_subtitle">100% приватные и локальные личные финансы</string>
+    <string name="onboarding_privacy_bullet_no_account">Не требуется регистрация учётной записи или электронной почты</string>
+    <string name="onboarding_privacy_bullet_local_only">Ваши финансовые данные остаются исключительно на вашем устройстве</string>
+    <string name="onboarding_privacy_bullet_byoc">Необязательная синхронизация с вашим собственным облачным хранилищем (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Восстановить резервную копию</string>
+    <string name="onboarding_path_sync_cloud">Синхронизировать из облака</string>
+    <string name="onboarding_step_restore_title">Выбрать резервную копию</string>
+    <string name="onboarding_step_sync_title">Выбрать облачное хранилище</string>
+    <string name="onboarding_sqlcrypt_download_title">Загрузить модуль шифрования</string>
+    <string name="onboarding_sqlcrypt_download_message">Для шифрования базы данных требуется загрузить модуль шифрования. Загрузить его сейчас?</string>
+    <string name="onboarding_no_backups_found">Резервные копии не найдены.</string>
+    <string name="onboarding_sync_accounts_available">Доступны счета для синхронизации.</string>
+    <string name="onboarding_no_sync_accounts_found">Счета для синхронизации не найдены.</string>
+    <string name="onboarding_backups_available">Доступны резервные копии.</string>
     <string name="contributed_by">Вклад внесен %s</string>
     <string name="pref_sync_notification_summary">Уведомить о состоянии синхронизации</string>
     <string name="pref_debug_logging_summary">Записывать отладочную информацию в системный лог</string>
@@ -649,6 +667,7 @@
     <string name="pref_security_export_passphrase_summary">Резервные копии будут зашифрованы этой парольной фразой</string>
     <string name="backup_is_encrypted">Файл резервной копии зашифрован. Чтобы расшифровать его, вам нужно указать его парольную фразу. </string>
     <string name="backup_wrong_password">Файл резервной копии кажется зашифрован с другой парольной фразой.</string>
+    <string name="backup_error_passphrase_decryption">Невозможно расшифровать сохранённую парольную фразу резервной копии. Пожалуйста, сбросьте парольную фразу в Настройках.</string>
     <string name="passphrase_for_synchronization">Введите парольную фразу, если вы хотите, чтобы данные синхронизации на этом сервере были зашифрованы.</string>
     <string name="sync_backend_is_encrypted">Удаленный сервер зашифрован. Вам нужно указать парольную фразу.</string>
     <string name="sync_backend_wrong_passphrase">Удаленный сервер кажется зашифрован с другой парольной фразой.</string>
@@ -1107,4 +1126,7 @@
     <string name="split_pane_view">Разделенный вид</string>
     <string name="trade_add_cost">Добавить расходы</string>
     <string name="pref_summary_gms_document_scanner">Использовать сканер документов Сервисов Google Play с автоматической обрезкой и улучшением текста</string>
+    <string name="pick_image_intent_chooser_title">Всегда предлагать выбор приложения</string>
+    <string name="pref_title_gms_document_scanner">Использовать сканер документов</string>
+    <string name="inactive_accounts_tooltip_text">Счета, отмеченные как неактивные, скрыты из списка счетов. Вы можете управлять ими или снова показать их в меню %1$s &gt; %2$s.</string>
 </resources>

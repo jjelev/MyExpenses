@@ -188,7 +188,6 @@ dependencies {
     api libs.gson
 
     implementation project(':PlayLicensingOrig')
-    implementation libs.itextpdf
     api libs.acra.core
     implementation libs.acra.mail
     implementation libs.acra.dialog
@@ -213,6 +212,7 @@ dependencies {
     implementation libs.androidx.recyclerview
     implementation libs.androidx.cardview
     implementation libs.androidx.viewpager2
+    implementation libs.androidx.navigationevent
 
     api libs.material
 
@@ -223,8 +223,6 @@ dependencies {
     implementation libs.androidx.constraintlayout
 
     implementation libs.flexbox
-
-    implementation project(path: ':setupwizard')
 
     //licence validation
     implementation libs.retrofit
@@ -350,7 +348,9 @@ def getDate() {
 
 tasks.register('echoPublishTag') {
     doLast {
-        def currentBranch = 'git branch --show-current'.execute().text.trim()
+        def currentBranch = providers.exec {
+            commandLine 'git', 'branch', '--show-current'
+        }.standardOutput.asText.map { it.trim() }.get()
 
         if (currentBranch == 'master') {
             println "git add metadata/*/changelogs/${versionCode}.txt"

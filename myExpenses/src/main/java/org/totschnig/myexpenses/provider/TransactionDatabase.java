@@ -366,7 +366,7 @@ public class TransactionDatabase extends BaseTransactionDatabase {
 
   @Override
   public void onCorruption(@NonNull SupportSQLiteDatabase db) {
-    throw new RuntimeException("Database corrupted");
+    throw new RuntimeException(buildCorruptionMessage(db));
   }
 
   @Override
@@ -2137,6 +2137,10 @@ public class TransactionDatabase extends BaseTransactionDatabase {
 
       if (oldVersion < 192) {
         upgradeTo192(db);
+      }
+
+      if (oldVersion < 193) {
+        upgradeTo193(db);
       }
 
       TransactionProvider.resumeChangeTrigger(db);

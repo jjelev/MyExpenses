@@ -167,4 +167,11 @@
     <string name="options">"Tùy chọn"</string>
     <string name="actions">"Hành động"</string>
     <string name="search_clear_desc">"Xóa văn bản tìm kiếm"</string>
+    <string name="header_footer">"Đầu trang và chân trang"</string>
+    <string name="file_format">Định dạng tệp</string>
+    <string name="buttons">"Nút"</string>
+    <string name="add_filter">Thêm bộ lọc</string>
+    <string name="empty">RỖNG</string>
+    <string name="next_button_label">"Tiếp theo"</string>
+    <string name="more_button_label">"Khác"</string>
 </resources>

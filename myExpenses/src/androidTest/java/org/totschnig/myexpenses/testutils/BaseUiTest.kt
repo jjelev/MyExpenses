@@ -227,11 +227,18 @@ abstract class BaseUiTest<A : ProtectedFragmentActivity> {
                         ),
                         allOf(
                             matchesCheck(TouchTargetSizeCheck::class.java),
-                            matchesViews(
-                                allOf(
-                                    withClassName(endsWith("Chip")),
-                                    isDescendantOfA(withClassName(endsWith("ScrollingChip")))
-                                )
+                            anyOf(
+                                matchesViews(
+                                    allOf(
+                                        withClassName(endsWith("Chip")),
+                                        isDescendantOfA(withClassName(endsWith("ScrollingChip")))
+                                    )
+                                ),
+                                // Suppress framework AppCompat OverflowMenuButton target size issue on tablets
+                                matchesViews(
+                                    withClassName(endsWith("OverflowMenuButton"))
+                                ),
+                                matchesViews(withId(RM.id.mtrl_calendar_days_of_week))
                             )
                         )
                     )

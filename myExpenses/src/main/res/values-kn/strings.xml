@@ -442,6 +442,7 @@
     <string name="transform_subcategory_to_main">ಮುಖ್ಯ ವರ್ಗಕ್ಕೆ ಪರಿವರ್ತನೆ</string>
     <string name="preferences_week_start_day_title">ವಾರ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ</string>
     <string name="preferences_month_start_date_title">ತಿಂಗಳು ಪ್ರಾರಂಭವಾಗುತ್ತದೆ</string>
+    <string name="preferences_year_start_date_title">ವರ್ಷ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">ಗುಂಪು ಅವಧಿಗಳು</string>
     <string name="exchange_rate">ವಿನಿಮಯ ದರ</string>
@@ -513,10 +514,27 @@
     <string name="pref_webdav_timeout_title">ವೆಬ್‌ಡ್ಯಾವ್ ಕಾಲಾವಧಿ (ಸೆಕೆಂಡುಗಳಲ್ಲಿ)</string>
     <string name="sync_state_restored">%d ಖಾತೆಗಳಿಗಾಗಿ ಸಿಂಕ್ ಸ್ಥಿತಿಯನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.</string>
     <string name="sync_state_could_not_be_restored">%d ಖಾತೆಗಳಿಗಾಗಿ ಸಿಂಕ್ ಸ್ಥಿತಿಯನ್ನು ಮರುಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
-    <string name="onboarding_ui_title">{app_name} ನಿಮ್ಮ ಆದ್ಯತೆಗೆ ಹೊಂದಿಕೊಳ್ಳುತ್ತದೆ</string>
-    <string name="onboarding_data_title">ನಿಮ್ಮ ಮೊದಲ ಖಾತೆಯನ್ನು ಹೊಂದಿಸೋಣ</string>
+    <string name="onboarding_step_1_title">ಮೊದಲಿಗೆ ಪ್ರಮುಖ ವಿಷಯಗಳು</string>
+    <string name="onboarding_step_2_title">ಸುರಕ್ಷಿತವಾಗಿರಿಸಿ</string>
+    <string name="onboarding_step_3_title">ನಿಮ್ಮ ವಾಲೆಟ್ ಹೊಂದಿಸಿ</string>
+    <string name="onboarding_account_setup_intro">ಕೆಳಗೆ ನಿಮ್ಮ ಆರಂಭಿಕ ಖಾತೆಯನ್ನು ರಚಿಸಿ. ಹೆಚ್ಚುವರಿ ಖಾತೆಗಳನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೇರಿಸಬಹುದು.</string>
     <string name="onboarding_restore_from_cloud">ಮೋಡದ ಸಿಂಕ್ರೊನೈಸೇಶನ್‌ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ</string>
     <string name="onboarding_restore_from_local">ಸ್ಥಳೀಯ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಿ</string>
+    <string name="onboarding_welcome_title">%s ಗೆ ಸ್ವಾಗತ</string>
+    <string name="onboarding_welcome_subtitle">100% ಖಾಸಗಿ ಮತ್ತು ಲೋಕಲ್-ಫಸ್ಟ್ ವೈಯಕ್ತಿಕ ಹಣಕಾಸು</string>
+    <string name="onboarding_privacy_bullet_no_account">ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಇಮೇಲ್ ನೋಂದಣಿ ಅಗತ್ಯವಿಲ್ಲ</string>
+    <string name="onboarding_privacy_bullet_local_only">ನಿಮ್ಮ ಹಣಕಾಸಿನ ಡೇಟಾ ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತದೆ</string>
+    <string name="onboarding_privacy_bullet_byoc">ನಿಮ್ಮ ಸ್ವಂತ ಕ್ಲೌಡ್ ಸ್ಟೋರೇಜ್‌ನೊಂದಿಗೆ ಐಚ್ಛಿಕ ಸಿಂಕ್ (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಿ</string>
+    <string name="onboarding_path_sync_cloud">ಕ್ಲೌಡ್‌ನಿಂದ ಸಿಂಕ್ ಮಾಡಿ</string>
+    <string name="onboarding_step_restore_title">ಬ್ಯಾಕಪ್ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="onboarding_step_sync_title">ಕ್ಲೌಡ್ ಬ್ಯಾಕೆಂಡ್ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="onboarding_sqlcrypt_download_title">ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="onboarding_sqlcrypt_download_message">ಡೇಟಾಬೇಸ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲು ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಅಗತ್ಯವಿದೆ. ನೀವು ಅದನ್ನು ಈಗಲೇ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಬಯಸುವಿರಾ?</string>
+    <string name="onboarding_no_backups_found">ಯಾವುದೇ ಬ್ಯಾಕಪ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</string>
+    <string name="onboarding_sync_accounts_available">ಸಿಂಕ್ ಖಾತೆಗಳು ಲಭ್ಯವಿವೆ.</string>
+    <string name="onboarding_no_sync_accounts_found">ಯಾವುದೇ ಸಿಂಕ್ ಖಾತೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</string>
+    <string name="onboarding_backups_available">ಬ್ಯಾಕಪ್‌ಗಳು ಲಭ್ಯವಿವೆ.</string>
     <string name="contributed_by">%s ಕೊಡುಗೆ ನೀಡಿದೆ</string>
     <string name="pref_sync_notification_summary">ಸಿಂಕ್ರೊನೈಸೇಶನ್ ಪ್ರಗತಿಯ ಬಗ್ಗೆ ತಿಳಿಸಿ</string>
     <string name="pref_debug_logging_summary">ಡೀಬಗ್ ಮಾಡುವ ಮಾಹಿತಿಯನ್ನು ಸಿಸ್ಟಮ್ ಲಾಗ್‌ಗೆ ಬರೆಯಿರಿ</string>
@@ -627,6 +645,7 @@
     <string name="pref_security_export_passphrase_summary">ಈ ಪಾಸ್‌ಫ್ರೇಸ್‌ನೊಂದಿಗೆ ಬ್ಯಾಕಪ್‌ಗಳನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗುತ್ತದೆ</string>
     <string name="backup_is_encrypted">ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ. ಅದನ್ನು ಡೀಕ್ರಿಪ್ಟ್ ಮಾಡಲು, ನೀವು ಅದರ ಪಾಸ್‌ಫ್ರೇಸ್ ಅನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸಬೇಕು.</string>
     <string name="backup_wrong_password">ಬ್ಯಾಕಪ್ ಫೈಲ್ ಬೇರೆ ಪಾಸ್‌ಫ್ರೇಸ್‌ನೊಂದಿಗೆ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ.</string>
+    <string name="backup_error_passphrase_decryption">ಉಳಿಸಿದ ಬ್ಯಾಕಪ್ ಪಾಸ್‌ಫ್ರೇಸ್ ಅನ್ನು ಡೀಕ್ರಿಪ್ಟ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಪಾಸ್‌ಫ್ರೇಸ್ ಅನ್ನು ಮರುಹೊಂದಿಸಿ.</string>
     <string name="passphrase_for_synchronization">ಈ ಬ್ಯಾಕೆಂಡ್‌ನಲ್ಲಿ ಸಿಂಕ್ರೊನೈಸೇಶನ್ ಡೇಟಾವನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲು ನೀವು ಬಯಸಿದರೆ ಪಾಸ್‌ಫ್ರೇಸ್ ಅನ್ನು ನಮೂದಿಸಿ.</string>
     <string name="sync_backend_is_encrypted">ರಿಮೋಟ್ ಬ್ಯಾಕೆಂಡ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ. ನೀವು ಪಾಸ್ಫ್ರೇಸ್ ಅನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸಬೇಕು.</string>
     <string name="sync_backend_wrong_passphrase">ರಿಮೋಟ್ ಬ್ಯಾಕೆಂಡ್ ಬೇರೆ ಪಾಸ್‌ಫ್ರೇಸ್‌ನೊಂದಿಗೆ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ.</string>
@@ -842,4 +861,9 @@
     <string name="trade_additional_costs">ಹೆಚ್ಚುವರಿ ವೆಚ್ಚಗಳು</string>
     <string name="contrib_feature_portfolio_tracking">ಪೋರ್ಟ್‌ಫೋಲಿಯೊ ಟ್ರ್ಯಾಕಿಂಗ್</string>
     <string name="pref_summary_gms_document_scanner">ಸ್ವಯಂಚಾಲಿತ ಕ್ರಾಪಿಂಗ್ ಮತ್ತು ಪಠ್ಯ ಸುಧಾರಣೆಯೊಂದಿಗೆ Google Play ಸೇವೆಗಳ ಡಾಕ್ಯುಮೆಂಟ್ ಸ್ಕ್ಯಾನರ್ ಬಳಸಿ</string>
+    <string name="pick_image_intent_chooser_title">ಯಾವಾಗಲೂ ಅಪ್ಲಿಕೇಶನ್ ಆಯ್ಕೆದಾರರನ್ನು ನೀಡಿ</string>
+    <string name="pref_title_gms_document_scanner">ದಾಖಲೆ ಸ್ಕ್ಯಾನರ್ ಬಳಸಿ</string>
+    <string name="search_fts_help_column">ನಿರ್ದಿಷ್ಟ ಕಾಲಮ್‌ಗೆ ಹುಡುಕಾಟವನ್ನು ನಿರ್ಬಂಧಿಸಲು ಪೂರ್ವಪ್ರತ್ಯಯವನ್ನು ಸೇರಿಸಿ (ಉದಾ. payee:dmart, category:ಆಹಾರ, tag:ಕೆಲಸ). ಲಭ್ಯವಿದೆ: \'comment\' (ಟಿಪ್ಪಣಿಗಳು), \'payee\' (ಪ್ರತಿಪಕ್ಷ), \'category\' (ವರ್ಗ), \'tag\' (ಟ್ಯಾಗ್‌ಗಳು), \'ref\' (ರೆಫ಼ರೆನ್ಸ್ ಸಂಖ್ಯೆ)</string>
+    <string name="search_fts_error_malformed">ಅಪೂರ್ಣ ಹುಡುಕಾಟ ಆಪರೇಟರ್ ಅಥವಾ ಹೊಂದಿಕೆಯಾಗದ ಉಲ್ಲೇಖಗಳು</string>
+    <string name="inactive_accounts_tooltip_text">ನಿಷ್ಕ್ರಿಯವೆಂದು ಗುರುತಿಸಲಾದ ಖಾತೆಗಳನ್ನು ಖಾತೆ ಪಟ್ಟಿಯಿಂದ ಮರೆಮಾಡಲಾಗಿದೆ. ನೀವು %1$s &gt; %2$s ಅಡಿಯಲ್ಲಿ ಅವುಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು ಅಥವಾ ಮರೆಮಾಡಿರುವುದನ್ನು ರದ್ದುಗೊಳಿಸಬಹುದು.</string>
 </resources>

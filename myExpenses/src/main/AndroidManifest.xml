@@ -119,8 +119,7 @@
                 android:resource="@xml/shortcuts" />
         </activity>
         <activity
-            android:name=".activity.OnboardingActivity"
-            android:theme="@style/Onboarding" />
+            android:name=".activity.OnboardingActivity" />
         <activity
             android:name=".activity.DeepLinkActivity"
             android:excludeFromRecents="true"
@@ -193,7 +192,7 @@
         </activity>
         <activity
             android:name=".activity.DistributionActivity"
-            android:exported="true" />
+            android:exported="false" />
         <activity
             android:name=".activity.BackupRestoreActivity"
             android:exported="true"
@@ -434,6 +433,22 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.accounts.action.ACCOUNT_REMOVED" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".widget.WidgetClickActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <receiver
+            android:name=".widget.WidgetPackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

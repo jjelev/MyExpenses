@@ -8,12 +8,20 @@ import android.accounts.AccountManager.get
 import android.accounts.AuthenticatorException
 import android.accounts.OperationCanceledException
 import android.app.Application
+import android.content.ContentProviderOperation
 import android.content.ContentValues
 import android.database.sqlite.SQLiteConstraintException
 import android.os.Bundle
 import android.os.Parcelable
+import androidx.core.content.edit
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.liveData
+import androidx.lifecycle.viewModelScope
+import java.io.IOException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.db2.createAccount
@@ -21,7 +29,12 @@ import org.totschnig.myexpenses.db2.findAccountByUuid
 import org.totschnig.myexpenses.db2.loadAccount
 import org.totschnig.myexpenses.db2.requireAccountTypeForSync
 import org.totschnig.myexpenses.db2.storeExchangeRate
+import org.totschnig.myexpenses.db2.toContentValues
+import org.totschnig.myexpenses.model.generateUuid
 import org.totschnig.myexpenses.model2.Account
+import org.totschnig.myexpenses.preference.PrefKey
+import org.totschnig.myexpenses.provider.DbUtils
+import org.totschnig.myexpenses.provider.KEY_EXCHANGE_RATE
 import org.totschnig.myexpenses.provider.KEY_LABEL
 import org.totschnig.myexpenses.provider.KEY_ROWID
 import org.totschnig.myexpenses.provider.KEY_SEALED
@@ -41,10 +54,15 @@ import org.totschnig.myexpenses.sync.SyncBackendProviderFactory
 import org.totschnig.myexpenses.sync.json.AccountMetaData
 import org.totschnig.myexpenses.util.ResultUnit
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
-import java.io.IOException
-import androidx.core.content.edit
 
 open class SyncViewModel(application: Application) : ContentResolvingAndroidViewModel(application) {
+
+    private val _syncSetupResult = MutableStateFlow<Result<Unit>?>(null)
+    val syncSetupResult: StateFlow<Result<Unit>?> = _syncSetupResult.asStateFlow()
+
+    fun syncSetupResultProcessed() {
+        _syncSetupResult.value = null
+    }
 
     fun syncLinkRemote(uuid: String, syncAccountName: String): LiveData<Result<Unit>> =
         liveData(context = coroutineContext()) {
@@ -53,13 +71,17 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
                 emit(Result.failure(IllegalStateException("Account with uuid $uuid not found")))
             } else {
                 val account = repository.loadAccount(accountId)!!
-                emit(deleteAccountsInternal(longArrayOf(accountId)).also {
-                    it.onSuccess {
-                        doSave(account.copy(
-                            syncAccountName = syncAccountName
-                        ))
+                emit(
+                    deleteAccountsInternal(longArrayOf(accountId)).also {
+                        it.onSuccess {
+                            doSave(
+                                account.copy(
+                                    syncAccountName = syncAccountName
+                                )
+                            )
+                        }
                     }
-                })
+                )
             }
         }
 
@@ -74,16 +96,18 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
             emit(ResultUnit)
         }
 
-
     fun resetRemote(accountName: String, uuid: String) {
-        GenericAccountService.requestSync(accountName, uuid = uuid, extras = Bundle().apply {
-            putBoolean(SyncAdapter.KEY_RESET_REMOTE_ACCOUNT, true)
-        })
+        GenericAccountService.requestSync(
+            accountName,
+            uuid = uuid,
+            extras = Bundle().apply {
+                putBoolean(SyncAdapter.KEY_RESET_REMOTE_ACCOUNT, true)
+            }
+        )
     }
 
     protected fun doSave(accountIn: Account) {
         val accountType = repository.requireAccountTypeForSync(accountIn.type!!.name)
-
         val account = repository.createAccount(
             accountIn.copy(type = accountType)
         )
@@ -171,7 +195,7 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
         args: Bundle,
         shouldQueryLocalAccounts: Boolean,
         shouldReturnBackups: Boolean,
-        shouldQueryRemoteAccounts: Boolean,
+        shouldQueryRemoteAccounts: Boolean
     ): LiveData<Result<SyncAccountData>> =
         liveData(context = coroutineContext()) {
             val accountName = args.getString(KEY_ACCOUNT_NAME)!!
@@ -181,50 +205,53 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
             val encryptionPassword = args.getString(GenericAccountService.KEY_PASSWORD_ENCRYPTION)
             val accountManager = get(getApplication())
             val account = getAccount(accountName)
-            emit(if (accountManager.addAccountExplicitly(account, password, userData)) {
-                if (authToken != null) {
-                    accountManager.setAuthToken(
-                        account,
-                        GenericAccountService.AUTH_TOKEN_TYPE,
-                        authToken
-                    )
-                }
-                if (encryptionPassword != null) {
-                    accountManager.setUserData(
-                        account,
-                        GenericAccountService.KEY_ENCRYPTED,
-                        java.lang.Boolean.toString(true)
-                    )
-                }
-                GenericAccountService.storePassword(
-                    getApplication(),
-                    account,
-                    encryptionPassword
-                )
-                buildResult(
-                    accountName,
-                    shouldReturnBackups,
-                    shouldQueryLocalAccounts,
-                    true,
-                    shouldQueryRemoteAccounts
-                ).onFailure {
-                    //we try to remove a failed account immediately, otherwise user would need to do it, before
-                    //being able to try again
-                    @Suppress("DEPRECATION") val accountManagerFuture =
-                        accountManager.removeAccount(account, null, null)
-                    try {
-                        accountManagerFuture.result
-                    } catch (e: OperationCanceledException) {
-                        CrashHandler.report(e)
-                    } catch (e: AuthenticatorException) {
-                        CrashHandler.report(e)
-                    } catch (e: IOException) {
-                        CrashHandler.report(e)
+            emit(
+                if (accountManager.addAccountExplicitly(account, password, userData)) {
+                    if (authToken != null) {
+                        accountManager.setAuthToken(
+                            account,
+                            GenericAccountService.AUTH_TOKEN_TYPE,
+                            authToken
+                        )
                     }
+                    if (encryptionPassword != null) {
+                        accountManager.setUserData(
+                            account,
+                            GenericAccountService.KEY_ENCRYPTED,
+                            java.lang.Boolean.toString(true)
+                        )
+                    }
+                    GenericAccountService.storePassword(
+                        getApplication(),
+                        account,
+                        encryptionPassword
+                    )
+                    buildResult(
+                        accountName,
+                        shouldReturnBackups,
+                        shouldQueryLocalAccounts,
+                        true,
+                        shouldQueryRemoteAccounts
+                    ).onFailure {
+                        // we try to remove a failed account immediately, otherwise user would need to do it, before
+                        // being able to try again
+                        @Suppress("DEPRECATION")
+                        val accountManagerFuture =
+                            accountManager.removeAccount(account, null, null)
+                        try {
+                            accountManagerFuture.result
+                        } catch (e: OperationCanceledException) {
+                            CrashHandler.report(e)
+                        } catch (e: AuthenticatorException) {
+                            CrashHandler.report(e)
+                        } catch (e: IOException) {
+                            CrashHandler.report(e)
+                        }
+                    }
+                } else {
+                    Result.failure(Exception("Error while adding account"))
                 }
-            } else {
-                Result.failure(Exception("Error while adding account"))
-            })
+            )
         }
 
     @Parcelize
@@ -233,7 +260,7 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
         val label: String,
         val uuid: String,
         val isSynced: Boolean,
-        val isSealed: Boolean,
+        val isSealed: Boolean
     ) : Parcelable
 
     private suspend fun buildResult(
@@ -241,36 +268,56 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
         shouldReturnBackups: Boolean,
         shouldQueryLocalAccounts: Boolean,
         create: Boolean,
-        shouldQueryRemoteAccounts: Boolean = true,
+        shouldQueryRemoteAccounts: Boolean = true
     ): Result<SyncAccountData> {
         //noinspection Recycle
-        val localAccounts = if (shouldQueryLocalAccounts) contentResolver.query(
-            TransactionProvider.ACCOUNTS_URI,
-            arrayOf(KEY_ROWID, KEY_LABEL, KEY_UUID, "$KEY_SYNC_ACCOUNT_NAME IS NULL", KEY_SEALED),
-            null, null, null
-        )?.useAndMapToList {
-            val uuid = it.getString(2)
-            if (uuid == null) {
-                CrashHandler.report(Exception("Account with null uuid"))
+        val localAccounts = if (shouldQueryLocalAccounts) {
+            contentResolver.query(
+                TransactionProvider.ACCOUNTS_URI,
+                arrayOf(
+                    KEY_ROWID,
+                    KEY_LABEL,
+                    KEY_UUID,
+                    "$KEY_SYNC_ACCOUNT_NAME IS NULL",
+                    KEY_SEALED
+                ),
+                null,
+                null,
                 null
-            } else {
-                LocalAccount(
-                    id = it.getLong(0),
-                    label = it.getString(1),
-                    uuid = uuid,
-                    isSynced = it.getInt(3) == 0,
-                    isSealed = it.getInt(4) == 1
-                )
-            }
-        }?.filterNotNull() ?: emptyList() else emptyList()
+            )?.useAndMapToList {
+                val uuid = it.getString(2)
+                if (uuid == null) {
+                    CrashHandler.report(Exception("Account with null uuid"))
+                    null
+                } else {
+                    LocalAccount(
+                        id = it.getLong(0),
+                        label = it.getString(1),
+                        uuid = uuid,
+                        isSynced = it.getInt(3) == 0,
+                        isSealed = it.getInt(4) == 1
+                    )
+                }
+            }?.filterNotNull() ?: emptyList()
+        } else {
+            emptyList()
+        }
 
         val account = getAccount(accountName)
         return SyncBackendProviderFactory.get(getApplication(), account, create)
             .mapCatching { syncBackendProvider ->
-                val syncAccounts = if (shouldQueryRemoteAccounts)
+                val syncAccounts = if (shouldQueryRemoteAccounts) {
                     syncBackendProvider.remoteAccountList
                         .mapNotNull { it.getOrNull() }
-                        .filter { remoteAccount -> !localAccounts.any { it.isSynced && it.uuid == remoteAccount.uuid } } else emptyList()
+                        .filter { remoteAccount ->
+                            !localAccounts.any {
+                                it.isSynced &&
+                                    it.uuid == remoteAccount.uuid
+                            }
+                        }
+                } else {
+                    emptyList()
+                }
                 val backups =
                     if (shouldReturnBackups) syncBackendProvider.storedBackups else emptyList()
                 SyncAccountData(
@@ -280,10 +327,14 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
                     localAccounts.filter { !it.isSynced }
                 )
             }.onFailure { throwable ->
-            if (!(throwable is IOException || throwable is SyncBackendProvider.EncryptionException)) {
-                SyncAdapter.log().e(throwable)
+                if (!(
+                        throwable is IOException ||
+                            throwable is SyncBackendProvider.EncryptionException
+                        )
+                ) {
+                    SyncAdapter.log().e(throwable)
+                }
             }
-        }
     }
 
     protected fun configureLocalAccountForSync(accountName: String, vararg uuids: String) {
@@ -297,36 +348,68 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
         )
     }
 
+    protected fun saveSyncAccountsForSetup(accounts: List<Account>) {
+        DbUtils.resetUncompletedDatabase(getApplication())
+        val ops = ArrayList<ContentProviderOperation>(accounts.size)
+
+        accounts.forEach { accountIn ->
+            val accountType = repository.requireAccountTypeForSync(accountIn.type!!.name)
+            val uuid = accountIn.uuid ?: generateUuid()
+            val values = accountIn.copy(type = accountType).toContentValues().apply {
+                put(KEY_UUID, uuid)
+                put(KEY_EXCHANGE_RATE, accountIn.exchangeRate)
+            }
+            ops.add(
+                ContentProviderOperation.newInsert(TransactionProvider.ACCOUNTS_URI)
+                    .withValues(values)
+                    .build()
+            )
+        }
+
+        if (ops.isNotEmpty()) {
+            contentResolver.applyBatch(TransactionProvider.AUTHORITY, ops)
+        }
+        licenceHandler.updateNewAccountEnabled()
+        updateTransferShortcut()
+    }
+
     fun setupFromSyncAccounts(
         accountUuids: List<String>,
         accountName: String,
-    ): LiveData<Result<Unit>> =
-        liveData(context = coroutineContext()) {
-            getSyncBackendProvider(
+        onBeforeDbWrite: () -> Unit = {}
+    ) {
+        viewModelScope.launch(context = coroutineContext()) {
+            val result = getSyncBackendProvider(
                 getApplication<MyApplication>(),
                 accountName
-            ).onSuccess { syncBackendProvider ->
-                emit(runCatching {
-                    syncBackendProvider.remoteAccountList
-                        .asSequence()
-                        .mapNotNull { it.getOrNull() }
-                        .filter { accountMetaData -> accountUuids.contains(accountMetaData.uuid) }
-                        .map { accountMetaData ->
-                            accountMetaData.toAccount(
-                                currencyContext.homeCurrencyString,
-                                accountName
-                            )
-                        }
-                        .forEach {
-                            doSave(it)
-                        }
-                    GenericAccountService.activateSync(accountName, prefHandler)
-                })
-            }.onFailure {
-                emit(Result.failure(it))
+            ).mapCatching { syncBackendProvider ->
+                val accounts = syncBackendProvider.remoteAccountList
+                    .asSequence()
+                    .mapNotNull { it.getOrNull() }
+                    .filter { accountMetaData -> accountUuids.contains(accountMetaData.uuid) }
+                    .map { accountMetaData ->
+                        accountMetaData.toAccount(
+                            currencyContext.homeCurrencyString,
+                            accountName
+                        )
+                    }
+                    .toList()
+                val fetchedUuids = accounts.mapNotNull { it.uuid }.toSet()
+                if (!fetchedUuids.containsAll(accountUuids)) {
+                    throw IOException(
+                        "Could not load all selected sync accounts. Please try again."
+                    )
+                }
+                onBeforeDbWrite()
+                saveSyncAccountsForSetup(accounts)
+                if (!prefHandler.commitBoolean(PrefKey.ONBOARDING_COMPLETED, true)) {
+                    throw IOException("Failed to persist onboarding completion")
+                }
+                GenericAccountService.activateSync(accountName, prefHandler)
             }
+            _syncSetupResult.value = result
         }
-
+    }
 
     fun fetchAccountData(accountName: String): LiveData<Result<SyncAccountData>> =
         liveData(context = coroutineContext()) {
@@ -357,6 +440,6 @@ open class SyncViewModel(application: Application) : ContentResolvingAndroidView
         val accountName: String,
         val remoteAccounts: List<AccountMetaData>,
         val backups: List<String>,
-        val localAccountsNotSynced: List<LocalAccount>,
+        val localAccountsNotSynced: List<LocalAccount>
     ) : Parcelable
 }

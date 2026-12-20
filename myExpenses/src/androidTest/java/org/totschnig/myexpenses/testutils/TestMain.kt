@@ -26,15 +26,13 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.totschnig.myexpenses.BuildConfig
 import org.totschnig.myexpenses.R
-import org.totschnig.myexpenses.compose.TEST_TAG_ACCOUNTS
-import org.totschnig.myexpenses.compose.TEST_TAG_OVERFLOW_MENU_TRANSACTIONS
+import org.totschnig.myexpenses.compose.TestTags
 import org.totschnig.myexpenses.dialog.MenuItem
 import org.totschnig.myexpenses.preference.PrefKey
 import org.totschnig.myexpenses.test.espresso.SettingsTest
 import org.totschnig.myexpenses.util.distrib.DistributionHelper.versionNumber
 import tools.fastlane.screengrab.Screengrab
 import tools.fastlane.screengrab.cleanstatusbar.CleanStatusBar
-import tools.fastlane.screengrab.locale.LocaleTestRule
 
 abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
 
@@ -42,9 +40,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
     @JvmField
     val chain: TestRule = RuleChain
         .outerRule(buildGrantPermissionRule())
-        .around(
-            locale?.let { LocaleTestRule(it) } ?: LocaleTestRule()
-        )
+        .around(Bcp47LocaleTestRule(locale))
 
     open val shouldTakeScreenShot = false
 
@@ -54,7 +50,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
     }
 
     fun runScenario(scenario: String) {
-        loadFixture(scenario == "2")
+        loadFixture(scenario)
         scenario(scenario)
     }
 
@@ -65,7 +61,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 // Expand Portfolio
                 composeTestRule.onNode(
                     hasText(getString(R.string.Sub_2_1)) and
-                        hasAnyAncestor(hasTestTag(TEST_TAG_ACCOUNTS))
+                        hasAnyAncestor(hasTestTag(TestTags.Accounts.ROOT))
                 ).performClick()
                 if (shouldTakeScreenShot) {
                     Thread.sleep(1000)
@@ -80,7 +76,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 }
                 clickMenuItemOverflowCompose(
                     MenuItem.Reset.testTag,
-                    menuTestTag = TEST_TAG_OVERFLOW_MENU_TRANSACTIONS
+                    menuTestTag = TestTags.Transactions.OVERFLOW_MENU
                 )
                 composeTestRule.waitForIdle()
                 try {
@@ -100,13 +96,13 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 pressBack()
                 clickMenuItemOverflowCompose(
                     MenuItem.Distribution.testTag,
-                    menuTestTag = TEST_TAG_OVERFLOW_MENU_TRANSACTIONS
+                    menuTestTag = TestTags.Transactions.OVERFLOW_MENU
                 )
                 takeScreenshot("3_distribution")
                 pressBack()
                 clickMenuItemOverflowCompose(
                     MenuItem.History.testTag,
-                    menuTestTag = TEST_TAG_OVERFLOW_MENU_TRANSACTIONS
+                    menuTestTag = TestTags.Transactions.OVERFLOW_MENU
                 )
                 clickMenuItem(R.id.GROUPING_COMMAND)
                 onView(withText(R.string.grouping_month)).perform(click())
@@ -154,7 +150,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 takeScreenshot("1_summarize")
                 clickMenuItemOverflowCompose(
                     MenuItem.Distribution.testTag,
-                    menuTestTag = TEST_TAG_OVERFLOW_MENU_TRANSACTIONS
+                    menuTestTag = TestTags.Transactions.OVERFLOW_MENU
                 )
                 if (shouldTakeScreenShot) {
                     Thread.sleep(1000)
@@ -163,7 +159,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 pressBack()
                 clickMenuItemOverflowCompose(
                     MenuItem.History.testTag,
-                    menuTestTag = TEST_TAG_OVERFLOW_MENU_TRANSACTIONS
+                    menuTestTag = TestTags.Transactions.OVERFLOW_MENU
                 )
                 clickMenuItem(R.id.GROUPING_COMMAND)
                 onView(withText(R.string.grouping_month)).perform(click())
@@ -188,15 +184,39 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 takeScreenshot("2_edit")
             }
 
+            // Illustrating implementation of https://github.com/mtotschnig/MyExpenses/issues/675
+            "3" -> {
+                navigateToTransactions()
+                takeScreenshot("week_numbers")
+            }
+
+            "4" -> {
+                navigateToTransactions()
+                takeScreenshot("custom_year_start")
+            }
+
             else -> {
                 throw IllegalArgumentException("Unknown scenario" + BuildConfig.TEST_SCENARIO)
             }
         }
     }
 
-    private fun loadFixture(withPicture: Boolean) {
+    private fun loadFixture(scenario: String) {
         unlock()
-        app.fixture.setup(withPicture, repository, app.appComponent.plannerUtils(), homeCurrency)
+        when (scenario) {
+            "3" -> {
+                app.fixture.setupWeekNumberingYearTurnFixture(repository, homeCurrency)
+            }
+
+            "4" -> {
+                app.fixture.setupYearStartFixture(repository, homeCurrency, prefHandler)
+            }
+
+            else -> {
+                app.fixture.setup(scenario == "2", repository, plannerUtils, homeCurrency)
+            }
+        }
+
         prefHandler.putInt(PrefKey.CURRENT_VERSION, versionNumber)
         prefHandler.putInt(PrefKey.FIRST_INSTALL_VERSION, versionNumber)
         launch(app.fixture.account1.id)

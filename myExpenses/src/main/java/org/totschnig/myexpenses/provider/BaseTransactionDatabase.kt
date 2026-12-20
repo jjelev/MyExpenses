@@ -9,6 +9,8 @@ import android.os.Build
 import androidx.core.content.contentValuesOf
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
+import java.io.File
+import java.io.FileInputStream
 import java.util.Currency
 import kotlin.math.pow
 import org.totschnig.myexpenses.R
@@ -35,7 +37,7 @@ import org.totschnig.myexpenses.sync.json.TransactionChange
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import timber.log.Timber
 
-const val DATABASE_VERSION = 192
+const val DATABASE_VERSION = 193
 
 private const val RAISE_UPDATE_SEALED_DEBT = "SELECT RAISE (FAIL, 'attempt to update sealed debt');"
 private const val RAISE_INCONSISTENT_CATEGORY_HIERARCHY =
@@ -75,7 +77,7 @@ END
 
 private const val CATEGORY_HIERARCHY_TRIGGER = """
 CREATE TRIGGER category_hierarchy_update
-BEFORE UPDATE ON $TABLE_CATEGORIES WHEN new.$KEY_PARENTID IS NOT old.$KEY_PARENTID AND new.$KEY_PARENTID IN ($categoryTreeSelectForTrigger)
+BEFORE UPDATE ON $TABLE_CATEGORIES WHEN new.$KEY_PARENTID IS NOT old.$KEY_PARENTID AND new.$KEY_PARENTID IN ($CATEGORY_TREE_SELECT_FOR_TRIGGER)
 BEGIN $RAISE_INCONSISTENT_CATEGORY_HIERARCHY END
 """
 
@@ -1557,6 +1559,26 @@ abstract class BaseTransactionDatabase(
         }
     }
 
+    fun SupportSQLiteDatabase.upgradeTo193() {
+        val homeCurrency = context.injector.currencyContext().homeCurrencyString
+        execSQL(
+            """
+            DELETE FROM $TABLE_EQUIVALENT_AMOUNTS
+            WHERE EXISTS (
+                SELECT 1
+                FROM $TABLE_TRANSACTIONS t
+                JOIN $TABLE_ACCOUNTS a ON t.$KEY_ACCOUNTID = a.$KEY_ROWID
+                LEFT JOIN $TABLE_TRANSACTIONS p ON t.$KEY_PARENTID = p.$KEY_ROWID
+                WHERE t.$KEY_ROWID = $TABLE_EQUIVALENT_AMOUNTS.$KEY_TRANSACTIONID
+                  AND (
+                      p.$KEY_CATID = $SPLIT_CATID
+                      OR (a.$KEY_CURRENCY = '$homeCurrency' AND $TABLE_EQUIVALENT_AMOUNTS.$KEY_CURRENCY = '$homeCurrency')
+                  )
+            );
+            """.trimIndent()
+        )
+    }
+
     protected fun SupportSQLiteDatabase.createOrRefreshAccountTriggers() {
         execSQL("DROP TRIGGER IF EXISTS update_account_sync_null")
         execSQL("DROP TRIGGER IF EXISTS sort_key_default")
@@ -1890,5 +1912,89 @@ abstract class BaseTransactionDatabase(
                 )
             }
         }
+    }
+
+    protected fun buildCorruptionMessage(db: SupportSQLiteDatabase): String =
+        buildCorruptionDiagnostics(
+            dbPath = runCatching { db.path }.getOrNull(),
+            encryptDatabase = runCatching { prefHandler.encryptDatabase }.getOrNull(),
+            currentVersion = runCatching {
+                prefHandler.getInt(PrefKey.CURRENT_VERSION, -1)
+            }.getOrNull(),
+            onboardingCompleted = runCatching {
+                prefHandler.getBoolean(PrefKey.ONBOARDING_COMPLETED, false)
+            }.getOrNull()
+        )
+
+    companion object {
+        private val SQLITE_MAGIC = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
+        private val SIDECAR_SUFFIXES = listOf("-journal", "-wal", "-shm")
+
+        internal fun buildCorruptionDiagnostics(
+            dbPath: String?,
+            encryptDatabase: Boolean?,
+            currentVersion: Int?,
+            onboardingCompleted: Boolean?
+        ): String {
+            val dbFile = dbPath?.let(::File)
+            val name = dbFile?.name ?: "null"
+            val exists = runCatching { dbFile?.exists() == true }.getOrNull()
+            val size = if (exists == true) runCatching { dbFile!!.length() }.getOrNull() else null
+            val header = if (exists == true) inspectHeader(dbFile!!) else "missing"
+            val sidecars = dbFile?.let { file ->
+                runCatching {
+                    SIDECAR_SUFFIXES.mapNotNull { suffix ->
+                        val sidecar = File(file.parentFile, "${file.name}$suffix")
+                        if (sidecar.exists()) {
+                            "${suffix.removePrefix("-")}:${sidecar.length()}"
+                        } else {
+                            null
+                        }
+                    }.joinToString(",").ifEmpty { "none" }
+                }.getOrElse { "err" }
+            } ?: "none"
+            val sibling = dbFile?.let { file ->
+                runCatching {
+                    val siblingName = if (file.name.endsWith(".enc")) {
+                        file.name.removeSuffix(".enc")
+                    } else {
+                        "${file.name}.enc"
+                    }
+                    val siblingFile = File(file.parentFile, siblingName)
+                    if (siblingFile.exists()) {
+                        "$siblingName:${siblingFile.length()}"
+                    } else {
+                        "$siblingName:missing"
+                    }
+                }.getOrElse { "err" }
+            } ?: "none"
+            val usableMb = runCatching {
+                dbFile?.parentFile?.usableSpace?.div(1024L * 1024L)
+            }.getOrNull()
+            return "Database corrupted (name=$name, exists=$exists, size=$size, header=$header, " +
+                "sidecars=$sidecars, sibling=$sibling, encrypt=$encryptDatabase, " +
+                "currentVersion=$currentVersion, onboarding=$onboardingCompleted, usableMB=$usableMb)"
+        }
+
+        private fun inspectHeader(file: File): String = runCatching {
+            val buffer = ByteArray(SQLITE_MAGIC.size)
+            val read = FileInputStream(file).use { it.read(buffer) }
+            when {
+                read <= 0 -> "empty"
+
+                (0 until read).all { buffer[it] == 0.toByte() } -> "zero($read)"
+
+                read == SQLITE_MAGIC.size && buffer.contentEquals(SQLITE_MAGIC) -> "sqlite3"
+
+                read < SQLITE_MAGIC.size -> "short($read,hex=${buffer.hexPrefix(minOf(read, 4))})"
+
+                else -> "other(hex=${buffer.hexPrefix(4)})"
+            }
+        }.getOrElse { "unreadable(${it.javaClass.simpleName})" }
+
+        private fun ByteArray.hexPrefix(count: Int): String =
+            (0 until count).joinToString("") { idx ->
+                this[idx].toUByte().toString(16).padStart(2, '0')
+            }
     }
 }

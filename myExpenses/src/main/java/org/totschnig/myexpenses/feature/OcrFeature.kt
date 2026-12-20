@@ -20,6 +20,8 @@ interface OcrFeature {
         fun intent() = Intent(ACTION).setType(MIME_TYPE)
     }
 
+    fun init(context: Context) {}
+
     fun showPreview(scanUri: Uri, fragmentManager: FragmentManager) {}
 
     fun registerCaptureLaunchers(
@@ -32,7 +34,8 @@ interface OcrFeature {
 
     fun startCapture(
         activity: BaseActivity,
-        fileName: String = "SCAN"
+        fileName: String = "SCAN",
+        withCrop: Boolean = true
     ) {
     }
 
@@ -43,11 +46,11 @@ interface OcrFeature {
     fun configureOcrEnginePrefs(
         tesseract: ListPreference,
         mlkit: ListPreference,
-        gmsDocumentScanner: androidx.preference.Preference? = null
+        ocrCrop: androidx.preference.Preference? = null
     ) {
         tesseract.isVisible = false
         mlkit.isVisible = false
-        gmsDocumentScanner?.isVisible = false
+        ocrCrop?.isVisible = true
     }
 
     fun configureAttachPicturePrefs(

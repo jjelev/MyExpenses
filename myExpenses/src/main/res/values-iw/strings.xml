@@ -454,8 +454,9 @@
     <string name="transform_subcategory_to_main">הפוך לקטגוריה הראשית</string>
     <string name="preferences_week_start_day_title">שבוע מתחיל ב-</string>
     <string name="preferences_month_start_date_title">חודש מתחיל ב-</string>
+    <string name="preferences_year_start_date_title">שנה מתחילה ב-</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
-    <string name="pref_grouping_periods">קבץ תקופות לקבוצות</string>
+    <string name="pref_grouping_periods">תקופות הקבצה</string>
     <string name="exchange_rate">שער חליפין</string>
     <string name="date_format_hour">שעה</string>
     <string name="date_format_minute">דקה</string>
@@ -525,10 +526,27 @@
     <string name="pref_webdav_timeout_title">פסק זמן של WebDAV (בשניות)</string>
     <string name="sync_state_restored">מצב הסינכרון שוחזר עבור %d חשבונות.</string>
     <string name="sync_state_could_not_be_restored">לא ניתן לשחזר את מצב הסנכרון עבור %d חשבונות.</string>
-    <string name="onboarding_ui_title">האפליקציה \"{app_name}\" מותאמות להעדפותיך</string>
-    <string name="onboarding_data_title">הבה נגדיר את החשבון הראשון שלך</string>
+    <string name="onboarding_step_1_title">קודם כול הדברים החשובים</string>
+    <string name="onboarding_step_2_title">שמור על המידע מאובטח</string>
+    <string name="onboarding_step_3_title">הגדר את הארנק שלך</string>
+    <string name="onboarding_account_setup_intro">צור את החשבון הראשוני שלך למטה. ניתן להוסיף חשבונות נוספים בכל עת.</string>
     <string name="onboarding_restore_from_cloud">שחזר מסנכרון ענן</string>
     <string name="onboarding_restore_from_local">שחזור קובץ גיבוי מקומי</string>
+    <string name="onboarding_welcome_title">ברוך הבא אל %s</string>
+    <string name="onboarding_welcome_subtitle">ניהול כספים אישי 100% פרטי ומקומי תחילה</string>
+    <string name="onboarding_privacy_bullet_no_account">אין צורך ברישום חשבון או כתובת דוא״ל</string>
+    <string name="onboarding_privacy_bullet_local_only">הנתונים הכספיים שלך נשארים אך ורק במכשיר שלך</string>
+    <string name="onboarding_privacy_bullet_byoc">סנכרון אופציונלי עם אחסון הענן שלך (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">שחזור גיבוי</string>
+    <string name="onboarding_path_sync_cloud">סנכרון מהענן</string>
+    <string name="onboarding_step_restore_title">בחר גיבוי</string>
+    <string name="onboarding_step_sync_title">בחר שירות ענן</string>
+    <string name="onboarding_sqlcrypt_download_title">הורדת מודול הצפנה</string>
+    <string name="onboarding_sqlcrypt_download_message">הצפנת מסד הנתונים מחייבת הורדת מודול ההצפנה. האם ברצונך להוריד אותו כעת?</string>
+    <string name="onboarding_no_backups_found">לא נמצאו גיבויים.</string>
+    <string name="onboarding_sync_accounts_available">חשבונות סנכרון זמינים.</string>
+    <string name="onboarding_no_sync_accounts_found">לא נמצאו חשבונות סנכרון.</string>
+    <string name="onboarding_backups_available">גיבויים זמינים.</string>
     <string name="contributed_by">נתרם על ידי %s</string>
     <string name="pref_sync_notification_summary">הודע על התקדמות הסנכרון</string>
     <string name="pref_debug_logging_summary">כתוב מידע לצורך פתרון באגים ביומן המערכת</string>
@@ -642,6 +660,7 @@
     <string name="pref_security_export_passphrase_summary">גיבויים יוצפנו בסיסמה זו</string>
     <string name="backup_is_encrypted">קובץ הגיבוי מוצפן. כדי לפענח את זה, אתה צריך לציין את  הסיסמה שלו.</string>
     <string name="backup_wrong_password">קובץ הגיבוי נראה מוצפן בסיסמה שונה.</string>
+    <string name="backup_error_passphrase_decryption">לא ניתן לפענח את ביטוי הסיסמה השמור לגיבוי. אנא אפס את ביטוי הסיסמה שלך בהגדרות.</string>
     <string name="passphrase_for_synchronization">הזן ביטוי סיסמה, אם ברצונך להצפין נתוני סנכרון ב- backend זה.</string>
     <string name="sync_backend_is_encrypted">Backend מרחוק מוצפן. עליך לציין ביטוי סיסמה.</string>
     <string name="sync_backend_wrong_passphrase">Backend מרחוק נראה מוצפן עם ביטוי סיסמה שונה.</string>
@@ -1113,4 +1132,7 @@
     <string name="warning_unarchive">הארכיון יופרק. כל העסקאות הכלולות יוכנסו מחדש לרשימה.</string>
     <string name="warning_unlink_transfer">ההעברה הנבחרת תנותק: היא תוחלף בעסקאות רגילות בשני החשבונות.</string>
     <string name="pref_summary_gms_document_scanner">שימוש בסורק המסמכים של שירותי Google Play עם חיתוך אוטומטי ושיפור טקסט</string>
+    <string name="pick_image_intent_chooser_title">הצע תמיד בחירת אפליקציה</string>
+    <string name="pref_title_gms_document_scanner">שימוש בסורק מסמכים</string>
+    <string name="inactive_accounts_tooltip_text">חשבונות שסומנו כבלתי פעילים מוסתרים מרשימת החשבונות. ניתן לנהל או להציג אותם מחדש תחת %1$s &gt; %2$s.</string>
 </resources>

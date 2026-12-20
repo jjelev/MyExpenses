@@ -448,6 +448,7 @@
     <string name="transform_subcategory_to_main">Trasformare alla categoria principale</string>
     <string name="preferences_week_start_day_title">La settimana inizia da</string>
     <string name="preferences_month_start_date_title">Il mese inizia il</string>
+    <string name="preferences_year_start_date_title">L\'anno inizia il</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">Periodi di raggruppamento</string>
     <string name="exchange_rate">Tasso di cambio</string>
@@ -519,10 +520,27 @@
     <string name="pref_webdav_timeout_title">Timeout WebDAV (in secondi)</string>
     <string name="sync_state_restored">Lo stato di sincronizzazione è stato ripristinato per%d conti.</string>
     <string name="sync_state_could_not_be_restored">Lo stato di sincronizzazione non può essere ripristinato per %dconti.</string>
-    <string name="onboarding_ui_title">{app_name} si adatta alle tue preferenze</string>
-    <string name="onboarding_data_title">Lasciaci impostare il tuo primo conto</string>
+    <string name="onboarding_step_1_title">Prima le cose importanti</string>
+    <string name="onboarding_step_2_title">Tienilo al sicuro</string>
+    <string name="onboarding_step_3_title">Configura il tuo portafoglio</string>
+    <string name="onboarding_account_setup_intro">Crea il tuo primo conto qui sotto. Potrai aggiungere altri conti in qualsiasi momento.</string>
     <string name="onboarding_restore_from_cloud">Ripristino dal cloud</string>
     <string name="onboarding_restore_from_local">Ripristina il file di backup locale</string>
+    <string name="onboarding_welcome_title">Benvenuto in %s</string>
+    <string name="onboarding_welcome_subtitle">Finanza personale 100% privata e locale</string>
+    <string name="onboarding_privacy_bullet_no_account">Nessun account o registrazione via e-mail richiesta</string>
+    <string name="onboarding_privacy_bullet_local_only">I tuoi dati finanziari rimangono esclusivamente sul tuo dispositivo</string>
+    <string name="onboarding_privacy_bullet_byoc">Sincronizzazione opzionale con il tuo spazio cloud (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Ripristina un backup</string>
+    <string name="onboarding_path_sync_cloud">Sincronizza dal cloud</string>
+    <string name="onboarding_step_restore_title">Scegli il backup</string>
+    <string name="onboarding_step_sync_title">Scegli il servizio cloud</string>
+    <string name="onboarding_sqlcrypt_download_title">Scarica modulo di crittografia</string>
+    <string name="onboarding_sqlcrypt_download_message">Per crittografare il database è necessario scaricare il modulo di crittografia. Vuoi scaricarlo ora?</string>
+    <string name="onboarding_no_backups_found">Nessun backup trovato.</string>
+    <string name="onboarding_sync_accounts_available">Sono disponibili conti di sincronizzazione.</string>
+    <string name="onboarding_no_sync_accounts_found">Nessun conto di sincronizzazione trovato.</string>
+    <string name="onboarding_backups_available">Sono disponibili dei backup.</string>
     <string name="contributed_by">Contribuito da %s</string>
     <string name="pref_sync_notification_summary">Notifica sull\'avanzamento della sincronizzazione</string>
     <string name="pref_debug_logging_summary">Scrivi le informazioni di debug nel registro di sistema</string>
@@ -633,6 +651,7 @@
     <string name="pref_security_export_passphrase_summary">I backup saranno crittografati con questa password</string>
     <string name="backup_is_encrypted">Il file di backup è crittografato. Per decriptarlo, devi specificare la sua password.</string>
     <string name="backup_wrong_password">Il file di backup sembra crittografato con una password diversa.</string>
+    <string name="backup_error_passphrase_decryption">Impossibile decifrare la password di backup salvata. Reimposta la password nelle Impostazioni.</string>
     <string name="passphrase_for_synchronization">Inserisci una password, se vuoi che i dati di sincronizzazione su questo back-end vengano crittografati.</string>
     <string name="sync_backend_is_encrypted">Il back-end remoto è crittografato. Devi specificare una password.</string>
     <string name="sync_backend_wrong_passphrase">Il back-end remoto sembra essere crittografato con una password diversa.</string>
@@ -1106,4 +1125,7 @@
     <string name="parent_category">Categoria superiore</string>
     <string name="search_fts_error_malformed">Operatore di ricerca incompleto o preventivi non corrispondenti</string>
     <string name="pref_summary_gms_document_scanner">Usa lo scanner di documenti di Google Play Services con ritaglio automatico e miglioramento del testo</string>
+    <string name="pick_image_intent_chooser_title">Proponi sempre il selettore app</string>
+    <string name="pref_title_gms_document_scanner">Usa scanner di documenti</string>
+    <string name="inactive_accounts_tooltip_text">Gli account contrassegnati come inattivi sono nascosti dall\'elenco degli account. È possibile gestirli o mostrare nuovamente in %1$s &gt; %2$s.</string>
 </resources>

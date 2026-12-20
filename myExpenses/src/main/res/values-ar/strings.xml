@@ -483,6 +483,7 @@
     <string name="transform_subcategory_to_main">التحول إلى الفئة الرئيسية</string>
     <string name="preferences_week_start_day_title">يبدأ الأسبوع يوم</string>
     <string name="preferences_month_start_date_title">الشهر يبدأ من</string>
+    <string name="preferences_year_start_date_title">السنة تبدأ من</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">فترات التجميع</string>
     <string name="exchange_rate">معدل الصرف</string>
@@ -554,10 +555,27 @@
     <string name="pref_webdav_timeout_title">انتهاء مهلة WebDAV (بالثواني)</string>
     <string name="sync_state_restored">تمت استعادة حالة المزامنة لـ %d حسابات.</string>
     <string name="sync_state_could_not_be_restored">تعذر استعادة حالة المزامنة لحسابات %d.</string>
-    <string name="onboarding_ui_title">يتكيف {app_name} مع تفضيلاتك</string>
-    <string name="onboarding_data_title">دعنا ننشئ حسابك الأول</string>
+    <string name="onboarding_step_1_title">أولاً وقبل كل شيء</string>
+    <string name="onboarding_step_2_title">حافظ على أمان بياناتك</string>
+    <string name="onboarding_step_3_title">إعداد محفظتك</string>
+    <string name="onboarding_account_setup_intro">أنشئ حسابك الأول أدناه. يمكنك إضافة حسابات إضافية في أي وقت.</string>
     <string name="onboarding_restore_from_cloud">استعادة من المزامنة السحابية</string>
     <string name="onboarding_restore_from_local">استعادة ملف النسخ الاحتياطي المحلي</string>
+    <string name="onboarding_welcome_title">مرحبًا بك في %s</string>
+    <string name="onboarding_welcome_subtitle">إدارة مالية شخصية خاصة 100% ومخزنة محليًا أولاً</string>
+    <string name="onboarding_privacy_bullet_no_account">لا يلزم إنشاء حساب أو التسجيل بالبريد الإلكتروني</string>
+    <string name="onboarding_privacy_bullet_local_only">تبقى بياناتك المالية حصريًا على جهازك</string>
+    <string name="onboarding_privacy_bullet_byoc">مزامنة اختيارية مع التخزين السحابي الخاص بك (WebDAV، Nextcloud، Drive، Dropbox)</string>
+    <string name="onboarding_path_restore_backup">استعادة نسخة احتياطية</string>
+    <string name="onboarding_path_sync_cloud">المزامنة من السحابة</string>
+    <string name="onboarding_step_restore_title">اختيار النسخة الاحتياطية</string>
+    <string name="onboarding_step_sync_title">اختيار مزود السحابة</string>
+    <string name="onboarding_sqlcrypt_download_title">تنزيل وحدة التشفير</string>
+    <string name="onboarding_sqlcrypt_download_message">يتطلب تشفير قاعدة البيانات تنزيل وحدة التشفير. هل تريد تنزيلها الآن؟</string>
+    <string name="onboarding_no_backups_found">لم يتم العثور على نسخ احتياطية.</string>
+    <string name="onboarding_sync_accounts_available">تتوفر حسابات مزامنة.</string>
+    <string name="onboarding_no_sync_accounts_found">لم يتم العثور على حسابات مزامنة.</string>
+    <string name="onboarding_backups_available">تتوفر نسخ احتياطية.</string>
     <string name="contributed_by">تمت المساهمة بواسطة %s</string>
     <string name="pref_sync_notification_summary">قم بالإخطار حول تقدم المزامنة المُحرز</string>
     <string name="pref_debug_logging_summary">اكتب معلومات التصحيح في سجل النظام</string>
@@ -672,6 +690,7 @@
     <string name="pref_security_export_passphrase_summary">سيتم تشفير النسخ الاحتياطية بعبارة المرور هذه</string>
     <string name="backup_is_encrypted">ملف النسخ الاحتياطي مشفر. لفك تشفيره، تحتاج إلى تحديد عبارة المرور الخاصة به.</string>
     <string name="backup_wrong_password">يبدو أن ملف النسخة الاحتياطية مشفر بعبارة مرور مختلفة.</string>
+    <string name="backup_error_passphrase_decryption">تعذر فك تشفير عبارة مرور النسخ الاحتياطي المحفوظة. يُرجى إعادة تعيين عبارة المرور في الإعدادات.</string>
     <string name="passphrase_for_synchronization">أدخل عبارة مرور، إذا كنت تريد تشفير بيانات المزامنة على هذه الخلفية.</string>
     <string name="sync_backend_is_encrypted">الواجهة الخلفية البعيدة مشفرة. أنت بحاجة إلى تحديد عبارة مرور.</string>
     <string name="sync_backend_wrong_passphrase">تبدو الخلفية البعيدة مشفرة بعبارة مرور مختلفة.</string>
@@ -1170,4 +1189,7 @@
     <string name="search_fts_error_malformed">مشغل بحث غير مكتمل أو علامات تنصيص غير متطابقة</string>
     <string name="parent_category">الفئة الأصل</string>
     <string name="pref_summary_gms_document_scanner">استخدام ماسح المستندات المدمج في خدمات Google Play مع قص تلقائي وتحسين النص</string>
+    <string name="pick_image_intent_chooser_title">عرض أداة اختيار التطبيقات دائمًا</string>
+    <string name="pref_title_gms_document_scanner">استخدام ماسح المستندات</string>
+    <string name="inactive_accounts_tooltip_text">الحسابات المحددة كغير نشطة تكون مخفية من قائمة الحسابات. يمكنك إدارتها أو إظهارها ضمن %1$s &gt; %2$s.</string>
 </resources>

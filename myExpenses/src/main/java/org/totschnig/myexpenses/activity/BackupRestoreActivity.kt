@@ -14,6 +14,7 @@
  */
 package org.totschnig.myexpenses.activity
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -25,6 +26,7 @@ import com.google.android.material.snackbar.Snackbar
 import eltos.simpledialogfragment.SimpleDialog.OnDialogResultListener
 import eltos.simpledialogfragment.form.Input
 import eltos.simpledialogfragment.form.SimpleFormDialog
+import javax.inject.Inject
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.dialog.BackupSourcesDialogFragment
 import org.totschnig.myexpenses.dialog.ConfirmBackupDialogFragment
@@ -33,7 +35,11 @@ import org.totschnig.myexpenses.dialog.ConfirmationDialogFragment.Companion.KEY_
 import org.totschnig.myexpenses.dialog.ConfirmationDialogFragment.Companion.KEY_POSITIVE_BUTTON_LABEL
 import org.totschnig.myexpenses.dialog.ConfirmationDialogFragment.ConfirmationDialogListener
 import org.totschnig.myexpenses.dialog.getDisplayName
+import org.totschnig.myexpenses.feature.Feature
+import org.totschnig.myexpenses.injector
+import org.totschnig.myexpenses.preference.DecryptionException
 import org.totschnig.myexpenses.preference.PrefKey
+import org.totschnig.myexpenses.preference.SecurePreferenceDataStore
 import org.totschnig.myexpenses.sync.GenericAccountService
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import org.totschnig.myexpenses.util.io.displayName
@@ -50,7 +56,15 @@ class BackupRestoreActivity :
     ConfirmationDialogListener,
     ConfirmBackupDialogFragment.ConfirmBackupDialogListener,
     OnDialogResultListener {
+
+    @Inject
+    lateinit var securePreferenceDataStore: SecurePreferenceDataStore
+
     private val backupViewModel: BackupViewModel by viewModels()
+
+    override fun injectDependencies() {
+        injector.inject(this)
+    }
 
     @State
     var taskResult = RESULT_OK
@@ -71,8 +85,17 @@ class BackupRestoreActivity :
                     if (supportFragmentManager.findFragmentByTag(FRAGMENT_TAG_CONFIRM_BACKUP) ==
                         null
                     ) {
-                        val isProtected =
-                            !TextUtils.isEmpty(prefHandler.getString(PrefKey.EXPORT_PASSWORD, null))
+                        val isProtected = try {
+                            !TextUtils.isEmpty(
+                                securePreferenceDataStore.getString(
+                                    prefHandler.getKey(PrefKey.EXPORT_PASSWORD),
+                                    null
+                                )
+                            )
+                        } catch (_: DecryptionException) {
+                            abort(getString(R.string.backup_error_passphrase_decryption))
+                            return@onSuccess
+                        }
                         val message = StringBuilder().append(
                             getString(
                                 R.string.warning_backup,
@@ -193,6 +216,14 @@ class BackupRestoreActivity :
             }
         }
         if (savedInstanceState != null) {
+            val isRestoreAction =
+                intent.action == ACTION_RESTORE || intent.action == Intent.ACTION_VIEW
+            if (isRestoreAction &&
+                supportFragmentManager.fragments.isEmpty() &&
+                restoreViewModel.pendingRestoreArgs == null
+            ) {
+                abort()
+            }
             return
         }
         when (intent.action ?: "") {
@@ -256,6 +287,12 @@ class BackupRestoreActivity :
     val calledExternally: Boolean
         get() = Intent.ACTION_VIEW == intent.action
 
+    val explicitEncryptChoice: Boolean?
+        get() = intent.getBooleanExtra(KEY_ENCRYPT, false).takeIf {
+            callingActivity == ComponentName(this, OnboardingActivity::class.java) &&
+                intent.hasExtra(KEY_ENCRYPT)
+        }
+
     fun onSourceSelected(
         mUri: Uri,
         encrypt: Boolean
@@ -276,7 +313,16 @@ class BackupRestoreActivity :
                     SimpleFormDialog.build().msg(R.string.backup_is_encrypted)
                         .fields(
                             Input.password(KEY_PASSWORD)
-                                .text(prefHandler.getString(PrefKey.EXPORT_PASSWORD, "")).required()
+                                .text(
+                                    try {
+                                        securePreferenceDataStore.getString(
+                                            prefHandler.getKey(PrefKey.EXPORT_PASSWORD),
+                                            ""
+                                        )
+                                    } catch (_: DecryptionException) {
+                                        ""
+                                    }
+                                ).required()
                         )
                         .extra(args)
                         .show(this, DIALOG_TAG_PASSWORD)
@@ -352,6 +398,21 @@ class BackupRestoreActivity :
 
     override fun onMessageDialogDismissOrCancel() {
         abort()
+    }
+
+    override fun onFeatureError(throwable: Throwable, feature: Feature?) {
+        val hadPendingRestore = restoreViewModel.pendingRestoreArgs != null
+        super.onFeatureError(throwable, feature)
+        if (hadPendingRestore && (feature == null || feature == Feature.SQLCRYPT)) {
+            showDismissibleSnackBar(
+                throwable.safeMessage,
+                object : Snackbar.Callback() {
+                    override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                        abort()
+                    }
+                }
+            )
+        }
     }
 
     companion object {

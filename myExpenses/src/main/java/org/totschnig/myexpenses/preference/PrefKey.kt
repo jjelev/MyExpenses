@@ -57,7 +57,6 @@ enum class PrefKey(internal val resId: Int, internal val _key: String?) {
     CATEGORY_CURRENCIES(R.string.pref_category_currencies_key),
     MANAGE_CURRENCIES(R.string.pref_manage_currencies_key),
     CATEGORY_PRICES(R.string.pref_category_prices_key),
-    CATEGORY_ACCOUNT_LIST(R.string.pref_category_account_list_key),
     ACCOUNT_GROUPING(R.string.pref_account_grouping_key),
     PLANNER_CALENDAR_PATH("planner_calendar_path"),
     CURRENT_VERSION("currentversion"),
@@ -94,6 +93,7 @@ enum class PrefKey(internal val resId: Int, internal val _key: String?) {
     AUTO_BACKUP_CLOUD_SETUP(R.string.pref_auto_backup_cloud_setup_key),
     GROUP_WEEK_STARTS(R.string.pref_group_week_starts_key),
     GROUP_MONTH_STARTS(R.string.pref_group_month_starts_key),
+    GROUP_YEAR_STARTS(R.string.pref_group_year_starts_key),
     NEW_PLAN_ENABLED("new_plan_enabled"),
     NEW_ACCOUNT_ENABLED("new_account_enabled"),
     NEW_SPLIT_TEMPLATE_ENABLED("new_split_template_enabled"),
@@ -147,6 +147,7 @@ enum class PrefKey(internal val resId: Int, internal val _key: String?) {
     EXPENSE_EDIT_SAVE_AND_NEW("expense_edit_save_and_new"),
     EXPENSE_EDIT_SAVE_AND_NEW_SPLIT_PART("expense_edit_save_and_new_split_part"),
     OCR_ENGINE(R.string.pref_ocr_engine_key),
+    OCR_CROP(R.string.pref_ocr_crop_key),
     GMS_DOCUMENT_SCANNER(R.string.pref_gms_document_scanner_key),
     TESSERACT_LANGUAGE(R.string.pref_tesseract_language_key),
     MLKIT_SCRIPT(R.string.pref_mlkit_script_key),
@@ -223,7 +224,6 @@ enum class PrefKey(internal val resId: Int, internal val _key: String?) {
     UI_HOME_SCREEN_SHORTCUTS_SHOW_NEW_BALANCE(
         R.string.pref_ui_home_screen_shortcuts_show_new_balance_key
     ),
-    ACCOUNT_LIST_DISPLAY_CONFIGURATION(R.string.pref_account_list_display_configuration_key),
     INVISIBLE_ACCOUNTS_ARE_AGGREGATED("invisible_accounts_are_aggregated"),
     SORT_ACCOUNT_LIST_BY_FLAG_FIRST("sort_account_list_by_flag_first"),
     UI_MAIN_SCREEN_VERSION(R.string.pref_ui_main_screen_version_key),
@@ -236,6 +236,7 @@ enum class PrefKey(internal val resId: Int, internal val _key: String?) {
     CONTENT_BASED_COLORS(R.string.pref_content_based_colors_key),
     DEFAULT_ACTION(R.string.pref_default_action_key),
     PREMIUM_NUDGE_DISMISSED("premium_nudge_dismissed"),
+    INACTIVE_ACCOUNT_TOOLTIP_DISMISSED("inactive_account_tooltip_dismissed"),
     LAST_TRADE_FEE_CATEGORIES("last_trade_fee_categories"),
     SHARE_TARGET_USERNAME(R.string.pref_share_target_username_key),
     SHARE_TARGET_PASSWORD(R.string.pref_share_target_password_key)

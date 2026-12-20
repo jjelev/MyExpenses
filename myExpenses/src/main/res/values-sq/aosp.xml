@@ -62,7 +62,7 @@
     <string name="no_matches_found">S’u gjetën përputhje</string>
     <string name="information">"Informacione"</string>
     <string name="menu_create_folder">"Dosje e re"</string>
-    <string name="delimiter_comma">"~Presje"</string>
+    <string name="delimiter_comma">"Presje"</string>
     <string name="delimiter_semicolon">"Gabim: Pikëpresje e pavlefshme"</string>
     <string name="delimiter_tab">"Tab"</string>
     <string name="enabled">"Aktiv"</string>
@@ -91,4 +91,6 @@
     <string name="empty">"Bosh"</string>
     <string name="options">"Opsionet"</string>
     <string name="actions">"Veprimet"</string>
+    <string name="next_button_label">"Përpara"</string>
+    <string name="more_button_label">"Më shumë"</string>
 </resources>

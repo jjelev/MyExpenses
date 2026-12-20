@@ -26,34 +26,36 @@ fun onConfigurationChanged(context: Context) {
     updateWidgets(context, TemplateWidget::class.java, WIDGET_CONTEXT_CHANGED)
 }
 
-
 fun updateAllWidgets(context: Context) {
     updateWidgets(context, AccountWidget::class.java, AppWidgetManager.ACTION_APPWIDGET_UPDATE)
     updateWidgets(context, TemplateWidget::class.java, AppWidgetManager.ACTION_APPWIDGET_UPDATE)
     updateWidgets(context, BudgetWidget::class.java, AppWidgetManager.ACTION_APPWIDGET_UPDATE)
 }
 
-
 fun updateWidgets(
     context: Context,
     provider: Class<out AppWidgetProvider?>,
     action: String,
     appWidgetIds: IntArray = AppWidgetManager.getInstance(context)
-        .getAppWidgetIds(ComponentName(context, provider)),
+        .getAppWidgetIds(ComponentName(context, provider))
 ) {
     if (appWidgetIds.isNotEmpty()) {
-        context.sendBroadcast(Intent(context, provider).apply {
-            this.action = action
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
-        })
+        context.sendBroadcast(
+            Intent(context, provider).apply {
+                this.action = action
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
+            }
+        )
     }
 }
 
 abstract class AbstractListWidget(
     private val clazz: Class<out RemoteViewsService>,
-    protectionKey: PrefKey,
+    protectionKey: PrefKey
 ) : BaseWidget(protectionKey) {
     abstract val emptyTextResourceId: Int
+
+    abstract fun emptyClickIntent(context: Context): Intent
 
     override fun onReceive(context: Context, intent: Intent) {
         context.injector.inject(this)
@@ -70,30 +72,42 @@ abstract class AbstractListWidget(
     override suspend fun updateWidgetDo(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
+        appWidgetId: Int
     ) {
-        val clickPI = PendingIntent.getBroadcast(
+        val clickPI = PendingIntent.getActivity(
             context,
             appWidgetId,
-            clickBaseIntent(context),
+            Intent(context, WidgetClickActivity::class.java).apply {
+                action = this@AbstractListWidget.javaClass.name
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        )
+        val emptyClickPI = PendingIntent.getActivity(
+            context,
+            requestCode(appWidgetId, 0),
+            emptyClickIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         appWidgetManager.updateAppWidget(
             appWidgetId,
             RemoteViews(context.packageName, listLayout).apply {
                 setEmptyView(R.id.list, R.id.emptyView)
-                setOnClickPendingIntent(R.id.emptyView, clickPI)
+                setOnClickPendingIntent(R.id.emptyView, emptyClickPI)
 
-                setRemoteAdapter(R.id.list, Intent(context, clazz).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    val availableWidth =
-                        availableWidthForButtons(context, appWidgetManager, appWidgetId)
-                    Timber.i("availableWidth: %d", availableWidth)
-                    putExtra(KEY_WIDTH, availableWidth)
-                    // When intents are compared, the extras are ignored, so we need to embed the extras
-                    // into the data so that the extras will not be ignored.
-                    data = toUri(Intent.URI_INTENT_SCHEME).toUri()
-                })
+                setRemoteAdapter(
+                    R.id.list,
+                    Intent(context, clazz).apply {
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                        val availableWidth =
+                            availableWidthForButtons(context, appWidgetManager, appWidgetId)
+                        Timber.i("availableWidth: %d", availableWidth)
+                        putExtra(KEY_WIDTH, availableWidth)
+                        // When intents are compared, the extras are ignored, so we need to embed the extras
+                        // into the data so that the extras will not be ignored.
+                        data = toUri(Intent.URI_INTENT_SCHEME).toUri()
+                    }
+                )
                 setTextViewText(
                     R.id.emptyView,
                     context.getString(emptyTextResourceId)
@@ -106,10 +120,17 @@ abstract class AbstractListWidget(
     fun availableWidthForButtons(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
+        appWidgetId: Int
     ) = availableWidth(
         context,
         appWidgetManager,
         appWidgetId
     ) - (WIDGET_ROW_RESERVED_SPACE_FOR_INFO * context.resources.configuration.fontScale).toInt()
+
+    companion object {
+        private const val REQUEST_CODE_SLOT_BITS = 3
+
+        fun requestCode(appWidgetId: Int, slot: Int) =
+            (appWidgetId shl REQUEST_CODE_SLOT_BITS) or slot
+    }
 }

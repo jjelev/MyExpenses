@@ -3,7 +3,7 @@
 package org.totschnig.myexpenses.util.licence
 
 import com.google.android.vending.licensing.PreferenceObfuscator
-import com.google.common.truth.Truth
+import com.google.common.truth.Truth.assertThat
 import junitparams.JUnitParamsRunner
 import junitparams.Parameters
 import org.junit.Before
@@ -49,7 +49,7 @@ class LicenceHandlerTest {
     )
     fun isEnabledFor(hasStatus: String, requestedStatus: String, expected: Boolean) {
         licenceHandler.licenceStatus = parse(hasStatus)
-        Truth.assertThat(licenceHandler.isEnabledFor(LicenceStatus.valueOf(requestedStatus)))
+        assertThat(licenceHandler.isEnabledFor(LicenceStatus.valueOf(requestedStatus)))
             .isEqualTo(expected)
     }
 
@@ -57,26 +57,29 @@ class LicenceHandlerTest {
     @Parameters("null, true", "CONTRIB, true", "EXTENDED, true", "PROFESSIONAL, false")
     fun isUpgradeable(hasStatus: String, expected: Boolean) {
         licenceHandler.licenceStatus = parse(hasStatus)
-        Truth.assertThat(licenceHandler.isUpgradeable).isEqualTo(expected)
+        assertThat(licenceHandler.isUpgradeable).isEqualTo(expected)
     }
 
     @Test
     @Parameters(
-        "CONTRIB, null, true",
-        "CONTRIB, CONTRIB, true",
-        "CONTRIB, EXTENDED, false",
-        "CONTRIB, PROFESSIONAL, false",
-        "EXTENDED, null, true",
-        "EXTENDED, CONTRIB, true",
-        "EXTENDED, EXTENDED, true",
-        "EXTENDED, PROFESSIONAL, false",
-        "PROFESSIONAL, null, true",
-        "PROFESSIONAL, CONTRIB, true",
-        "PROFESSIONAL, EXTENDED, true",
-        "PROFESSIONAL, PROFESSIONAL, true"
+        "de, true",
+        "ch, true",
+        "gb, true",
+        "GB, true",
+        "us, false"
     )
-    fun greaterOrEqual(self: String, other: String, expected: Boolean) {
-        Truth.assertThat(parse(self)!!.greaterOrEqual(parse(other))).isEqualTo(expected)
+    fun getPaymentOptionsForCountry(country: String, includesInvoice: Boolean) {
+        val options = licenceHandler.getPaymentOptions(Package.Contrib, country)
+        if (includesInvoice) {
+            assertThat(options).containsExactly(
+                org.totschnig.myexpenses.R.string.donate_button_paypal,
+                org.totschnig.myexpenses.R.string.donate_button_invoice
+            ).inOrder()
+        } else {
+            assertThat(options).containsExactly(
+                org.totschnig.myexpenses.R.string.donate_button_paypal
+            )
+        }
     }
 
     private fun parse(licenceStatus: String?) = licenceStatus

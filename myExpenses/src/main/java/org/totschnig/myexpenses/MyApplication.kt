@@ -31,6 +31,10 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import java.io.IOException
+import java.util.Locale
+import java.util.function.Consumer
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.collectLatest
@@ -46,6 +50,7 @@ import org.totschnig.myexpenses.compose.transactions.TL_TAG
 import org.totschnig.myexpenses.di.AppComponent
 import org.totschnig.myexpenses.di.DaggerAppComponent
 import org.totschnig.myexpenses.feature.BankingFeature
+import org.totschnig.myexpenses.feature.Feature
 import org.totschnig.myexpenses.feature.FeatureManager
 import org.totschnig.myexpenses.feature.IWebInputService
 import org.totschnig.myexpenses.feature.IWebInputService.Companion.log
@@ -57,10 +62,12 @@ import org.totschnig.myexpenses.model.CurrencyContext
 import org.totschnig.myexpenses.model.Grouping
 import org.totschnig.myexpenses.preference.PrefHandler
 import org.totschnig.myexpenses.preference.PrefKey
+import org.totschnig.myexpenses.preference.isOnboardingCompleted
 import org.totschnig.myexpenses.preference.isWebUiActive
 import org.totschnig.myexpenses.preference.setWebUiActive
 import org.totschnig.myexpenses.provider.BaseTransactionProvider
 import org.totschnig.myexpenses.provider.DataBaseAccount
+import org.totschnig.myexpenses.provider.DatabaseConstants.buildLocalized
 import org.totschnig.myexpenses.provider.INVALID_CALENDAR_ID
 import org.totschnig.myexpenses.provider.PlannerUtils
 import org.totschnig.myexpenses.provider.TransactionProvider
@@ -82,12 +89,10 @@ import org.totschnig.myexpenses.widget.EXTRA_START_FROM_WIDGET_DATA_ENTRY
 import org.totschnig.myexpenses.widget.WidgetObserver.Companion.register
 import org.totschnig.myexpenses.widget.onConfigurationChanged
 import timber.log.Timber
-import java.io.IOException
-import java.util.Locale
-import java.util.function.Consumer
-import javax.inject.Inject
 
-open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceChangeListener,
+open class MyApplication :
+    Application(),
+    SharedPreferences.OnSharedPreferenceChangeListener,
     DefaultLifecycleObserver {
     lateinit var appComponent: AppComponent
 
@@ -147,10 +152,12 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
     val wrappedContext: Context
         get() = wrapContext(this)
 
-    fun wrapContext(context: Context) = _userPreferredLocale
-        ?.takeIf { Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU }
-        ?.let { ContextHelper.wrap(context, it) }
-        ?: context
+    fun wrapContext(context: Context): Context =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context
+        } else {
+            _userPreferredLocale?.let { ContextHelper.wrap(context, it) } ?: context
+        }
 
     var initialLaunchWasForSystemPreferences: Boolean = false
         private set
@@ -159,7 +166,6 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
         this.initialLaunchWasForSystemPreferences = true
         Timber.i("Signal: Initial launch was for system preferences.")
     }
-
 
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
@@ -175,23 +181,43 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
         if (!syncService) {
             ProcessLifecycleOwner.get().lifecycle.addObserver(this)
             settings.registerOnSharedPreferenceChangeListener(this)
+            appComponent.securePreferenceDataStore().registerOnSharedPreferenceChangeListener(this)
             register(this)
         }
         licenceHandler.init()
-        currencyContext.preload()
+        appComponent.ocrFeature()?.init(this)
+        val hasIncompleteOnboarding =
+            prefHandler.getBoolean(PrefKey.ONBOARDING_COMPLETED, false) &&
+                prefHandler.getInt(PrefKey.CURRENT_VERSION, -1) == -1
+        val isMissingSqlCrypt =
+            prefHandler.encryptDatabase &&
+                !featureManager.isFeatureInstalled(Feature.SQLCRYPT, this)
+        if (hasIncompleteOnboarding && isMissingSqlCrypt) {
+            prefHandler.isOnboardingCompleted = false
+        }
         NotificationBuilderWrapper.createChannels(this)
         if (BuildConfig.DEBUG) {
-            contentResolver.persistedUriPermissions.forEach(Consumer { uriPermission: UriPermission? ->
-                Timber.d(
-                    "persisted permissions: %s",
-                    uriPermission
-                )
-            })
+            contentResolver.persistedUriPermissions.forEach(
+                Consumer { uriPermission: UriPermission? ->
+                    Timber.d(
+                        "persisted permissions: %s",
+                        uriPermission
+                    )
+                }
+            )
+        }
+    }
+
+    private var currenciesPreloaded = false
+
+    override fun onStart(owner: LifecycleOwner) {
+        if (!currenciesPreloaded && prefHandler.isOnboardingCompleted) {
+            currenciesPreloaded = true
+            currencyContext.preload()
         }
     }
 
     override fun onCreate(owner: LifecycleOwner) {
-
         MainScope().launch {
             dataStore.isWebUiActive.distinctUntilChanged().collectLatest { isDesired ->
                 if (isDesired) {
@@ -258,7 +284,8 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
                 prefHandler.getBoolean(PrefKey.DEBUG_LOGGING, BuildConfig.DEBUG)
             val crashReportEnabled = prefHandler.getBoolean(PrefKey.CRASHREPORT_ENABLED, true)
 
-            loggingSetupMutex.withLock { // Critical section protected by the Mutex
+            loggingSetupMutex.withLock {
+                // Critical section protected by the Mutex
                 Timber.uprootAll()
                 if (debugLoggingEnabled) {
                     Timber.plant(Timber.DebugTree())
@@ -285,6 +312,7 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         onConfigurationChanged(this)
+        buildLocalized(userPreferredLocale, wrappedContext, prefHandler)
         currencyFormatter.invalidate(contentResolver)
     }
 
@@ -297,12 +325,12 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
             val isDataEntryEnabled =
                 prefHandler.getBoolean(PrefKey.PROTECTION_ENABLE_DATA_ENTRY_FROM_WIDGET, false)
             val isStartFromWidget = ctx.intent.getBooleanExtra(
-                EXTRA_START_FROM_WIDGET_DATA_ENTRY, false
+                EXTRA_START_FROM_WIDGET_DATA_ENTRY,
+                false
             )
             if (!isDataEntryEnabled || !isStartFromWidget) {
                 setLastPause()
             }
-
         }
     }
 
@@ -326,10 +354,11 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
     fun shouldLock(ctx: Activity?): Boolean {
         if (ctx is OnboardingActivity) return false
         if (!isProtected) return false
-        val isStartFromWidget = (ctx == null
-                || ctx.intent.getBooleanExtra(
-            EXTRA_START_FROM_WIDGET_DATA_ENTRY, false
-        ))
+        val isStartFromWidget = ctx == null ||
+            ctx.intent.getBooleanExtra(
+                EXTRA_START_FROM_WIDGET_DATA_ENTRY,
+                false
+            )
         Timber.i("reading last pause : %d", lastPause / 1000000)
         val isPostDelay = System.nanoTime() - lastPause > prefHandler.getInt(
             PrefKey.PROTECTION_DELAY_SECONDS,
@@ -355,8 +384,8 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
                 }
             if (componentName == null) {
                 IWebInputService.report(Exception("$action for Web User Interface failed"))
-                //Since trying to start the WebUI failed, it is likely that the STOP_ACTION triggered by
-                //onSharedPreferenceChanged listener might also fail
+                // Since trying to start the WebUI failed, it is likely that the STOP_ACTION triggered by
+                // onSharedPreferenceChanged listener might also fail
                 try {
                     disableWebUi()
                 } catch (e: Exception) {
@@ -376,7 +405,7 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
 
     override fun onSharedPreferenceChanged(
         sharedPreferences: SharedPreferences,
-        key: String?,
+        key: String?
     ) {
         if (key == null) return
         if (key != prefHandler.getKey(PrefKey.AUTO_BACKUP_DIRTY)) {
@@ -388,7 +417,7 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
             }
 
             prefHandler.matches(key, PrefKey.WEBUI_PASSWORD, PrefKey.WEBUI_HTTPS) -> {
-                //WebInputService only "restarts" if it is actually started
+                // WebInputService only "restarts" if it is actually started
                 controlWebUi(RESTART_ACTION)
             }
 
@@ -405,11 +434,19 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
             prefHandler.matches(key, PrefKey.GROUP_MONTH_STARTS) -> {
                 onGroupingStartChanged(Grouping.MONTH)
             }
+
+            prefHandler.matches(key, PrefKey.GROUP_YEAR_STARTS) -> {
+                onGroupingStartChanged(Grouping.YEAR)
+            }
         }
     }
 
     private fun onGroupingStartChanged(grouping: Grouping) {
+        buildLocalized(userPreferredLocale, wrappedContext, prefHandler)
         BudgetWidgetUpdateWorker.enqueueSelf(this, grouping, true)
+        contentResolver.notifyChange(TransactionProvider.TRANSACTIONS_URI, null, false)
+        contentResolver.notifyChange(TransactionProvider.ACCOUNTS_URI, null, false)
+        contentResolver.notifyChange(TransactionProvider.DUAL_URI, null, false)
     }
 
     val memoryClass: Int
@@ -460,7 +497,7 @@ open class MyApplication : Application(), SharedPreferences.OnSharedPreferenceCh
         const val KEY_NOTIFICATION_ID = "notification_id"
         const val INVOICES_EMAIL = "billing@myexpenses.mobi"
         private val currentProcessName: String?
-            //from ACRA
+            // from ACRA
             get() = try {
                 StreamReader("/proc/self/cmdline").read().trim()
             } catch (_: IOException) {

@@ -444,6 +444,7 @@
     <string name="transform_subcategory_to_main">Преобразувай в главна категория</string>
     <string name="preferences_week_start_day_title">Седмицата започва от</string>
     <string name="preferences_month_start_date_title">Месецът започва на</string>
+    <string name="preferences_year_start_date_title">Годината започва на</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">Периоди за групиране</string>
     <string name="exchange_rate">Обменен курс</string>
@@ -515,10 +516,27 @@
     <string name="pref_webdav_timeout_title">WebDAV таймаут (в секунди)</string>
     <string name="sync_state_restored">Възстановена е синхронизацията на %d сметки.</string>
     <string name="sync_state_could_not_be_restored">Не може да се възстанови синхронизацията на %d сметки.</string>
-    <string name="onboarding_ui_title">{app_name} се адаптира към вашите предпочитания</string>
-    <string name="onboarding_data_title">Нека да създадем първaта Ви сметка</string>
+    <string name="onboarding_step_1_title">Най-важното първо</string>
+    <string name="onboarding_step_2_title">Защитете данните си</string>
+    <string name="onboarding_step_3_title">Настройте портфейла си</string>
+    <string name="onboarding_account_setup_intro">Създайте първоначалната си сметка по-долу. По всяко време можете да добавите допълнителни сметки.</string>
     <string name="onboarding_restore_from_cloud">Възстановяване от облачната синхронизация</string>
     <string name="onboarding_restore_from_local">Възстановяване от локален архивен файл</string>
+    <string name="onboarding_welcome_title">Добре дошли в %s</string>
+    <string name="onboarding_welcome_subtitle">100% поверителни и локално съхранени лични финанси</string>
+    <string name="onboarding_privacy_bullet_no_account">Не се изисква регистрация на профил или имейл</string>
+    <string name="onboarding_privacy_bullet_local_only">Вашите финансови данни остават изключително на вашето устройство</string>
+    <string name="onboarding_privacy_bullet_byoc">Синхронизация по избор със собствено облачно хранилище (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Възстановяване на архив</string>
+    <string name="onboarding_path_sync_cloud">Синхронизиране от облака</string>
+    <string name="onboarding_step_restore_title">Избор на архив</string>
+    <string name="onboarding_step_sync_title">Избор на облачно хранилище</string>
+    <string name="onboarding_sqlcrypt_download_title">Изтегляне на модула за криптиране</string>
+    <string name="onboarding_sqlcrypt_download_message">Криптирането на базата данни изисква изтегляне на модула за криптиране. Искате ли да го изтеглите сега?</string>
+    <string name="onboarding_no_backups_found">Не са намерени архиви.</string>
+    <string name="onboarding_sync_accounts_available">Налични са профили за синхронизация.</string>
+    <string name="onboarding_no_sync_accounts_found">Не са намерени профили за синхронизация.</string>
+    <string name="onboarding_backups_available">Налични са архиви.</string>
     <string name="contributed_by">Принос чрез %s</string>
     <string name="pref_sync_notification_summary">Уведомяване за хода на синхронизацията</string>
     <string name="pref_debug_logging_summary">Запис на информация за отстраняване на грешки в системния дневник</string>
@@ -629,6 +647,7 @@
     <string name="pref_security_export_passphrase_summary">Архивните файлове ще бъдат шифровани с тази парола</string>
     <string name="backup_is_encrypted">Архивният файл е шифрован. За да се дешифрира, трябва да зададете неговата парола.</string>
     <string name="backup_wrong_password">Архивният файл е шифрован с различна парола.</string>
+    <string name="backup_error_passphrase_decryption">Запазената парола за архивиране не може да бъде дешифрирана. Моля, нулирайте паролата си в Настройки.</string>
     <string name="passphrase_for_synchronization">Въведете парола, ако искате данните за синхронизация в това отдалечено хранилище да бъдат шифровани.</string>
     <string name="sync_backend_is_encrypted">Отдалеченото хранилище е шифровано. Трябва да зададете парола.</string>
     <string name="sync_backend_wrong_passphrase">Отдалеченото хранилище е шифровано с различна парола.</string>
@@ -1095,4 +1114,7 @@
     <string name="search_fts_error_malformed">Непълен оператор за търсене или несъответстващи кавички</string>
     <string name="parent_category">Родителска категория</string>
     <string name="pref_summary_gms_document_scanner">Използване на скенера за документи на Google Play Services с автоматично изрязване и подобряване на текста</string>
+    <string name="pref_title_gms_document_scanner">Използвай скенер на документи</string>
+    <string name="pick_image_intent_chooser_title">Винаги предлагай избор на приложение</string>
+    <string name="inactive_accounts_tooltip_text">Сметките, маркирани като неактивни, са скрити от списъка със сметки. Можете да ги управлявате или да ги покажете отново в %1$s &gt; %2$s.</string>
 </resources>
