@@ -124,13 +124,13 @@
     <string name="dialog_remind_rate_1_suggest_improvement">Neem even de tijd om ons je suggesties voor verbeteringen te sturen.</string>
     <string name="grouping_last_week">Vorige week</string>
     <string name="menu_create_method">Nieuwe betalingswijze</string>
-    <string name="menu_create_split_part_category">Nieuw categorie gesplitst onderdeel</string>
+    <string name="menu_create_split_part_category">Nieuw categorie gesplitst</string>
     <string name="menu_create_party">Nieuwe partij</string>
     <string name="menu_create_split">Nieuwe split</string>
     <string name="reference_number">Referentienummer</string>
     <string name="menu_edit">Bewerken</string>
     <string name="menu_create_template_for_transaction">Nieuw transactiesjabloon</string>
-    <string name="menu_edit_split_part_category">Categorie gesplitst deel bewerken</string>
+    <string name="menu_edit_split_part_category">Categorie splitsing bewerken</string>
     <string name="no_app_handling_mime_type_available">Geen app die %s-bestanden verwerkt beschikbaar.</string>
     <string name="image_capture_not_installed">Geen app gevonden voor het maken van foto\'s.</string>
     <string name="no_exportable_expenses">Er zijn geen transacties die nog niet geëxporteerd zijn.</string>
@@ -182,7 +182,7 @@
     <string name="password_lost">Wachtwoord vergeten</string>
     <string name="plan_execution_canceled">Uitvoering van plan geannuleerd</string>
     <string name="pm_deposit">Storting</string>
-    <string name="menu_create_split_part_transfer">Nieuw transfersplitsingsgedeelte</string>
+    <string name="menu_create_split_part_transfer">Nieuwe transfersplitsing</string>
     <string name="menu_create_sub_cat">Nieuwe subcategorie</string>
     <string name="menu_create_template">Nieuw sjabloon</string>
     <string name="menu_create_template_from_transaction">Opslaan als sjabloon</string>
@@ -192,7 +192,7 @@
     <string name="menu_distribution">Verdeling</string>
     <string name="menu_edit_account">Bewerk Rekening</string>
     <string name="menu_edit_cat">Bewerk categorie</string>
-    <string name="menu_edit_split_part_transfer">Bewerk het overdrachtssplitsingsgedeelte</string>
+    <string name="menu_edit_split_part_transfer">Bewerk de overdrachtssplitsing</string>
     <string name="menu_exclude_from_totals">Uitsluiten van totalen</string>
     <string name="menu_forward">Doorsturen</string>
     <string name="menu_share">Vertel het een vriend</string>
@@ -205,7 +205,7 @@
     <string name="no_filemanager_installed">Geen bestandsbeheerder geïnstalleerd</string>
     <string name="no_calendar_app_installed">Geen app gevonden voor het bewerken van agenda-afspraken.</string>
     <string name="no_mapped_transactions">Gedurende deze periode zijn er geen transacties toegewezen aan categorieën.</string>
-    <string name="no_split_parts">Geen gesplitste onderdelen.</string>
+    <string name="no_split_parts">Geen splitsing.</string>
     <string name="no_templates">Geen sjablonen.</string>
     <string name="no_accounts">Geen rekeningen.</string>
     <plurals name="not_deletable_mapped_templates">
@@ -223,14 +223,14 @@
     <string name="pm_type_credit">Krediet</string>
     <string name="pm_type_debit">Debet</string>
     <string name="pref_app_dir_title">Map voor back-ups en exports</string>
-    <string name="pref_auto_fill_summary">Vul de gegevens in van de laatste transactie voor dezelfde begunstigde/betaler</string>
+    <string name="pref_auto_fill_summary">Vul de gegevens in van de laatste transactie voor dezelfde tegenpartij</string>
     <string name="pref_import_summary">Importeer transacties, categorieën en partijen uit %s bestand</string>
     <string name="pref_import_title">%s importeren</string>
     <string name="pref_manage_accounts_title">Rekeningen</string>
     <string name="pref_manage_categories_summary">Categorieën toevoegen, bewerken en verwijderen.</string>
     <string name="pref_manage_methods_summary">Maak en bewerk betalingsmethoden en koppel ze aan rekeningtypes.</string>
     <string name="pref_manage_methods_title">Betaalmethodes</string>
-    <string name="pref_manage_parties_summary" tools:ignore="UnusedResources">Partijen toevoegen, bewerken, verwijderen (betalers en begunstigden).</string>
+    <string name="pref_manage_parties_summary" tools:ignore="UnusedResources">Tegenpartijen toevoegen, bewerken, verwijderen.</string>
     <string name="pref_more_info_dialog_title">Licentie &amp; Tegoeden</string>
     <string name="pref_password_not_equal">Wachtwoorden komen niet overeen</string>
     <string name="pref_planning_calendar_create_local">Maak een nieuwe lokale planningskalender</string>
@@ -251,10 +251,10 @@
     <string name="restore_calendar_success" tools:ignore="PluralsCandidate">%d abonnementen zijn hersteld vanaf een back-up</string>
     <string name="save_transaction_template_deleted">Sjabloon is verwijderd</string>
     <string name="select_category">Selecteer categorie</string>
-    <string name="select_payee">Selecteer betaler/begunstigde</string>
+    <string name="select_payee">Selecteer tegenpartij</string>
     <string name="share_scheme_not_supported">Schema %1$s wordt niet ondersteund</string>
     <string name="share_sending">Verstuur exportbestand</string>
-    <string name="split_parts_heading">Onderdelen splitsen</string>
+    <string name="split_parts_heading">Splitsen</string>
     <string name="status">Status</string>
     <string name="status_reconciled">afgestemd</string>
     <string name="status_unreconciled">niet afgestemd</string>
@@ -351,18 +351,18 @@
     <string name="link_account_failure_3">Het conflict kan handmatig worden opgelost vanuit het contextmenu van het item.</string>
     <string name="feature_deprecated">Verouderd</string>
     <string name="warning_change_fraction_digits_3">Als bedragen worden bijgewerkt, verlies je de informatie over hun fractionele deel.</string>
-    <string name="search_payee">Zoek naar begunstigde/betaler</string>
+    <string name="search_payee">Zoek naar tegenpartij</string>
     <string name="and">en</string>
     <string name="comparison_operator_date_after">na</string>
     <string name="change_fraction_digits_result" tools:ignore="PluralsCandidate">%1$d rekeningen met munteenheid %2$s zijn bijgewerkt.</string>
-    <string name="hint_auto_fill">Moeten de gegevens van de laatste transactie automatisch worden ingevuld voor dezelfde begunstigde/betaler? Je kunt dit gedrag altijd wijzigen via de instellingen.</string>
+    <string name="hint_auto_fill">Moeten de gegevens van de laatste transactie automatisch worden ingevuld voor dezelfde tegenpartij? Je kunt dit gedrag altijd wijzigen via de instellingen.</string>
     <string name="dialog_export_applied_to_filter">Alleen transacties die overeenkomen met het huidige filter worden in aanmerking genomen.</string>
     <string name="pref_manage_stale_images_title">Verouderde afbeeldingen</string>
     <string name="export_handle_deleted_update_balance">Openingssaldo bijwerken</string>
     <string name="io_error_unable_to_create_file">Kan bestand %1$s niet maken in map %2$s</string>
     <string name="pref_custom_decimal_format_summary">Als je niet tevreden bent met het standaardformaat voor je landinstelling, pas dit dan aan je behoeften aan. Laat leeg om het standaardformaat te herstellen.</string>
     <string name="warning_split_transactions">De geselecteerde transacties worden gegroepeerd in één gesplitste transactie. Hun datuminformatie gaat verloren, d.w.z. vervangen door hun gemiddelde.</string>
-    <string name="split_transaction_not_possible">Alleen transacties met dezelfde rekening, begunstigde en status kunnen worden gegroepeerd in één gesplitste transactie.</string>
+    <string name="split_transaction_not_possible">Alleen transacties met dezelfde rekening, tegenpartij en status kunnen worden gegroepeerd in één gesplitste transactie.</string>
     <string name="date_format_hour">Uur</string>
     <string name="dialog_confirm_sync_unlink">Als je deze rekening ontkoppelt van %s, gaat de synchronisatiestatus verloren. Als je ze later opnieuw wilt koppelen, moet een volledige synchronisatie opnieuw worden uitgevoerd.</string>
     <string name="dialog_sync_link">Er bestaat een rekening met uuid %s zowel in de lokale database als op de externe backend. Wanneer je beide koppelt, moet je beslissen of je in eerste instantie lokale gegevens naar de externe backend wilt uploaden of externe gegevens naar de lokale database wilt downloaden.</string>
@@ -384,6 +384,7 @@
     <string name="button_request_calendar_access" tools:ignore="UnusedResources">Verleen toegang</string>
     <string name="preferences_week_start_day_title">Week begint op</string>
     <string name="preferences_month_start_date_title">Maand begint op</string>
+    <string name="preferences_year_start_date_title">Jaar begint op</string>
     <string name="pref_grouping_periods">Groepering van perioden</string>
     <string name="exchange_rate">Wisselkoers</string>
     <string name="date_format_minute">Minuut</string>
@@ -405,9 +406,27 @@
     <string name="pref_backup_cloud_summary">Naast lokale opslag op het apparaat kan het back-upbestand worden gekopieerd naar een externe backend.</string>
     <string name="sync_io_error_cannot_connect">Kan geen verbinding maken met synchronisatie-backend.</string>
     <string name="pref_webdav_timeout_title">WebDAV-time-out (in seconden)</string>
-    <string name="onboarding_ui_title">{app_name} past zich aan je voorkeur aan</string>
+    <string name="onboarding_step_1_title">Het belangrijkste eerst</string>
+    <string name="onboarding_step_2_title">Houd het veilig</string>
+    <string name="onboarding_step_3_title">Stel je portemonnee in</string>
+    <string name="onboarding_account_setup_intro">Maak hieronder je eerste rekening aan. Extra rekeningen kunnen op elk moment worden toegevoegd.</string>
     <string name="onboarding_restore_from_cloud">Herstel vanuit cloudsynchronisatie</string>
     <string name="onboarding_restore_from_local">Herstel lokaal back-upbestand</string>
+    <string name="onboarding_welcome_title">Welkom bij %s</string>
+    <string name="onboarding_welcome_subtitle">100% privé &amp; lokaal gerichte persoonlijke financiën</string>
+    <string name="onboarding_privacy_bullet_no_account">Geen account of e-mailregistratie vereist</string>
+    <string name="onboarding_privacy_bullet_local_only">Je financiële gegevens blijven uitsluitend op je apparaat</string>
+    <string name="onboarding_privacy_bullet_byoc">Optionele synchronisatie met je eigen cloudopslag (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Back-up herstellen</string>
+    <string name="onboarding_path_sync_cloud">Synchroniseren vanuit de cloud</string>
+    <string name="onboarding_step_restore_title">Kies back-up</string>
+    <string name="onboarding_step_sync_title">Kies cloudbackend</string>
+    <string name="onboarding_sqlcrypt_download_title">Versleutelingsmodule downloaden</string>
+    <string name="onboarding_sqlcrypt_download_message">Voor het versleutelen van de database moet de versleutelingsmodule worden gedownload. Wil je deze nu downloaden?</string>
+    <string name="onboarding_no_backups_found">Geen back-ups gevonden.</string>
+    <string name="onboarding_sync_accounts_available">Synchronisatieaccounts zijn beschikbaar.</string>
+    <string name="onboarding_no_sync_accounts_found">Geen synchronisatieaccounts gevonden.</string>
+    <string name="onboarding_backups_available">Back-ups zijn beschikbaar.</string>
     <string name="plan_custom_recurrence_info">Sla eerst het sjabloon op. Het plan wordt vervolgens geopend in de kalender-app, waar je een aangepast herhalingspatroon kunt instellen.</string>
     <string name="progress_validating_licence">Licentie valideren</string>
     <string name="button_validate">Valideren</string>
@@ -426,7 +445,6 @@
     <string name="split_transaction_group_success">%1$d transacties zijn met succes gegroepeerd in één gesplitste transactie.</string>
     <string name="licence_expires_n_days">Je professionele sleutel verloopt over %d dagen.</string>
     <string name="licence_expired_yesterday">Je professionele sleutel is gisteren verlopen.</string>
-    <string name="navigation_drawer_accounts_title">Rekeningen beheren</string>
     <string name="pref_translation_title">Vertaling</string>
     <string name="goal_or_limit">Doel/ Limiet</string>
     <string name="saving_goal">Doel opslaan</string>
@@ -441,6 +459,7 @@
     <string name="currency_still_used">Valuta is in gebruik, kan niet worden verwijderd.</string>
     <string name="pref_security_export_passphrase_summary">Back-ups worden versleuteld met deze wachtwoordzin</string>
     <string name="backup_wrong_password">Het back-upbestand lijkt versleuteld met een andere wachtwoordzin.</string>
+    <string name="backup_error_passphrase_decryption">De opgeslagen wachtwoordzin voor back-ups kan niet worden ontsleuteld. Stel je wachtwoordzin opnieuw in bij Instellingen.</string>
     <string name="sync_backend_is_encrypted">Externe backend is versleuteld. Je moet een wachtwoordzin opgeven.</string>
     <string name="sync_backend_wrong_passphrase">Externe backend lijkt versleuteld met een andere wachtwoordzin.</string>
     <string name="warning_backup_protected">Het archief wordt beschermd door je wachtwoordzin.</string>
@@ -644,7 +663,7 @@
     <string name="pref_clone_with_current_date_title">Datum van gekloonde transacties</string>
     <string name="pref_group_header_show_details_summary">Toon detailsommen in groepskoptekst</string>
     <string name="warning_unencrypted_backup">Hoewel je gegevens beschermd zijn tegen ongeoorloofde toegang op dit apparaat, worden er back-ups gemaakt zonder codering, tenzij je %s configureert.</string>
-    <string name="warning_link_transfer">De twee geselecteerde transacties worden als overboeking aan elkaar gekoppeld. Informatie over begunstigde/betaler en categorie wordt verwijderd.</string>
+    <string name="warning_link_transfer">De twee geselecteerde transacties worden als overboeking aan elkaar gekoppeld. Informatie over tegenpartij en categorie wordt verwijderd.</string>
     <string name="pref_acra_user_email_summary">Voer je e-mailadres in als je bereid bent te helpen met het opsporen van fouten en ons de mogelijkheid geeft contact met u op te nemen.</string>
     <string name="debt_managment">Schuldenbeheer</string>
     <string name="title_activity_debt_overview">Schuldenoverzicht</string>
@@ -655,20 +674,20 @@
     <string name="content_description_attachment">Bijlage</string>
     <string name="menu_categories_setup_default">Stel standaard categorieën in</string>
     <plurals name="import_categories_result">
-        <item quantity="one">%1$d categorieën succesvol geïmporteerd.</item>
+        <item quantity="one">%1$d categorie succesvol geïmporteerd.</item>
         <item quantity="other">%1$d categorieën succesvol geïmporteerd.</item>
     </plurals>
     <plurals name="import_parties_result">
-        <item quantity="one">%1$d partijen succesvol geïmporteerd.</item>
+        <item quantity="one">%1$d partij succesvol geïmporteerd.</item>
         <item quantity="other">%1$d partijen succesvol geïmporteerd.</item>
     </plurals>
     <plurals name="import_accounts_result">
-        <item quantity="one">%1$d rekeningen succesvol geïmporteerd.</item>
+        <item quantity="one">%1$d rekening succesvol geïmporteerd.</item>
         <item quantity="other">%1$d rekeningen succesvol geïmporteerd.</item>
     </plurals>
     <plurals name="import_transactions_result">
-        <item quantity="one">%1$d transacties succesvol geïmporteerd in rekening %2$s</item>
-        <item quantity="other">%1$d transacties succesvol geïmporteerd in rekening %2$s</item>
+        <item quantity="one">%1$d transactie succesvol geïmporteerd in rekening %2$s.</item>
+        <item quantity="other">%1$d transacties succesvol geïmporteerd in rekening %2$s.</item>
     </plurals>
     <string name="import_source_select_error">Geef een bestand van het type %1$s op</string>
     <string name="comparison_operator_equal">gelijk aan</string>
@@ -709,7 +728,7 @@
     <string name="pref_plan_executor_time_title">Meldingstijd</string>
     <string name="synchronization_select_folder_dialog_title">Selecteer een bestaande map of maak een nieuwe aan</string>
     <string name="budget_filter_all_accounts">Alle rekeningen</string>
-    <string name="remap_payee">Alle geselecteerde transacties worden toegewezen aan betaler/begunstigde %s.</string>
+    <string name="remap_payee">Alle geselecteerde transacties worden toegewezen aan tegenpartij %s.</string>
     <string name="budget_filter_all_categories">Alle categorieën</string>
     <string name="remap_method">Alle geselecteerde transacties worden toegewezen aan methode %s.</string>
     <string name="remapping_result">De geselecteerde transacties zijn opnieuw toegewezen.</string>
@@ -748,7 +767,6 @@
     <string name="synchronization_end_success_none">Geen wijzigingen om te synchroniseren.</string>
     <string name="sync_state_restored">De synchronisatiestatus is hersteld voor %d-rekeningen.</string>
     <string name="sync_state_could_not_be_restored">De synchronisatiestatus kan niet worden hersteld voor %d-rekeningen.</string>
-    <string name="onboarding_data_title">Laten we je eerste rekening instellen</string>
     <string name="pref_warning_only_one_protection">Voordat je de beveiliging door %1$s kunt gebruiken, moet je de beveiliging door %2$s uitschakelen.</string>
     <string name="value_date">Waarde datum</string>
     <string name="menu_budget">Budgettering</string>
@@ -875,7 +893,6 @@
     <string name="quick_search">Snel zoeken</string>
     <string name="complex_search">Complexe zoekopdracht</string>
     <string name="account_closed">Account is gesloten</string>
-    <string name="menu_show_equivalent_value">Equivalente waarde</string>
     <string name="initial_value">Beginwaarde</string>
     <string name="current_value">Huidige waarde</string>
     <string name="total_value">Totale waarde</string>
@@ -933,7 +950,7 @@
     <string name="supports_reconciliation">Ondersteunt Verzoening</string>
     <string name="aggregate_invisible">Neem onzichtbare rekeningen op in de totale rekeningen en de balans</string>
     <string name="select_accounts_for_flag">Selecteer accounts voor vlag %s</string>
-    <string name="remap_payee_null">De betaler/ontvanger wordt uit alle geselecteerde transacties verwijderd.</string>
+    <string name="remap_payee_null">De tegenpartij wordt uit alle geselecteerde transacties verwijderd.</string>
     <string name="menu_cleanup">Opruimen</string>
     <plurals name="warning_cleanup_parties">
         <item quantity="one">%d ongebruikte partij wordt verwijderd.</item>
@@ -955,4 +972,61 @@
     <string name="number_too_large">Het getal is te groot</string>
     <string name="asset_quantity_at_price">%1$s à %2$s</string>
     <string name="rounding">Afronding</string>
+    <string name="pref_tag_style_title">Tag-stijl</string>
+    <string name="pref_tag_style_outline">Gekleurde rand</string>
+    <string name="pref_tag_style_filled">Volledig gekleurd</string>
+    <string name="trade_additional_costs">Aanvullende kosten</string>
+    <string name="contrib_feature_portfolio_tracking">Portefeuille-tracking</string>
+    <string name="search_fts_help_and">koffie thee : vindt transacties met zowel koffie als thee</string>
+    <string name="search_fts_help_not">koffie -thee : vindt transacties met koffie, maar zonder thee</string>
+    <string name="search_fts_help_or">koffie OR thee : vindt transacties met koffie of thee</string>
+    <string name="search_fts_help_phrase">\"koffie en thee\" : vindt de exacte woordgroep \"koffie en thee\"</string>
+    <string name="search_fts_help_prefix">koff* : vindt woorden die beginnen met koff (bijv. koffie, koffiehuis)</string>
+    <string name="search_fts_help_column">Gebruik een voorvoegsel om de zoekopdracht zuiver tot een specifieke kolom te beperken (bijv. payee:supermarkt, category:voeding, tag:werk). Beschikbaar: \'comment\' (notities), \'payee\' (tegenpartij), \'category\' (categorie), \'tag\' (labels), \'ref\' (referentienummer)</string>
+    <string name="full_text_search">Volledige tekst zoeken</string>
+    <string name="search_full_text">Doorzoek alle velden</string>
+    <string name="search_fts_error_malformed">Onvolledige zoekoperator of niet-overeenkomende aanhalingstekens</string>
+    <string name="parent_category">Bovenliggende categorie</string>
+    <string name="asset_type_commodity">Grondstof</string>
+    <string name="asset_type_commodity_plural">Grondstoffen</string>
+    <string name="asset_type_crypto">Crypto</string>
+    <string name="asset_type_fiat_plural">Valuta\'s</string>
+    <string name="asset_type_security">Effect</string>
+    <string name="asset_type_security_plural">Effecten</string>
+    <string name="dialog_title_warning_delete_closed_account">Gesloten rekening verwijderen?</string>
+    <string name="help_floating_action_button">Zwevende actieknop</string>
+    <plurals name="import_trades_missing_assets_message">
+        <item quantity="one">%1$d regel verwijst naar onbekende activa: %2$s.</item>
+        <item quantity="other">%1$d regels verwijzen naar onbekende activa: %2$s.</item>
+    </plurals>
+    <string name="important_upgrade_information_heading">Belangrijke informatie</string>
+    <string name="menu_create_portfolio">Nieuwe portefeuille</string>
+    <string name="parse_error_at_line">Fout op regel %1$d: %2$s</string>
+    <string name="pref_content_based_colors_summary">Leid themakleuren af van de kleur van de huidige rekening. Schakel uit als tekst moeilijk leesbaar is.</string>
+    <string name="pref_content_based_colors_title">Op rekening gebaseerde dynamische kleur</string>
+    <string name="premium_nudge_portfolio_message">U kunt één portefeuille gratis beheren. Upgrade om meerdere portefeuilles te beheren en geavanceerde functies te ontgrendelen (%1$s).</string>
+    <string name="prioritize_flag_order">Geef prioriteit aan de volgorde van de vlaggen</string>
+    <string name="remap_update_value_date">Werk ook de valutadatum bij</string>
+    <string name="search_asset">Zoek naar actief</string>
+    <string name="service_starting">Starten…</string>
+    <string name="single_pane_view">Enkel paneel</string>
+    <string name="split_pane_view">Gesplitste weergave</string>
+    <string name="trade_add_cost">Kosten toevoegen</string>
+    <string name="trade_buy">Kopen</string>
+    <string name="trade_deposit">Storting</string>
+    <string name="trade_fee">Vergoeding</string>
+    <string name="trade_funding_external_description">Middelen uit bronnen die niet in deze app worden bijgehouden</string>
+    <string name="trade_funding_portfolio">Portefeuille geld</string>
+    <string name="trade_funding_source">Financieringsbron</string>
+    <string name="trade_matching_transaction_found">Overeenkomende transactie gevonden op financieringsrekening. Selecteer om te koppelen:</string>
+    <string name="trade_price">Prijs</string>
+    <string name="trade_quantity">Aantal</string>
+    <string name="trade_sell">Verkopen</string>
+    <string name="trade_target_asset">Actief</string>
+    <string name="trade_transfer">Overboeking</string>
+    <string name="trade_withdraw">Opname</string>
+    <string name="pref_summary_gms_document_scanner">Gebruik de documentenscanner van Google Play-services met automatisch bijsnijden en tekstverbetering</string>
+    <string name="pick_image_intent_chooser_title">Altijd app-kiezer aanbieden</string>
+    <string name="pref_title_gms_document_scanner">Gebruik documentenscanner</string>
+    <string name="inactive_accounts_tooltip_text">Accounts die als inactief zijn gemarkeerd, zijn verborgen in de accountlijst. U kunt ze beheren of weer zichtbaar maken onder %1$s &gt; %2$s.</string>
 </resources>

@@ -371,19 +371,23 @@
     <string name="warning_change_fraction_digits_checkbox_label">Mise à jour des montants de la base de données</string>
     <plurals name="import_categories_result">
         <item quantity="one">%1$d catégorie a été importée.</item>
+        <item quantity="many">%1$d catégories ont été importées.</item>
         <item quantity="other">%1$d catégories ont été importées.</item>
     </plurals>
     <plurals name="import_parties_result">
         <item quantity="one">%1$d tiers a été importé.</item>
+        <item quantity="many">%1$d tiers ont été importés.</item>
         <item quantity="other">%1$d tiers ont été importés.</item>
     </plurals>
     <plurals name="import_accounts_result">
-        <item quantity="one">%1$d compte a été importé avec succès.</item>
-        <item quantity="other">%1$d comptes ont été importés avec succès.</item>
+        <item quantity="one">%1$d compte a été importé.</item>
+        <item quantity="many">%1$d comptes ont été importés.</item>
+        <item quantity="other">%1$d comptes ont été importés.</item>
     </plurals>
     <plurals name="import_transactions_result">
-        <item quantity="one">%1$d opération a été importée dans le compte %2$s</item>
-        <item quantity="other">%1$d opérations ont été importées dans le compte %2$s</item>
+        <item quantity="one">%1$d opération a été importée dans le compte %2$s.</item>
+        <item quantity="many">%1$d opérations ont été importées dans le compte %2$s.</item>
+        <item quantity="other">%1$d opérations ont été importées dans le compte %2$s.</item>
     </plurals>
     <string name="import_source_select_error">Veuillez fournir un fichier de type %1$s</string>
     <string name="menu_categories_setup_default">Charger les catégories par défaut</string>
@@ -521,10 +525,27 @@
     <string name="pref_webdav_timeout_title">Expiration du délai WebDAV (en secondes)</string>
     <string name="sync_state_restored">L\'état de synchronisation a été restauré pour %d comptes.</string>
     <string name="sync_state_could_not_be_restored">L\'état de synchronisation n\'a pas pu être restauré pour %d comptes.</string>
-    <string name="onboarding_ui_title">{app_name} s\'adapte à vos préférences</string>
-    <string name="onboarding_data_title">Allons configurer votre premier compte</string>
+    <string name="onboarding_step_1_title">L\'essentiel d\'abord</string>
+    <string name="onboarding_step_2_title">Gardez vos données en sécurité</string>
+    <string name="onboarding_step_3_title">Configurez votre portefeuille</string>
+    <string name="onboarding_account_setup_intro">Créez votre premier compte ci-dessous. Vous pourrez ajouter d\'autres comptes à tout moment.</string>
     <string name="onboarding_restore_from_cloud">Restaurer à partir de la synchronisation distante</string>
     <string name="onboarding_restore_from_local">Restaurer le fichier de sauvegarde local</string>
+    <string name="onboarding_welcome_title">Bienvenue dans %s</string>
+    <string name="onboarding_welcome_subtitle">Finances personnelles 100 % privées et locales</string>
+    <string name="onboarding_privacy_bullet_no_account">Aucun compte ni inscription par e-mail requis</string>
+    <string name="onboarding_privacy_bullet_local_only">Vos données financières restent exclusivement sur votre appareil</string>
+    <string name="onboarding_privacy_bullet_byoc">Synchronisation facultative avec votre propre stockage cloud (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Restaurer une sauvegarde</string>
+    <string name="onboarding_path_sync_cloud">Synchroniser depuis le cloud</string>
+    <string name="onboarding_step_restore_title">Choisir une sauvegarde</string>
+    <string name="onboarding_step_sync_title">Choisir le serveur cloud</string>
+    <string name="onboarding_sqlcrypt_download_title">Télécharger le module de chiffrement</string>
+    <string name="onboarding_sqlcrypt_download_message">Le chiffrement de la base de données nécessite le téléchargement du module de chiffrement. Voulez-vous le télécharger maintenant ?</string>
+    <string name="onboarding_no_backups_found">Aucune sauvegarde trouvée.</string>
+    <string name="onboarding_sync_accounts_available">Des comptes de synchronisation sont disponibles.</string>
+    <string name="onboarding_no_sync_accounts_found">Aucun compte de synchronisation trouvé.</string>
+    <string name="onboarding_backups_available">Des sauvegardes sont disponibles.</string>
     <string name="contributed_by">Contribution de %s</string>
     <string name="pref_sync_notification_summary">Notifier sur la progression de la synchronisation</string>
     <string name="pref_debug_logging_summary">Écrire des informations de débogage dans le journal du système</string>
@@ -595,7 +616,6 @@
     <string name="licence_has_expired_n_days">Votre clé professionnelle a expiré il y a %d jours.</string>
     <string name="gdpr_consent_button_no">Payer pour la version sans publicité</string>
     <string name="sort_order">Ordre de tri</string>
-    <string name="navigation_drawer_accounts_title">Gestion des comptes</string>
     <string name="pref_sync_wifi_only_summary">Synchroniser uniquement sur Wi-Fi</string>
     <string name="pref_sync_changes_immediately_summary">Les modifications locales seront écrites immédiatement sur le serveur distant</string>
     <string name="synchronization_postponed">La synchronisation est reportée.</string>
@@ -637,6 +657,7 @@
     <string name="pref_security_export_passphrase_summary">Les sauvegardes seront cryptées avec cette phrase secrète</string>
     <string name="backup_is_encrypted">Le fichier de sauvegarde est crypté. Pour le déchiffrer, vous devez spécifier sa phrase secrète.</string>
     <string name="backup_wrong_password">Le fichier de sauvegarde semble crypté avec une phrase secrète différente.</string>
+    <string name="backup_error_passphrase_decryption">La phrase secrète de sauvegarde enregistrée ne peut pas être déchiffrée. Veuillez réinitialiser votre phrase secrète dans les Paramètres.</string>
     <string name="passphrase_for_synchronization">Entrez une phrase secrète si vous souhaitez que les données de synchronisation sur ce backend soient cryptées.</string>
     <string name="sync_backend_is_encrypted">Le backend distant est crypté. Vous devez spécifier une phrase secrète.</string>
     <string name="sync_backend_wrong_passphrase">Le backend distant semble crypté avec une phrase secrète différente.</string>
@@ -972,7 +993,6 @@
     <string name="pref_sync_frequency_summary_0">Réglez sur 0 afin de désactiver la synchronisation automatique.</string>
     <string name="webui_download_no_data">Après avoir imprimé, exporté ou créé des sauvegardes dans l\'application, les fichiers seront disponibles à partir d\'ici pour téléchargement.</string>
     <string name="filter_dialog_empty">Aucun critère n\'a encore été ajouté. Appuyez sur les boutons ci-dessus pour définir votre requête et affiner vos résultats.</string>
-    <string name="menu_show_equivalent_value">Valeur équivalente</string>
     <string name="initial_value">Valeur initiale</string>
     <string name="total_value">Valeur totale</string>
     <string name="enable_automatic_daily_exchange_rate_download">Téléchargement automatique du taux de change quotidien</string>
@@ -1079,7 +1099,7 @@
     <string name="trade_matching_transaction_found">Opération correspondante trouvée dans le compte de financement. Sélectionner pour lier :</string>
     <string name="asset_quantity_at_price">%1$s à %2$s</string>
     <string name="contrib_feature_portfolio_tracking">Suivi de portefeuille</string>
-    <string name="premium_nudge_portfolio_message">Vous pouvez gérer un portefeuille gratuitement. Passez à la version supérieure pour gérer plusieurs portefeuilles et débloquer des fonctionnalités de suivi avancées.</string>
+    <string name="premium_nudge_portfolio_message">Vous pouvez gérer un portefeuille gratuitement. Passez à la version supérieure pour gérer plusieurs portefeuilles et débloquer des fonctionnalités avancées (%1$s).</string>
     <string name="parse_error_at_line">Erreur à la ligne %1$d : %2$s</string>
     <plurals name="import_trades_missing_assets_message">
         <item quantity="one">%1$d ligne fait référence à des actifs inconnus : %2$s.</item>
@@ -1094,4 +1114,28 @@
     <string name="important_upgrade_information_heading">Information importante</string>
     <string name="help_floating_action_button">Bouton d\'action flottant</string>
     <string name="search_asset">Rechercher un actif</string>
+    <string name="dialog_title_warning_delete_closed_account">Supprimer le compte fermé ?</string>
+    <string name="remap_update_value_date">Mettre également à jour la date de valeur</string>
+    <string name="pref_tag_style_title">Style d\'étiquette</string>
+    <string name="pref_tag_style_outline">Bordure colorée</string>
+    <string name="pref_tag_style_filled">Entièrement coloré</string>
+    <string name="trade_additional_costs">Coûts supplémentaires</string>
+    <string name="trade_add_cost">Ajouter un coût</string>
+    <string name="single_pane_view">Panneau unique</string>
+    <string name="split_pane_view">Vue fractionnée</string>
+    <string name="parent_category">Catégorie parente</string>
+    <string name="full_text_search">Recherche en texte intégral</string>
+    <string name="search_full_text">Rechercher dans tous les champs</string>
+    <string name="search_fts_help_and">café thé : trouve les opérations contenant à la fois café et thé</string>
+    <string name="search_fts_help_not">café -thé : trouve les opérations contenant café mais pas thé</string>
+    <string name="search_fts_help_or">café OR thé : trouve les opérations contenant soit café, soit thé</string>
+    <string name="search_fts_help_phrase">\"café et thé\" : trouve l\'expression exacte « café et thé »</string>
+    <string name="search_fts_help_prefix">thé* : trouve les mots commençant par thé (par ex. thé, théière)</string>
+    <string name="search_fts_help_column">Préfixer le terme de recherche pour restreindre la recherche à une colonne spécifique (ex. payee:carrefour, category:alimentation, tag:travail). Disponible : \'comment\' (notes), \'payee\' (bénéficiaire), \'category\' (catégorie), \'tag\' (tags), \'ref\' (numéro de référence)</string>
+    <string name="search_fts_error_malformed">Opérateur de recherche incomplet ou guillemets non fermés</string>
+    <string name="pick_image_intent_chooser_title">Toujours proposer le sélecteur d\'applications</string>
+    <string name="pref_title_gms_document_scanner">Utiliser le scanner de documents</string>
+    <string name="pref_summary_gms_document_scanner">Utilise le scanner de documents avec recadrage automatique et amélioration de texte des Google Play Services</string>
+    <string name="preferences_year_start_date_title">L\'année commence le</string>
+    <string name="inactive_accounts_tooltip_text">Les comptes marqués comme inactifs sont masqués dans la liste des comptes. Vous pouvez les gérer ou les afficher sous %1$s &gt; %2$s.</string>
 </resources>

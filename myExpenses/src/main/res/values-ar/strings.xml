@@ -483,6 +483,7 @@
     <string name="transform_subcategory_to_main">التحول إلى الفئة الرئيسية</string>
     <string name="preferences_week_start_day_title">يبدأ الأسبوع يوم</string>
     <string name="preferences_month_start_date_title">الشهر يبدأ من</string>
+    <string name="preferences_year_start_date_title">السنة تبدأ من</string>
     <!-- this is the title of the section in the preferences, where user can set start day for weekly and monthly groups -->
     <string name="pref_grouping_periods">فترات التجميع</string>
     <string name="exchange_rate">معدل الصرف</string>
@@ -554,10 +555,27 @@
     <string name="pref_webdav_timeout_title">انتهاء مهلة WebDAV (بالثواني)</string>
     <string name="sync_state_restored">تمت استعادة حالة المزامنة لـ %d حسابات.</string>
     <string name="sync_state_could_not_be_restored">تعذر استعادة حالة المزامنة لحسابات %d.</string>
-    <string name="onboarding_ui_title">يتكيف {app_name} مع تفضيلاتك</string>
-    <string name="onboarding_data_title">دعنا ننشئ حسابك الأول</string>
+    <string name="onboarding_step_1_title">أولاً وقبل كل شيء</string>
+    <string name="onboarding_step_2_title">حافظ على أمان بياناتك</string>
+    <string name="onboarding_step_3_title">إعداد محفظتك</string>
+    <string name="onboarding_account_setup_intro">أنشئ حسابك الأول أدناه. يمكنك إضافة حسابات إضافية في أي وقت.</string>
     <string name="onboarding_restore_from_cloud">استعادة من المزامنة السحابية</string>
     <string name="onboarding_restore_from_local">استعادة ملف النسخ الاحتياطي المحلي</string>
+    <string name="onboarding_welcome_title">مرحبًا بك في %s</string>
+    <string name="onboarding_welcome_subtitle">إدارة مالية شخصية خاصة 100% ومخزنة محليًا أولاً</string>
+    <string name="onboarding_privacy_bullet_no_account">لا يلزم إنشاء حساب أو التسجيل بالبريد الإلكتروني</string>
+    <string name="onboarding_privacy_bullet_local_only">تبقى بياناتك المالية حصريًا على جهازك</string>
+    <string name="onboarding_privacy_bullet_byoc">مزامنة اختيارية مع التخزين السحابي الخاص بك (WebDAV، Nextcloud، Drive، Dropbox)</string>
+    <string name="onboarding_path_restore_backup">استعادة نسخة احتياطية</string>
+    <string name="onboarding_path_sync_cloud">المزامنة من السحابة</string>
+    <string name="onboarding_step_restore_title">اختيار النسخة الاحتياطية</string>
+    <string name="onboarding_step_sync_title">اختيار مزود السحابة</string>
+    <string name="onboarding_sqlcrypt_download_title">تنزيل وحدة التشفير</string>
+    <string name="onboarding_sqlcrypt_download_message">يتطلب تشفير قاعدة البيانات تنزيل وحدة التشفير. هل تريد تنزيلها الآن؟</string>
+    <string name="onboarding_no_backups_found">لم يتم العثور على نسخ احتياطية.</string>
+    <string name="onboarding_sync_accounts_available">تتوفر حسابات مزامنة.</string>
+    <string name="onboarding_no_sync_accounts_found">لم يتم العثور على حسابات مزامنة.</string>
+    <string name="onboarding_backups_available">تتوفر نسخ احتياطية.</string>
     <string name="contributed_by">تمت المساهمة بواسطة %s</string>
     <string name="pref_sync_notification_summary">قم بالإخطار حول تقدم المزامنة المُحرز</string>
     <string name="pref_debug_logging_summary">اكتب معلومات التصحيح في سجل النظام</string>
@@ -631,7 +649,6 @@
     <string name="licence_has_expired_n_days">انتهت صلاحية مفتاحك المهني قبل %d يوم.</string>
     <string name="gdpr_consent_button_no">ادفع مقابل النسخة الخالية من الإعلانات</string>
     <string name="sort_order">ترتيب الفرز</string>
-    <string name="navigation_drawer_accounts_title">إدارة الحسابات</string>
     <string name="pref_sync_wifi_only_summary">مزامنة فقط عند الاتصال بشبكة Wi-Fi</string>
     <string name="pref_sync_changes_immediately_summary">اكتب التغييرات المحلية على الفور في الخلفية</string>
     <string name="synchronization_postponed">تم تأجيل التزامن.</string>
@@ -673,6 +690,7 @@
     <string name="pref_security_export_passphrase_summary">سيتم تشفير النسخ الاحتياطية بعبارة المرور هذه</string>
     <string name="backup_is_encrypted">ملف النسخ الاحتياطي مشفر. لفك تشفيره، تحتاج إلى تحديد عبارة المرور الخاصة به.</string>
     <string name="backup_wrong_password">يبدو أن ملف النسخة الاحتياطية مشفر بعبارة مرور مختلفة.</string>
+    <string name="backup_error_passphrase_decryption">تعذر فك تشفير عبارة مرور النسخ الاحتياطي المحفوظة. يُرجى إعادة تعيين عبارة المرور في الإعدادات.</string>
     <string name="passphrase_for_synchronization">أدخل عبارة مرور، إذا كنت تريد تشفير بيانات المزامنة على هذه الخلفية.</string>
     <string name="sync_backend_is_encrypted">الواجهة الخلفية البعيدة مشفرة. أنت بحاجة إلى تحديد عبارة مرور.</string>
     <string name="sync_backend_wrong_passphrase">تبدو الخلفية البعيدة مشفرة بعبارة مرور مختلفة.</string>
@@ -1013,7 +1031,6 @@
     <string name="warning_archived_transfer_cannot_be_edited">لا يمكن تحرير التحويل لأن جانبه الآخر مؤرشف.</string>
     <string name="budget_import_none_found">لم يتم العثور على ميزانيات.</string>
     <string name="webui_download_no_data">بعد الطباعة أو التصدير أو إنشاء نسخ احتياطية في التطبيق، ستتوفر الملفات هنا للتنزيل.</string>
-    <string name="menu_show_equivalent_value">القيمة المكافئة</string>
     <string name="initial_value">القيمة الأولية</string>
     <string name="current_value">القيمة الحالية</string>
     <string name="total_value">القيمة الإجمالية</string>
@@ -1053,6 +1070,14 @@
     <string name="category_type_main">الفئة الرئيسية</string>
     <string name="category_type_sub">التصنيفات الفرعية</string>
     <string name="category_description_base">%1$s، المستوى %2$d</string>
+    <plurals name="category_description_children_suffix">
+        <item quantity="zero">، لا تحتوي على أي فئة فرعية بالمستوى %2$d.</item>
+        <item quantity="one">، تحتوي على فئة فرعية واحدة بالمستوى %2$d.</item>
+        <item quantity="two">، تحتوي على فئتين فرعيتين بالمستوى %2$d.</item>
+        <item quantity="few">، تحتوي على %1$d فئات فرعية بالمستوى %2$d.</item>
+        <item quantity="many">، تحتوي على %1$d فئة فرعية بالمستوى %2$d.</item>
+        <item quantity="other">، تحتوي على %1$d فئة فرعية بالمستوى %2$d.</item>
+    </plurals>
     <string name="edit_account_type">تعديل نوع حساب</string>
     <string name="new_account_type">نوع الحساب الجديد</string>
     <string name="pref_print_layout_summary">تكوين عرض الأعمدة وتكوينها</string>
@@ -1066,6 +1091,14 @@
     <string name="aggregate_invisible">تضمين الحسابات غير المرئية في الحسابات المجمعة والميزانية العمومية</string>
     <string name="select_accounts_for_flag">حدد حسابات الإبلاغ %s</string>
     <string name="menu_cleanup">تنظيف</string>
+    <plurals name="warning_cleanup_parties">
+        <item quantity="zero">لن يتم حذف أي طرف غير مستخدم.</item>
+        <item quantity="one">سيتم حذف طرف واحد غير مستخدم.</item>
+        <item quantity="two">سيتم حذف طرفين غير مستخدمين.</item>
+        <item quantity="few">سيتم حذف %d أطراف غير مستخدمة.</item>
+        <item quantity="many">سيتم حذف %d طرفاً غير مستخدم.</item>
+        <item quantity="other">سيتم حذف %d طرف غير مستخدم.</item>
+    </plurals>
     <string name="show_invisible">الحسابات المخفية</string>
     <string name="show_zero">حسابات الرصيد الصفري</string>
     <string name="content_description_clear_party">مسح المجموعة المحددة</string>
@@ -1078,6 +1111,22 @@
         <item quantity="few">تم العثور على بيانات</item>
         <item quantity="many">تم العثور على بيانات</item>
         <item quantity="other">تم العثور على بيانات</item>
+    </plurals>
+    <plurals name="import_prices_failure_message">
+        <item quantity="zero">تعذر معالجة أي سطر.</item>
+        <item quantity="one">تعذر معالجة سطر واحد.</item>
+        <item quantity="two">تعذر معالجة سطرين.</item>
+        <item quantity="few">تعذر معالجة %d أسطر.</item>
+        <item quantity="many">تعذر معالجة %d سطراً.</item>
+        <item quantity="other">تعذر معالجة %d سطر.</item>
+    </plurals>
+    <plurals name="import_trades_missing_assets_message">
+        <item quantity="zero">لا يشير أي سطر إلى أصول مجهولة: %2$s.</item>
+        <item quantity="one">يشير سطر واحد إلى أصول مجهولة: %2$s.</item>
+        <item quantity="two">يشير سطران إلى أصول مجهولة: %2$s.</item>
+        <item quantity="few">تشير %1$d أسطر إلى أصول مجهولة: %2$s.</item>
+        <item quantity="many">يشير %1$d سطراً إلى أصول مجهولة: %2$s.</item>
+        <item quantity="other">يشير %1$d سطر إلى أصول مجهولة: %2$s.</item>
     </plurals>
     <string name="menu_templates">القوالب</string>
     <string name="pref_ui_start_screen_title">شاشة البداية</string>
@@ -1101,7 +1150,7 @@
     <string name="trade_matching_transaction_found">تم العثور على معاملة مطابقة في حساب التمويل. اختر للربط:</string>
     <string name="asset_quantity_at_price">%1$s بسعر %2$s</string>
     <string name="contrib_feature_portfolio_tracking">تتبع المحفظة</string>
-    <string name="premium_nudge_portfolio_message">يمكنك إدارة محفظة واحدة مجانًا. قم بالترقية لإدارة محافظ متعددة وفتح ميزات تتبع متقدمة.</string>
+    <string name="premium_nudge_portfolio_message">يمكنك إدارة محفظة واحدة مجانًا. قم بالترقية لإدارة محافظ متعددة وإلغاء قفل ميزات متقدمة (بما في ذلك %1$s).</string>
     <string name="rounding">تقريب</string>
     <string name="parse_error_at_line">خطأ في السطر %1$d: %2$s</string>
     <string name="content_description_show_balance_details">عرض معلومات مفصلة</string>
@@ -1118,4 +1167,29 @@
     <string name="asset_type_commodity">سلعة</string>
     <string name="asset_type_commodity_plural">السلع</string>
     <string name="important_upgrade_information_heading">معلومات مهمة</string>
+    <string name="pref_tag_style_title">نمط الوسم</string>
+    <string name="pref_tag_style_outline">إطار ملون</string>
+    <string name="pref_tag_style_filled">ملون بالكامل</string>
+    <string name="trade_additional_costs">تكاليف إضافية</string>
+    <string name="dialog_title_warning_delete_closed_account">هل تريد حذف حساب مغلق؟</string>
+    <string name="search_asset">البحث عن الأصول</string>
+    <string name="remap_update_value_date">وأيضا تحديث تاريخ القيمة</string>
+    <string name="trade_add_cost">إضافة التكلفة</string>
+    <string name="help_floating_action_button">زر الحركة العائمة</string>
+    <string name="single_pane_view">لوحة واحدة</string>
+    <string name="split_pane_view">العرض المنقسم</string>
+    <string name="search_fts_help_and">قهوة شاي : يبحث عن المعاملات التي تحتوي على القهوة والشاي معا</string>
+    <string name="search_fts_help_not">قهوة -شاي : يبحث عن المعاملات التي تحتوي على القهوة وبدون شاي</string>
+    <string name="search_fts_help_or">قهوة OR شاي : يبحث عن المعاملات التي تحتوي على القهوة أو الشاي</string>
+    <string name="search_fts_help_phrase">\"قهوة وشاي\" : يبحث عن العبارة الدقيقة \"قهوة وشاي\"</string>
+    <string name="search_fts_help_prefix">قهو* : يبحث عن الكلمات التي تبدأ بـ قهو (مثل قهوة، مقهى)</string>
+    <string name="search_fts_help_column">أضف بادئة لتقييد البحث في عمود محدد (مثال payee:سوبرماركت, category:طعام, tag:عمل). المتاح: \'comment\' (ملاحظات), \'payee\' (المستفيد), \'category\' (الفئة), \'tag\' (العلامات), \'ref\' (رقم المرجع)</string>
+    <string name="full_text_search">البحث في النص الكامل</string>
+    <string name="search_full_text">البحث في جميع الحقول</string>
+    <string name="search_fts_error_malformed">مشغل بحث غير مكتمل أو علامات تنصيص غير متطابقة</string>
+    <string name="parent_category">الفئة الأصل</string>
+    <string name="pref_summary_gms_document_scanner">استخدام ماسح المستندات المدمج في خدمات Google Play مع قص تلقائي وتحسين النص</string>
+    <string name="pick_image_intent_chooser_title">عرض أداة اختيار التطبيقات دائمًا</string>
+    <string name="pref_title_gms_document_scanner">استخدام ماسح المستندات</string>
+    <string name="inactive_accounts_tooltip_text">الحسابات المحددة كغير نشطة تكون مخفية من قائمة الحسابات. يمكنك إدارتها أو إظهارها ضمن %1$s &gt; %2$s.</string>
 </resources>

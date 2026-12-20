@@ -26,7 +26,6 @@ def getPropertyIfDefined(property, defaultValue) {
 }
 
 android {
-    compileSdk project.compileSdkVersion
     useLibrary 'android.test.runner'
     useLibrary 'android.test.mock'
     useLibrary 'android.test.base'
@@ -189,7 +188,6 @@ dependencies {
     api libs.gson
 
     implementation project(':PlayLicensingOrig')
-    implementation libs.itextpdf
     api libs.acra.core
     implementation libs.acra.mail
     implementation libs.acra.dialog
@@ -214,6 +212,7 @@ dependencies {
     implementation libs.androidx.recyclerview
     implementation libs.androidx.cardview
     implementation libs.androidx.viewpager2
+    implementation libs.androidx.navigationevent
 
     api libs.material
 
@@ -222,11 +221,8 @@ dependencies {
     implementation libs.androidx.gridlayout
     api project(':preferences')
     implementation libs.androidx.constraintlayout
-    implementation libs.androidx.drawer
 
     implementation libs.flexbox
-
-    implementation project(path: ':setupwizard')
 
     //licence validation
     implementation libs.retrofit
@@ -267,11 +263,9 @@ dependencies {
     implementation libs.androidx.fragment.ktx
 
     //Mlkit / Drive
-    //implementation "com.google.android.gms:play-services-base:18.5.0"
-    //implementation "com.google.mlkit:vision-interfaces:+"
+    internImplementation libs.play.services.base
     implementation(libs.guava)
 
-    implementation libs.android.image.cropper
     api libs.androidx.core.ktx
     implementation libs.androidx.core.remoteviews
     implementation libs.kotlin.reflect
@@ -297,6 +291,7 @@ dependencies {
     androidTestImplementation platform(libs.androidx.compose.bom)
     androidTestImplementation libs.screengrab
     androidTestImplementation libs.androidx.espresso.core
+    androidTestImplementation libs.androidx.espresso.accessibility
     debugImplementation libs.androidx.espresso.idling.resource
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.runner
@@ -334,9 +329,16 @@ dependencies {
     testImplementation libs.snakeyaml
 }
 
-static def getDate() {
-    def formattedDate = "java.time.LocalDateTime.of(" + "git show --no-patch --format=%cd --date=format-local:%Y,%-m,%-d,%-H,%-M".execute().text.trim() + ")"
-    return formattedDate
+def getDate() {
+    def out = providers.exec {
+        commandLine 'git', 'show', '--no-patch', '--format=%cd', '--date=format-local:%Y,%-m,%-d,%-H,%-M'
+    }.standardOutput.asText.map { it.trim() }.get()
+
+    if (!out) {
+        throw new IllegalStateException("Failed to query git commit date")
+    }
+
+    return "java.time.LocalDateTime.of(${out})"
 }
 
 //apply plugin: 'com.jakewharton.hugo'
@@ -346,7 +348,9 @@ static def getDate() {
 
 tasks.register('echoPublishTag') {
     doLast {
-        def currentBranch = 'git branch --show-current'.execute().text.trim()
+        def currentBranch = providers.exec {
+            commandLine 'git', 'branch', '--show-current'
+        }.standardOutput.asText.map { it.trim() }.get()
 
         if (currentBranch == 'master') {
             println "git add metadata/*/changelogs/${versionCode}.txt"
@@ -366,5 +370,11 @@ configurations.configureEach {
 tasks.register("r8Version") {
     doLast {
         println(com.android.tools.r8.Version.getVersionString())
+    }
+}
+
+tasks.register("printLastcommitDate") {
+    doLast {
+        println(getDate())
     }
 }

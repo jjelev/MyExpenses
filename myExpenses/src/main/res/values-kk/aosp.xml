@@ -99,4 +99,6 @@
     <string name="empty">"Бос"</string>
     <string name="options">"Oпциялар"</string>
     <string name="actions">"Әрекеттер"</string>
+    <string name="next_button_label">"Келесі"</string>
+    <string name="more_button_label">"Тағы"</string>
 </resources>

@@ -169,4 +169,9 @@
     <string name="empty">"空白"</string>
     <string name="options">"選項"</string>
     <string name="actions">"動作"</string>
+    <string name="search_clear_desc">"清除搜尋文字"</string>
+    <string name="file_format">檔案格式</string>
+    <string name="buttons">"按鈕"</string>
+    <string name="next_button_label">"繼續"</string>
+    <string name="more_button_label">"更多"</string>
 </resources>

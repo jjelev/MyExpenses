@@ -48,11 +48,6 @@
         my:useSimpleSummaryProvider="true"
         android:title="Version" />
 
-    <Preference
-        android:key="@string/pref_customize_main_menu_key"
-        android:summary="@string/customize"
-        android:title="@string/menu" />
-
     <org.totschnig.myexpenses.preference.PopupMenuPreference
         android:key="@string/pref_customize_menu_v2_key"
         android:summary="@string/customize"
@@ -73,17 +68,6 @@
         android:key="@string/pref_default_action_key"
         android:title="@string/default_action"
         my:useSimpleSummaryProvider="true" />
-
-
-    <PreferenceCategory
-        android:key="category_account_list"
-        android:title="@string/pref_account_list_display_configuration_title">
-
-        <Preference
-            android:key="@string/pref_account_list_display_configuration_key"
-            android:title="@string/pref_account_list_display_configuration_title" />
-
-    </PreferenceCategory>
 
     <PreferenceCategory
         android:key="category_auto_fill"
@@ -196,6 +180,14 @@
             android:title="@string/pref_fab_style_title"
             my:useSimpleSummaryProvider="true" />
 
+        <org.totschnig.myexpenses.preference.TagStylePreference
+            android:defaultValue="OUTLINE"
+            android:key="@string/pref_tag_style_key"
+            android:entries="@array/pref_tag_style_entries"
+            android:entryValues="@array/pref_tag_style_values"
+            android:persistent="false"
+            android:title="@string/pref_tag_style_title" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -243,6 +235,11 @@
             android:key="@string/pref_group_month_starts_key"
             android:title="@string/preferences_month_start_date_title"
             my:useSimpleSummaryProvider="true" />
+
+        <org.totschnig.myexpenses.preference.YearStartPreference
+            android:defaultValue="01-01"
+            android:key="@string/pref_group_year_starts_key"
+            android:title="@string/preferences_year_start_date_title" />
     </PreferenceCategory>
 
     <PreferenceCategory

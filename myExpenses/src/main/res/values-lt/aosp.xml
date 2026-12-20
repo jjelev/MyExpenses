@@ -100,4 +100,7 @@
     <string name="empty">"Tuščia"</string>
     <string name="options">"Parinktys"</string>
     <string name="actions">"Veiksmai"</string>
+    <string name="search_clear_desc">"Išvalyti paieškos tekstą"</string>
+    <string name="next_button_label">"Kitas"</string>
+    <string name="more_button_label">"Daugiau"</string>
 </resources>

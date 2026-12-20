@@ -12,13 +12,15 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import kotlin.math.absoluteValue
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.totschnig.myexpenses.R
-import org.totschnig.myexpenses.compose.TEST_TAG_DIALOG_ROOT
-import org.totschnig.myexpenses.compose.TEST_TAG_FILTER_CARD
-import org.totschnig.myexpenses.compose.TEST_TAG_PART_LIST
+import org.totschnig.myexpenses.compose.TestTags
 import org.totschnig.myexpenses.db2.archive
 import org.totschnig.myexpenses.db2.deleteAccount
 import org.totschnig.myexpenses.db2.insertTransaction
@@ -26,10 +28,6 @@ import org.totschnig.myexpenses.model2.Account
 import org.totschnig.myexpenses.testutils.BaseMyExpensesTest
 import org.totschnig.myexpenses.testutils.TestShard1
 import org.totschnig.myexpenses.testutils.cleanup
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import kotlin.math.absoluteValue
 
 @TestShard1
 class ArchiveDetailWithSearchTest : BaseMyExpensesTest() {
@@ -77,10 +75,10 @@ class ArchiveDetailWithSearchTest : BaseMyExpensesTest() {
         assertTextAtPosition((ARCHIVE_TOTAL.absoluteValue / 100).toString(), 0)
         clickContextItem(R.string.details)
         composeTestRule.onNode(
-            hasAnyAncestor(hasTestTag(TEST_TAG_DIALOG_ROOT)) and
-                    hasTestTag(TEST_TAG_FILTER_CARD)
+            hasAnyAncestor(hasTestTag(TestTags.Dialog.ROOT)) and
+                hasTestTag(TestTags.Dialog.FILTER_CARD)
         ).assertExists()
-        with(composeTestRule.onNodeWithTag(TEST_TAG_PART_LIST)) {
+        with(composeTestRule.onNodeWithTag(TestTags.Transactions.PART_LIST)) {
             assertTextAtPosition((AMOUNT1.absoluteValue / 100).toString(), 0, anyDescendant = true)
             assert(hasRowCount(1))
         }

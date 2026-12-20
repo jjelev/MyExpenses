@@ -3,9 +3,13 @@ package org.totschnig.myexpenses
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
 import android.provider.Settings
 import android.provider.Settings.SettingNotFoundException
 import androidx.test.runner.AndroidJUnitRunner
+import java.util.Locale
+import org.totschnig.myexpenses.testutils.parseBcp47Locale
+import org.totschnig.myexpenses.testutils.updateContextLocale
 
 @Suppress("unused")
 class MyTestRunner : AndroidJUnitRunner() {
@@ -15,8 +19,26 @@ class MyTestRunner : AndroidJUnitRunner() {
         IllegalAccessException::class,
         InstantiationException::class
     )
-    override fun newApplication(cl: ClassLoader, className: String, context: Context): Application {
-        return super.newApplication(cl, TestApp::class.java.name, context)
+    override fun newApplication(
+        cl: ClassLoader,
+        className: String,
+        context: Context
+    ): Application = super.newApplication(cl, TestApp::class.java.name, context)
+
+    override fun onCreate(arguments: Bundle) {
+        val localeStr = arguments.getString("testLocale") ?: arguments.getString("locale")
+        localeStr?.takeIf { it.isNotEmpty() }?.let {
+            val targetLocale = parseBcp47Locale(it)
+            Locale.setDefault(targetLocale)
+        }
+
+        super.onCreate(arguments)
+
+        localeStr?.takeIf { it.isNotEmpty() }?.let {
+            val targetLocale = parseBcp47Locale(it)
+            updateContextLocale(targetContext, targetLocale)
+            updateContextLocale(context, targetLocale)
+        }
     }
 
     @SuppressLint("NewApi")
@@ -27,7 +49,7 @@ class MyTestRunner : AndroidJUnitRunner() {
         val minRequiredDp = 360
         check(smallestScreenWidth >= minRequiredDp) {
             "Display is too small ($smallestScreenWidth dp). " +
-                    "Minimum of $minRequiredDp dp required for reliable Espresso tests."
+                "Minimum of $minRequiredDp dp required for reliable Espresso tests."
         }
 
         if (!ANIMATION_SETTINGS_MANUALLY_CHECKED) {
@@ -45,27 +67,29 @@ class MyTestRunner : AndroidJUnitRunner() {
                     } == 0F
                 ) { "$setting  must be disabled for reliable Espresso tests" }
             }
-            //Espresso cannot work with this setting
+            // Espresso cannot work with this setting
             check(
                 Settings.Global.getInt(
                     targetContext.contentResolver,
                     Settings.Global.ALWAYS_FINISH_ACTIVITIES,
                     0
                 ) == 0
-            )  { "${Settings.Global.ALWAYS_FINISH_ACTIVITIES}  must be disabled for reliable Espresso tests" }
+            ) {
+                "${Settings.Global.ALWAYS_FINISH_ACTIVITIES}  must be disabled for reliable Espresso tests"
+            }
         }
         super.onStart()
     }
 
     @Throws(SettingNotFoundException::class)
-    private fun settingGlobalFloat(setting: String?): Float {
-        return Settings.Global.getFloat(targetContext.contentResolver, setting)
-    }
+    private fun settingGlobalFloat(
+        setting: String?
+    ): Float = Settings.Global.getFloat(targetContext.contentResolver, setting)
 
     @Throws(SettingNotFoundException::class)
-    private fun settingSystemFloat(setting: String?): Float {
-        return Settings.System.getFloat(targetContext.contentResolver, setting)
-    }
+    private fun settingSystemFloat(
+        setting: String?
+    ): Float = Settings.System.getFloat(targetContext.contentResolver, setting)
 
     companion object {
         private const val ANIMATION_SETTINGS_MANUALLY_CHECKED = false

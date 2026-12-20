@@ -8,7 +8,8 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType.Companion.PrimaryNotEditable
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
@@ -33,12 +34,19 @@ import androidx.compose.ui.unit.dp
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.db2.FLAG_NEUTRAL
 import org.totschnig.myexpenses.viewmodel.ManageCategoriesViewModel
+import org.totschnig.myexpenses.viewmodel.data.Category
 
 @Composable
 fun CategoryEdit(
     dialogState: ManageCategoriesViewModel.Edit,
+    categories: List<Category> = emptyList(),
     onDismissRequest: () -> Unit = {},
-    onSave: (String, String?, Byte) -> Unit = { _, _, _ -> }
+    onSave: (
+        label: String,
+        icon: String?,
+        typeFlags: Byte,
+        parentId: Long?
+    ) -> Unit = { _, _, _, _ -> }
 ) {
     val fieldPadding = 12.dp
     val resources = LocalResources.current
@@ -49,6 +57,27 @@ fun CategoryEdit(
             dialogState.category?.typeFlags ?: FLAG_NEUTRAL
         )
     }
+
+    val excludedIds = remember(dialogState.category) {
+        dialogState.category?.flatten()?.map { it.id }?.toSet() ?: emptySet()
+    }
+
+    val eligibleParentCategories = remember(categories, excludedIds) {
+        categories.flatMap { it.flatten() }
+            .filter { it.id != 0L && !excludedIds.contains(it.id) }
+            .distinctBy { it.id }
+    }
+
+    val initialParent = remember(dialogState, categories) {
+        dialogState.parent ?: dialogState.category?.parentId?.let { parentId ->
+            categories.flatMap { it.flatten() }.find { it.id == parentId }
+        }
+    }
+    var selectedParent by rememberSaveable(dialogState.category?.id, dialogState.parent?.id) {
+        mutableStateOf(initialParent)
+    }
+
+    var parentDropdownExpanded by remember { mutableStateOf(false) }
     var shouldValidate by remember { mutableStateOf(false) }
     val showIconSelection = rememberSaveable { mutableStateOf(false) }
 
@@ -58,13 +87,20 @@ fun CategoryEdit(
             label.isBlank() -> resources.getString(R.string.required)
             else -> null
         }
-    } else null
+    } else {
+        null
+    }
 
     DialogFrame(
         title = if (dialogState.isNew) {
-            if (dialogState.parent == null) stringResource(R.string.menu_create_main_cat)
-            else stringResource(R.string.menu_create_sub_cat) + " (${dialogState.parent.label})"
-        } else stringResource(R.string.menu_edit_cat),
+            if (selectedParent == null) {
+                stringResource(R.string.menu_create_main_cat)
+            } else {
+                stringResource(R.string.menu_create_sub_cat) + " (${selectedParent!!.label})"
+            }
+        } else {
+            stringResource(R.string.menu_edit_cat)
+        },
         onDismissRequest = onDismissRequest,
         cancelEnabled = !dialogState.saving,
         positiveButton = ButtonDefinition(
@@ -73,11 +109,60 @@ fun CategoryEdit(
         ) {
             shouldValidate = true
             if (label.isNotBlank()) {
-                onSave(label, icon.value, typeFlags)
+                onSave(label, icon.value, typeFlags, selectedParent?.id)
             }
         }
     ) {
-        if (dialogState.category?.parentId == null && dialogState.parent == null) {
+        if (eligibleParentCategories.isNotEmpty() || selectedParent != null) {
+            ExposedDropdownMenuBox(
+                expanded = parentDropdownExpanded,
+                onExpandedChange = { parentDropdownExpanded = !parentDropdownExpanded },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    modifier = Modifier
+                        .menuAnchor(PrimaryNotEditable)
+                        .fillMaxWidth(),
+                    readOnly = true,
+                    label = { Text(stringResource(id = R.string.parent_category)) },
+                    value = selectedParent?.path
+                        ?: stringResource(id = R.string.category_type_main),
+                    onValueChange = {},
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = parentDropdownExpanded)
+                    },
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = parentDropdownExpanded,
+                    onDismissRequest = { parentDropdownExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(id = R.string.category_type_main)) },
+                        onClick = {
+                            selectedParent = null
+                            shouldValidate = false
+                            parentDropdownExpanded = false
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    )
+                    eligibleParentCategories.forEach { cat ->
+                        DropdownMenuItem(
+                            text = { Text(cat.path) },
+                            onClick = {
+                                selectedParent = cat
+                                shouldValidate = false
+                                parentDropdownExpanded = false
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(fieldPadding))
+        }
+
+        if (selectedParent == null) {
             TypeConfiguration(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 typeFlags = typeFlags,
@@ -86,11 +171,15 @@ fun CategoryEdit(
             Spacer(modifier = Modifier.height(fieldPadding))
         }
         OutlinedTextField(
-            modifier = Modifier.testTag(TEST_TAG_EDIT_TEXT),
+            modifier = Modifier.testTag(TestTags.EDIT_TEXT),
             label = { Text(stringResource(id = R.string.label)) },
             value = label,
             isError = isError != null,
-            onValueChange = { shouldValidate = false; label = it })
+            onValueChange = {
+                shouldValidate = false
+                label = it
+            }
+        )
         Text(
             text = isError ?: "",
             color = MaterialTheme.colorScheme.error,
@@ -110,7 +199,6 @@ fun CategoryEdit(
     IconSelectorDialog(showIconSelection, icon)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryMerge(
     dialogState: ManageCategoriesViewModel.Merge,
@@ -119,10 +207,14 @@ fun CategoryMerge(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
-    val shape = if (expanded) RoundedCornerShape(8.dp).copy(
-        bottomEnd = CornerSize(0.dp),
-        bottomStart = CornerSize(0.dp)
-    ) else RoundedCornerShape(8.dp)
+    val shape = if (expanded) {
+        RoundedCornerShape(8.dp).copy(
+            bottomEnd = CornerSize(0.dp),
+            bottomStart = CornerSize(0.dp)
+        )
+    } else {
+        RoundedCornerShape(8.dp)
+    }
     DialogFrame(
         title = stringResource(R.string.merge_categories_dialog_title),
         onDismissRequest = onDismissRequest,
@@ -139,10 +231,11 @@ fun CategoryMerge(
         ExposedDropdownMenuBox(
             modifier = Modifier.fillMaxWidth(),
             expanded = expanded,
-            onExpandedChange = { expanded = !expanded }) {
+            onExpandedChange = { expanded = !expanded }
+        ) {
             TextField(
                 modifier = Modifier
-                    .menuAnchor()
+                    .menuAnchor(type = PrimaryNotEditable)
                     .fillMaxWidth(),
                 readOnly = true,
                 value = dialogState.categories[selectedIndex].path,
@@ -156,7 +249,7 @@ fun CategoryMerge(
             )
             ExposedDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { expanded = false },
+                onDismissRequest = { expanded = false }
             ) {
                 dialogState.categories.forEachIndexed { index, cat ->
                     DropdownMenuItem(
@@ -165,7 +258,7 @@ fun CategoryMerge(
                             selectedIndex = index
                             expanded = false
                         },
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                     )
                 }
             }

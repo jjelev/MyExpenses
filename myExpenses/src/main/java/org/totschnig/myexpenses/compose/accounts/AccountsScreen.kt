@@ -4,14 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.WindowInsetsSides.Companion
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType.Companion.PrimaryNotEditable
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.LocalTextStyle
@@ -40,10 +39,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.activity.BalanceSheetOptions
 import org.totschnig.myexpenses.activity.BalanceSheetViewInner
-import org.totschnig.myexpenses.compose.TEST_TAG_FAB_ACCOUNTS
+import org.totschnig.myexpenses.compose.TestTags
 import org.totschnig.myexpenses.compose.main.AppEvent
 import org.totschnig.myexpenses.compose.main.AppEventHandler
 import org.totschnig.myexpenses.compose.main.FloatingActionButtonMenu
@@ -55,9 +55,7 @@ import org.totschnig.myexpenses.viewmodel.AccountsScreenTab
 import org.totschnig.myexpenses.viewmodel.MyExpensesV2ViewModel
 import org.totschnig.myexpenses.viewmodel.data.FullAccount
 import timber.log.Timber
-import java.time.LocalDate
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountsScreen(
     containerColor: Color = MaterialTheme.colorScheme.background,
@@ -72,11 +70,8 @@ fun AccountsScreen(
     onAccountEvent: AccountEventHandler,
     bankIcon: (@Composable (Modifier, Long) -> Unit)? = null,
     windowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
-    isFullScreen: Boolean,
-    onToggleFullScreen: (() -> Unit)? = null,
-    onNavigateToTransactions: () -> Unit,
+    onNavigateToTransactions: () -> Unit
 ) {
-
     val selectedTab = viewModel.currentAccountsTab.collectAsState()
 
     val showHiddenState = viewModel.balanceSheetShowHidden.asState()
@@ -86,9 +81,13 @@ fun AccountsScreen(
 
     val canCreatePortfolio by viewModel.canCreatePortfolio.collectAsState()
     val premiumNudgeDismissed by viewModel.premiumNudgeDismissed.asState()
+    val inactiveTooltipDismissed by viewModel.inactiveAccountTooltipDismissed.asState()
+    val hasInactiveAccounts by viewModel.hasInactiveAccounts.collectAsState()
+    val showInactiveTooltip = hasInactiveAccounts && !inactiveTooltipDismissed
+    val dynamicExchangeRatesPerAccount by
+        viewModel.dynamicExchangeRatesPerAccount.collectAsState(true)
 
     fun navigateToAccount(id: Long) {
-
         viewModel.selectAccount(id)
         onNavigateToTransactions()
     }
@@ -123,29 +122,32 @@ fun AccountsScreen(
                 actions = {
                     when (selectedTab.value) {
                         AccountsScreenTab.LIST -> {
-
                             ViewOptionsMenu(
                                 activeGrouping = accountGrouping,
                                 onGroupingChange = { onEvent(AppEvent.SetAccountGrouping(it)) },
-                                onSort = { onEvent(AppEvent.Sort) },
-                                isFullScreen = isFullScreen,
-                                onToggleFullScreen = onToggleFullScreen
+                                onSort = { onEvent(AppEvent.Sort) }
                             )
 
-                            ManageEntitiesMenu(onEvent)
+                            ManageEntitiesMenu(
+                                onEvent = onEvent,
+                                showInactiveTooltip = showInactiveTooltip,
+                                onDismissInactiveTooltip = {
+                                    viewModel.dismissInactiveAccountTooltip()
+                                }
+                            )
                         }
 
                         AccountsScreenTab.BALANCE_SHEET -> {
                             val accounts =
-                                viewModel.accountsForBalanceSheet.collectAsState(LocalDate.now() to emptyList()).value.second
+                                viewModel.accountsForBalanceSheet.collectAsState(
+                                    LocalDate.now() to emptyList()
+                                ).value.second
                             BalanceSheetOptions(
                                 showHiddenState.takeIf { accounts.any { !it.isVisible } },
                                 showZeroState.takeIf { accounts.any { it.currentBalance == 0L } },
                                 showChartState,
                                 highlight,
-                                onPrint = { onEvent(AppEvent.PrintBalanceSheet) },
-                                isFullScreen = isFullScreen,
-                                onToggleFullScreen = onToggleFullScreen
+                                onPrint = { onEvent(AppEvent.PrintBalanceSheet) }
                             )
                         }
                     }
@@ -155,12 +157,13 @@ fun AccountsScreen(
         bottomBar = bottomBar,
         floatingActionButton = {
             FloatingActionButtonMenu(
-                modifier = Modifier.testTag(TEST_TAG_FAB_ACCOUNTS),
+                modifier = Modifier.testTag(TestTags.Accounts.FAB),
                 primaryAction = Action.AddAccount,
                 actions = listOf(Action.AddAccount, Action.AddPortfolio),
                 onAction = { action ->
                     when (action) {
                         Action.AddAccount -> onEvent(AppEvent.CreateAccount)
+
                         Action.AddPortfolio -> {
                             if (canCreatePortfolio) {
                                 onEvent(AppEvent.CreatePortfolio)
@@ -175,7 +178,9 @@ fun AccountsScreen(
     ) { paddingValues ->
         if (selectedTab.value == AccountsScreenTab.BALANCE_SHEET) {
             val data =
-                viewModel.accountsForBalanceSheet.collectAsState(LocalDate.now() to emptyList()).value
+                viewModel.accountsForBalanceSheet.collectAsState(
+                    LocalDate.now() to emptyList()
+                ).value
             Column(modifier = Modifier.padding(paddingValues)) {
                 BalanceSheetViewInner(
                     accounts = data.second,
@@ -187,8 +192,8 @@ fun AccountsScreen(
                                 viewModel.maybeResetFilter(accountGrouping.getGroupKey(it))
                             }
                         } else {
-                            //by setting the transaction screen to filter by the invisible flag,
-                            //we make sure that account is displayed
+                            // by setting the transaction screen to filter by the invisible flag,
+                            // we make sure that account is displayed
                             viewModel.setGrouping(AccountGrouping.FLAG)
                             viewModel.setFilter(it.flag)
                         }
@@ -211,8 +216,12 @@ fun AccountsScreen(
                 grouping = accountGrouping,
                 selectedAccount = selectedAccountId,
                 listState = viewModel.listState,
-                expansionHandlerGroups = viewModel.expansionHandler("collapsedHeadersDrawer_${accountGrouping}"),
-                expansionHandlerAccounts = viewModel.expansionHandler("expandedAccounts_${accountGrouping}"),
+                expansionHandlerGroups = viewModel.expansionHandler(
+                    "collapsedHeadersDrawer_$accountGrouping"
+                ),
+                expansionHandlerAccounts = viewModel.expansionHandler(
+                    "expandedAccounts_$accountGrouping"
+                ),
                 onSelected = {
                     if (accountGrouping != AccountGrouping.NONE) {
                         viewModel.maybeResetFilter(accountGrouping.getGroupKey(it))
@@ -225,24 +234,23 @@ fun AccountsScreen(
                 bankIcon = bankIcon,
                 showPremiumNudge = !canCreatePortfolio && !premiumNudgeDismissed,
                 onUpgrade = { onEvent(AppEvent.ShowUpgrade(ContribFeature.PORTFOLIO)) },
-                onDismissPremiumNudge = viewModel::dismissPremiumNudge
+                onDismissPremiumNudge = viewModel::dismissPremiumNudge,
+                isDynamicExchangeRatesPerAccount = dynamicExchangeRatesPerAccount
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Title(
     selectedTab: AccountsScreenTab,
-    setSelectedTab: (AccountsScreenTab) -> Unit = {},
+    setSelectedTab: (AccountsScreenTab) -> Unit = {}
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(
         expanded = isDropdownExpanded,
         onExpandedChange = { isDropdownExpanded = !isDropdownExpanded }
     ) {
-
         val textMeasurer = rememberTextMeasurer()
         val style = LocalTextStyle.current
         val options = AccountsScreenTab.entries.map { stringResource(it.resourceId) }
@@ -265,7 +273,7 @@ private fun Title(
                 disabledContainerColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent
             ),
             // The dropdown arrow
             trailingIcon = {
@@ -278,9 +286,9 @@ private fun Title(
                 bottom = 16.dp
             ),
             modifier = Modifier
-                //48.dp is space for the drop-down
+                // 48.dp is space for the drop-down
                 .width(with(LocalDensity.current) { maxTextWidth.toDp() + 48.dp })
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .menuAnchor(PrimaryNotEditable)
         )
 
         // This is the actual dropdown menu that appears.
@@ -306,4 +314,3 @@ private fun Title(
 fun TitlePreview() {
     Title(AccountsScreenTab.LIST)
 }
-

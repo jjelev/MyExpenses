@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
@@ -43,13 +44,7 @@ import org.totschnig.myexpenses.activity.AccountEdit
 import org.totschnig.myexpenses.activity.ExpenseEdit
 import org.totschnig.myexpenses.activity.ManageTemplates
 import org.totschnig.myexpenses.activity.PreferenceActivity
-import org.totschnig.myexpenses.compose.TEST_TAG_ACCOUNTS
-import org.totschnig.myexpenses.compose.TEST_TAG_BALANCE_HEADER
-import org.totschnig.myexpenses.compose.TEST_TAG_DELETE_ACCOUNT
-import org.totschnig.myexpenses.compose.TEST_TAG_EDIT_ACCOUNT
-import org.totschnig.myexpenses.compose.TEST_TAG_FAB_ACCOUNTS
-import org.totschnig.myexpenses.compose.TEST_TAG_FAB_TRANSACTIONS
-import org.totschnig.myexpenses.compose.TEST_TAG_OVERFLOW_MENU
+import org.totschnig.myexpenses.compose.TestTags
 import org.totschnig.myexpenses.db2.deleteAccount
 import org.totschnig.myexpenses.db2.loadAccount
 import org.totschnig.myexpenses.dialog.MenuItem
@@ -93,23 +88,19 @@ class MyExpensesTest : BaseMyExpensesTest() {
     }
 
     @Test
-    fun floatingActionButtonOpensForm() {
-        composeTestRule.onNodeWithTag(TEST_TAG_FAB_TRANSACTIONS).performClick()
-        intended(hasComponent(ExpenseEdit::class.java.name))
-        pressBack()
-    }
-
-    @Test
     fun newBalanceOpensForm() {
-        composeTestRule.onNodeWithTag(TEST_TAG_BALANCE_HEADER).performClick()
+        composeTestRule.onNodeWithTag(TestTags.Accounts.BALANCE_HEADER).performClick()
         composeTestRule.onNodeWithText(getString(R.string.new_balance)).performClick()
         onView(
             withIdAndParent(
                 R.id.AmountEditText,
                 R.id.amount
             )
-        ).perform(click(), replaceText("1000"))
-        onView(withId(android.R.id.button1)).perform(click())
+        ).inRoot(isDialog())
+            .perform(click(), replaceText("1000"))
+        Espresso.closeSoftKeyboard()
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+
         intended(hasComponent(ExpenseEdit::class.java.name))
         pressBack()
     }
@@ -139,9 +130,10 @@ class MyExpensesTest : BaseMyExpensesTest() {
 
     fun assertMenuItemHidden(vararg menuItems: MenuItem) {
         val overflowNodes =
-            composeTestRule.onAllNodesWithTag(TEST_TAG_OVERFLOW_MENU).fetchSemanticsNodes()
+            composeTestRule.onAllNodesWithTag(TestTags.Transactions.OVERFLOW_MENU)
+                .fetchSemanticsNodes()
         if (overflowNodes.isNotEmpty()) {
-            composeTestRule.onNodeWithTag(TEST_TAG_OVERFLOW_MENU).performClick()
+            composeTestRule.onNodeWithTag(TestTags.Transactions.OVERFLOW_MENU).performClick()
 
             menuItems.forEach {
                 composeTestRule.onNodeWithTag(it.testTag).assertDoesNotExist()
@@ -159,7 +151,7 @@ class MyExpensesTest : BaseMyExpensesTest() {
     @Test
     fun newAccountShowNew() {
         navigateToAccounts()
-        composeTestRule.onNodeWithTag(TEST_TAG_FAB_ACCOUNTS).performClick()
+        composeTestRule.onNodeWithTag(TestTags.Accounts.FAB).performClick()
         onView(withText(R.string.menu_create_account))
             .perform(click())
         intended(
@@ -183,12 +175,13 @@ class MyExpensesTest : BaseMyExpensesTest() {
     @Test
     fun editAccountFormIsOpened() {
         navigateToAccounts()
-        clickContextItem(TEST_TAG_EDIT_ACCOUNT)
+        clickContextItem(TestTags.Accounts.EDIT)
         intended(
             allOf(
                 hasComponent(
                     AccountEdit::class.java.name
-                ), hasExtraWithKey(KEY_ROWID)
+                ),
+                hasExtraWithKey(KEY_ROWID)
             )
         )
     }
@@ -197,7 +190,7 @@ class MyExpensesTest : BaseMyExpensesTest() {
     @Throws(InterruptedException::class)
     fun deleteConfirmationDialogDeleteButtonDeletes() {
         navigateToAccounts()
-        clickContextItem(TEST_TAG_DELETE_ACCOUNT)
+        clickContextItem(TestTags.Accounts.DELETE)
         onView(withText(dialogTitleWarningDeleteAccount))
             .check(matches(isDisplayed()))
         onView(
@@ -208,7 +201,7 @@ class MyExpensesTest : BaseMyExpensesTest() {
         ).perform(click())
         navigateToTransactions()
         assertDataSize(3)
-        //after deletion of Account 1, Account 2 should still be selected
+        // after deletion of Account 1, Account 2 should still be selected
         checkTitle("Test account 2")
     }
 
@@ -218,7 +211,7 @@ class MyExpensesTest : BaseMyExpensesTest() {
     @Test
     fun deleteConfirmationDialogCancelButtonCancels() {
         navigateToAccounts()
-        clickContextItem(TEST_TAG_DELETE_ACCOUNT)
+        clickContextItem(TestTags.Accounts.DELETE)
         onView(withText(dialogTitleWarningDeleteAccount))
             .check(matches(isDisplayed()))
         onView(
@@ -232,11 +225,11 @@ class MyExpensesTest : BaseMyExpensesTest() {
     }
 
     private fun clickContextItem(testTag: String, accountLabel: String = "Test account 1") {
-        composeTestRule.onNodeWithTag(TEST_TAG_ACCOUNTS, useUnmergedTree = true)
+        composeTestRule.onNodeWithTag(TestTags.Accounts.ROOT, useUnmergedTree = true)
             .onChildren()
             .filterToOne(hasAnyDescendant(hasText(accountLabel)))
             .performClick()
-        composeTestRule.onNodeWithTag(TEST_TAG_OVERFLOW_MENU)
+        composeTestRule.onNodeWithTag(TestTags.OVERFLOW_MENU)
             .performClick()
         composeTestRule.onNodeWithTag(testTag).performClick()
     }
@@ -251,7 +244,7 @@ class MyExpensesTest : BaseMyExpensesTest() {
 
         navigateToAccounts()
 
-        composeTestRule.onNodeWithTag(TEST_TAG_ACCOUNTS)
+        composeTestRule.onNodeWithTag(TestTags.Accounts.ROOT)
             .onChildren()
             .filter(hasAnyDescendant(hasText(label2)))
             .onFirst()
@@ -262,7 +255,7 @@ class MyExpensesTest : BaseMyExpensesTest() {
             .performClick()
 
         navigateToAccounts()
-        clickContextItem(TEST_TAG_DELETE_ACCOUNT, label1)
+        clickContextItem(TestTags.Accounts.DELETE, label1)
         onView(
             ViewMatchers.withSubstring(
                 getString(

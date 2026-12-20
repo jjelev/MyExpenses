@@ -190,7 +190,6 @@
     <string name="sync_io_exception_setup_remote_account">Памылка пры наладжванні аддаленага акаўнта.</string>
     <string name="sync_io_exception_syncing">Памылка падчас сінхранізацыі змяненняў з серверам.</string>
     <string name="sync_state_could_not_be_restored" tools:ignore="PluralsCandidate">Не ўдалося аднавіць стан сінхранізацыі для акаўнтаў %d.</string>
-    <string name="onboarding_ui_title">{app_name} падладжваецца пад вашы перавагі</string>
     <string name="comparison_operator_date_before">перад</string>
     <string name="comparison_operator_equal">роўна</string>
     <string name="menu_undelete_transaction">Не выдаляць</string>
@@ -291,6 +290,7 @@
     <string name="csv_import_records_discarded" tools:ignore="PluralsCandidate">%d запісы былі адкінуты.</string>
     <string name="csv_import_subcategory_requires_category">Калі вы адлюструеце падкатэгорыю, вы таксама павінны адлюстраваць катэгорыю.</string>
     <string name="preferences_month_start_date_title">Месяц пачынаецца з</string>
+    <string name="preferences_year_start_date_title">Год пачынаецца з</string>
     <string name="content_description_calculator_delete_button">Выдаліць апошнюю лічбу</string>
     <string name="search_account">Пошук ўліковага запісу</string>
     <string name="menu_share">Рассказаць сябрам</string>
@@ -356,7 +356,26 @@
     <string name="account_deleted">Акаўнт выдален</string>
     <string name="cvs_import_set_first_line_as_header">Ці варта першы радок разглядаць як загаловак?</string>
     <string name="dialog_title_select_target">Абярыце мэта</string>
+    <string name="onboarding_step_1_title">Перш за ўсё</string>
+    <string name="onboarding_step_2_title">Захавайце ў бяспецы</string>
+    <string name="onboarding_step_3_title">Наладзьце свой кашалёк</string>
+    <string name="onboarding_account_setup_intro">Стварыце свой пачатковы акаўнт ніжэй. Дадатковыя акаўнты можна дадаць у любы час.</string>
     <string name="onboarding_restore_from_local">Аднавіць файл лакальнай рэзервовай копіі</string>
+    <string name="onboarding_welcome_title">Вітаем у %s</string>
+    <string name="onboarding_welcome_subtitle">100% прыватныя і лакальныя асабістыя фінансы</string>
+    <string name="onboarding_privacy_bullet_no_account">Рэгістрацыя ўліковага запісу або электроннай пошты не патрабуецца</string>
+    <string name="onboarding_privacy_bullet_local_only">Вашы фінансавыя дадзеныя застаюцца выключна на вашай прыладзе</string>
+    <string name="onboarding_privacy_bullet_byoc">Неабавязковая сінхранізацыя з уласным воблачным сховішчам (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Аднавіць рэзервовую копію</string>
+    <string name="onboarding_path_sync_cloud">Сінхранізаваць з воблака</string>
+    <string name="onboarding_step_restore_title">Выбраць рэзервовую копію</string>
+    <string name="onboarding_step_sync_title">Выбраць воблачнае сховішча</string>
+    <string name="onboarding_sqlcrypt_download_title">Спампаваць модуль шыфравання</string>
+    <string name="onboarding_sqlcrypt_download_message">Для шыфравання базы дадзеных неабходна спампаваць модуль шыфравання. Спампаваць яго зараз?</string>
+    <string name="onboarding_no_backups_found">Рэзервовыя копіі не знойдзены.</string>
+    <string name="onboarding_sync_accounts_available">Даступныя ўліковыя запісы сінхранізацыі.</string>
+    <string name="onboarding_no_sync_accounts_found">Уліковыя запісы сінхранізацыі не знойдзены.</string>
+    <string name="onboarding_backups_available">Даступныя рэзервовыя копіі.</string>
     <string name="dialog_contrib_reminder_remove_limitation">Выдаліце гэтае абмежаванне і атрымайце доступ да дадатковых функцый, абнавіўшы <i>{app_name}</i>.</string>
     <string name="dialog_command_disabled_insert_transfer">Для аперацый перадачы патрабуецца другі акаўнт.</string>
     <string name="dialog_remind_rate_how_many_stars">Колькі зорачак вы б паставілі {app_name}?</string>
@@ -442,7 +461,6 @@
     <string name="number_of_fraction_digits">Колькасць лічбаў дробу</string>
     <string name="warning_auto_backup_deactivated">Аўтаматычнае рэзервовае капіраванне адключана. Вы можаце зноў уключыць яго ў наладах пасля вырашэння праблемы (напрыклад, выбару іншай тэчкі для рэзервовых копій).</string>
     <string name="sync_success_reset_account_data">Аддаленыя даныя для акаўнта %s былі выдалены.</string>
-    <string name="onboarding_data_title">Давайце наладзім ваш першы акаўнт</string>
     <string name="planner_create_calendar_failure">Немагчыма стварыць лакальны каляндар планавання</string>
     <string name="password_not_valid">Пароль няправільны. Паўтарыце!</string>
     <string name="payer">Плацельшчык</string>
@@ -607,7 +625,6 @@
     <string name="remap_payee">Усе выбраныя транзакцыі будуць супастаўлены з контрагентам %s.</string>
     <string name="sync_login_again">Калі ласка, увайдзіце зноў.</string>
     <string name="pref_home_currency_title">Унутраная валюта</string>
-    <string name="navigation_drawer_accounts_title">Кіраванне акаўнтамі</string>
     <string name="translated_by">Пераклаў</string>
     <string name="exchange_rate_not_supported">Настроены пастаўшчык абменных курсаў не прадастаўляе курс %1$s : %2$s. Вы можаце паспрабаваць выбраць іншы ў наладах.</string>
     <string name="menu_edit_budget">Рэдагаваць бюджэт</string>
@@ -646,6 +663,7 @@
     <string name="no_budgets">Вызначце свой першы бюджэт, націснуўшы кнопку «+».</string>
     <string name="menu_history_transfers">Уключаць пераводы</string>
     <string name="backup_wrong_password">Здаецца, што файл рэзервовай копіі зашыфраваны іншай парольнай фразай.</string>
+    <string name="backup_error_passphrase_decryption">Захаваную парольную фразу рэзервовай копіі немагчыма расшыфраваць. Калі ласка, скіньце парольную фразу ў Наладах.</string>
     <string name="pref_clone_with_current_date_summary_off">Кланаваныя аперацыі захоўваюць зыходную дату</string>
     <string name="warning_ungroup_split_transactions">Выбраныя падзеленыя транзакцыі будуць разгрупаваныя, г.зн. іх падзеленыя часткі стануць звычайнымі транзакцыямі.</string>
     <string name="dialog_title_edit_budget">Рэдагаваць бюджэт</string>
@@ -886,7 +904,6 @@
     <string name="not_enough_data">Недастаткова дадзеных</string>
     <string name="archive">Архіў</string>
     <string name="warning_archive_inconsistent_state">Транзакцыі ў выбраным дыяпазоне дат маюць супярэчлівыя статусы (%s).</string>
-    <string name="menu_show_equivalent_value">Эквівалентнае значэнне</string>
     <string name="initial_value">Пачатковае значэнне</string>
     <string name="current_value">Бягучае значэнне</string>
     <string name="total_value">Агульны кошт</string>
@@ -997,4 +1014,15 @@
     <string name="pref_content_based_colors_title">Дынамічны колер на аснове ўліковага запісу</string>
     <string name="pref_content_based_colors_summary">Выбіраць колеры тэмы на аснове колеру бягучага ўліковага запісу. Выключыце, калі тэкст цяжка чытаць.</string>
     <string name="rounding">Акругленне</string>
+    <string name="pref_tag_style_title">Стыль тэга</string>
+    <string name="pref_tag_style_outline">Каляровая рамка</string>
+    <string name="pref_tag_style_filled">Цалкам каляровы</string>
+    <string name="trade_additional_costs">Дадатковыя выдаткі</string>
+    <string name="contrib_feature_portfolio_tracking">Адсочванне партфеля</string>
+    <string name="pref_summary_gms_document_scanner">Выкарыстоўваць сканер дакументаў сэрвісаў Google Play з аўтаматычным абрэзаннем і паляпшэннем тэксту</string>
+    <string name="pick_image_intent_chooser_title">Заўсёды прапанаваць выбар праграмы</string>
+    <string name="pref_title_gms_document_scanner">Выкарыстоўваць сканер дакументаў</string>
+    <string name="search_fts_help_column">Дадайце прэфікс, каб абмежаваць пошук пэўным слупком (напрыклад payee:еўраопт, category:ежа, tag:праца). Даступныя: \'comment\' (нататкі), \'payee\' (кантрагент), \'category\' (катэгорыя), \'tag\' (тэгі), \'ref\' (нумар спасылкі)</string>
+    <string name="search_fts_error_malformed">Няпоўны оператар пошуку або незакрытыя кавычкі</string>
+    <string name="inactive_accounts_tooltip_text">Уліковыя запісы, пазначаныя як неактыўныя, схаваны са спісу ўліковых запісаў. Вы можаце кіраваць імі або зноў адлюстраваць іх у %1$s &gt; %2$s.</string>
 </resources>

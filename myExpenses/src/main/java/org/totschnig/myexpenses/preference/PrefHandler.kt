@@ -6,17 +6,17 @@ import android.content.Intent
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.preference.PreferenceFragmentCompat
+import java.time.Month
+import java.time.MonthDay
+import java.util.Calendar
+import java.util.Locale
 import kotlinx.serialization.json.Json
 import org.totschnig.myexpenses.BuildConfig
 import org.totschnig.myexpenses.R
-import org.totschnig.myexpenses.activity.MyExpenses
 import org.totschnig.myexpenses.activity.MyExpensesV2
-import org.totschnig.myexpenses.activity.Version
 import org.totschnig.myexpenses.db2.FLAG_NEUTRAL
 import org.totschnig.myexpenses.db2.FLAG_TRANSFER
 import org.totschnig.myexpenses.db2.entities.Transaction
-import org.totschnig.myexpenses.dialog.MenuItem
-import org.totschnig.myexpenses.dialog.valueOf
 import org.totschnig.myexpenses.provider.KEY_ROWID
 import org.totschnig.myexpenses.provider.KEY_TRANSACTIONID
 import org.totschnig.myexpenses.util.Utils
@@ -34,13 +34,9 @@ import org.totschnig.myexpenses.viewmodel.Payee
 import org.totschnig.myexpenses.viewmodel.Position
 import org.totschnig.myexpenses.viewmodel.ReferenceNumber
 import org.totschnig.myexpenses.viewmodel.Tags
-import java.util.Calendar
-import java.util.Locale
-import kotlin.jvm.java
 
 interface PrefHandler {
     fun getKey(key: PrefKey): String
-
 
     fun getString(key: String, defValue: String? = null): String?
     fun putString(key: String, value: String?)
@@ -56,6 +52,11 @@ interface PrefHandler {
     fun getBoolean(key: PrefKey, defValue: Boolean): Boolean = getBoolean(getKey(key), defValue)
     fun putBoolean(key: PrefKey, value: Boolean) {
         putBoolean(getKey(key), value)
+    }
+
+    fun commitBoolean(key: PrefKey, value: Boolean): Boolean {
+        putBoolean(key, value)
+        return true
     }
 
     fun getInt(key: String, defValue: Int): Int
@@ -74,7 +75,6 @@ interface PrefHandler {
 
     fun getFloat(key: String, defValue: Float): Float
     fun getFloat(key: PrefKey, defValue: Float): Float = getFloat(getKey(key), defValue)
-
 
     fun getOrderedStringSet(key: String, separator: Char = ':'): Set<String>?
     fun getOrderedStringSet(key: PrefKey, separator: Char = ':') =
@@ -130,6 +130,9 @@ interface PrefHandler {
             null
         } ?: 1
 
+    val yearStart: MonthDay
+        get() = parseYearStart(getString(PrefKey.GROUP_YEAR_STARTS, "01-01"))
+
     val weekStart
         get() = try {
             getString(PrefKey.GROUP_WEEK_STARTS)?.toInt()
@@ -150,7 +153,7 @@ interface PrefHandler {
 
     val isProtected
         get() = getBoolean(PrefKey.PROTECTION_LEGACY, false) ||
-                getBoolean(PrefKey.PROTECTION_DEVICE_LOCK_SCREEN, false)
+            getBoolean(PrefKey.PROTECTION_DEVICE_LOCK_SCREEN, false)
 
     val shouldSecureWindow
         get() = isProtected && !getBoolean(PrefKey.PROTECTION_ALLOW_SCREENSHOT, false)
@@ -164,19 +167,6 @@ interface PrefHandler {
                 putLong(PrefKey.DEFAULT_TRANSFER_CATEGORY, value)
             }
         }
-
-    fun getCustomMenuV1() =
-        getOrderedStringSet(MenuItem.MenuContext.V1.prefKey)
-            ?.let { stored ->
-                stored.mapNotNull {
-                    try {
-                        MenuItem.valueOf(it)
-                    } catch (_: IllegalArgumentException) {
-                        null
-                    }
-                }
-            }
-            ?: MenuItem.getDefaultConfiguration(MenuItem.MenuContext.V1)
 
     val shouldDebug: Boolean
         get() = getBoolean(PrefKey.DEBUG_LOGGING, BuildConfig.DEBUG)
@@ -192,23 +182,14 @@ interface PrefHandler {
             }
         }
 
-    var mainScreenLegacy: Boolean
-        get() = enumValueOrDefault(PrefKey.UI_MAIN_SCREEN_VERSION, Version.V2) == Version.V1
-        set(value) {
-            putString(PrefKey.UI_MAIN_SCREEN_VERSION, if (value) Version.V1.name else Version.V2.name)
-        }
-
-    val mainScreenClass: Class<*>
-        get() = if (mainScreenLegacy) MyExpenses::class.java else MyExpensesV2::class.java
-
     fun createShowDetailsIntent(
         context: Context,
         requestCode: Int,
-        transaction: Transaction,
+        transaction: Transaction
     ): PendingIntent = PendingIntent.getActivity(
         context,
         requestCode,
-        Intent(context, mainScreenClass).apply {
+        Intent(context, MyExpensesV2::class.java).apply {
             putExtra(KEY_ROWID, transaction.accountId)
             putExtra(KEY_TRANSACTIONID, transaction.id)
         },
@@ -219,6 +200,18 @@ interface PrefHandler {
         const val AUTOMATIC_EXCHANGE_RATE_DOWNLOAD_PREF_KEY_PREFIX =
             "automatic_exchange_rate_download_"
         const val SERVICE_DEACTIVATED = "no"
+
+        @JvmStatic
+        fun parseYearStart(value: String?): MonthDay = try {
+            value?.let {
+                val parts = it.split("-")
+                val month = parts[0].toInt().coerceIn(1, 12)
+                val day = parts[1].toInt().coerceIn(1, Month.of(month).length(false))
+                MonthDay.of(month, day)
+            }
+        } catch (_: Exception) {
+            null
+        } ?: MonthDay.of(1, 1)
     }
 }
 
@@ -274,12 +267,26 @@ var PrefHandler.printLayoutColumnWidths: List<Int>
         saveIntList(PrefKey.PRINT_LAYOUT_COLUMN_WIDTH, value)
     }
 
+var PrefHandler.isOnboardingCompleted: Boolean
+    get() = getBoolean(PrefKey.ONBOARDING_COMPLETED, false) ||
+        getInt(PrefKey.CURRENT_VERSION, -1) != -1
+    set(value) {
+        putBoolean(PrefKey.ONBOARDING_COMPLETED, value)
+    }
+
 enum class ColorSource {
-    TYPE, SIGN, TYPE_WITH_SIGN;
+    TYPE,
+    SIGN,
+    TYPE_WITH_SIGN;
 
     fun transformType(type: Byte) = type.takeIf { it == FLAG_NEUTRAL } ?: when (this) {
         TYPE -> type
         TYPE_WITH_SIGN -> type.takeIf { it == FLAG_TRANSFER }
         SIGN -> null
     }
+}
+
+enum class TagStyle {
+    OUTLINE,
+    FILLED
 }

@@ -1,19 +1,22 @@
 package org.totschnig.myexpenses.di
 
+import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.google.gson.Gson
 import com.squareup.picasso.Picasso
 import dagger.BindsInstance
 import dagger.Component
+import javax.inject.Named
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import okhttp3.OkHttpClient
 import org.totschnig.myexpenses.MyApplication
+import org.totschnig.myexpenses.activity.BackupRestoreActivity
 import org.totschnig.myexpenses.activity.BaseActivity
 import org.totschnig.myexpenses.activity.CsvImportActivity
 import org.totschnig.myexpenses.activity.EditActivity
 import org.totschnig.myexpenses.activity.ExpenseEdit
-import org.totschnig.myexpenses.activity.MyExpenses
 import org.totschnig.myexpenses.activity.MyExpensesV2
 import org.totschnig.myexpenses.activity.PreferenceActivity
 import org.totschnig.myexpenses.activity.ProtectedFragmentActivity
@@ -32,16 +35,12 @@ import org.totschnig.myexpenses.dialog.TransactionDetailFragment
 import org.totschnig.myexpenses.dialog.TransactionListComposeDialogFragment
 import org.totschnig.myexpenses.dialog.VersionDialogFragment
 import org.totschnig.myexpenses.dialog.select.SelectFromTableDialogFragment
-import org.totschnig.myexpenses.export.pdf.PdfPrinter
 import org.totschnig.myexpenses.feature.BankingFeature
 import org.totschnig.myexpenses.feature.FeatureManager
 import org.totschnig.myexpenses.feature.OcrFeature
 import org.totschnig.myexpenses.fragment.CsvImportDataFragment
 import org.totschnig.myexpenses.fragment.CsvImportParseFragment
 import org.totschnig.myexpenses.fragment.HistoryChart
-import org.totschnig.myexpenses.fragment.OnBoardingPrivacyFragment
-import org.totschnig.myexpenses.fragment.OnboardingDataFragment
-import org.totschnig.myexpenses.fragment.OnboardingUiFragment
 import org.totschnig.myexpenses.fragment.PartiesList
 import org.totschnig.myexpenses.fragment.PlannerFragment.PlanInstanceViewHolder
 import org.totschnig.myexpenses.fragment.StaleImagesList
@@ -52,6 +51,7 @@ import org.totschnig.myexpenses.fragment.preferences.PreferencesContribFragment
 import org.totschnig.myexpenses.model.CurrencyContext
 import org.totschnig.myexpenses.preference.CalendarListPreferenceDialogFragmentCompat
 import org.totschnig.myexpenses.preference.PrefHandler
+import org.totschnig.myexpenses.preference.SecurePreferenceDataStore
 import org.totschnig.myexpenses.provider.BaseTransactionProvider
 import org.totschnig.myexpenses.provider.PlannerUtils
 import org.totschnig.myexpenses.retrofit.ExchangeRateService
@@ -62,7 +62,6 @@ import org.totschnig.myexpenses.sync.SyncAdapter
 import org.totschnig.myexpenses.task.GrisbiImportTask
 import org.totschnig.myexpenses.util.ExchangeRateHandler
 import org.totschnig.myexpenses.util.ICurrencyFormatter
-import org.totschnig.myexpenses.util.ads.BaseAdHandlerImpl
 import org.totschnig.myexpenses.util.config.Configurator
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import org.totschnig.myexpenses.util.licence.LicenceHandler
@@ -74,6 +73,7 @@ import org.totschnig.myexpenses.viewmodel.BudgetViewModel
 import org.totschnig.myexpenses.viewmodel.BudgetViewModel2
 import org.totschnig.myexpenses.viewmodel.ContentResolvingAndroidViewModel
 import org.totschnig.myexpenses.viewmodel.CurrencyViewModel
+import org.totschnig.myexpenses.viewmodel.DebtOverViewViewModel
 import org.totschnig.myexpenses.viewmodel.DebtViewModel
 import org.totschnig.myexpenses.viewmodel.DistributionViewModel
 import org.totschnig.myexpenses.viewmodel.ExportViewModel
@@ -81,6 +81,7 @@ import org.totschnig.myexpenses.viewmodel.FeatureViewModel
 import org.totschnig.myexpenses.viewmodel.LicenceValidationViewModel
 import org.totschnig.myexpenses.viewmodel.MyExpensesViewModel
 import org.totschnig.myexpenses.viewmodel.OcrViewModel
+import org.totschnig.myexpenses.viewmodel.OnboardingViewModel
 import org.totschnig.myexpenses.viewmodel.PlannerViewModel
 import org.totschnig.myexpenses.viewmodel.PriceHistoryViewModel
 import org.totschnig.myexpenses.viewmodel.PrintLayoutConfigurationViewModel
@@ -94,12 +95,14 @@ import org.totschnig.myexpenses.widget.AbstractListWidget
 import org.totschnig.myexpenses.widget.AccountRemoteViewsFactory
 import org.totschnig.myexpenses.widget.BudgetWidget
 import org.totschnig.myexpenses.widget.TemplateRemoteViewsFactory
-import javax.inject.Named
-import javax.inject.Singleton
 
 @Singleton
 @Component(
-    modules = [AppModule::class, UiModule::class, NetworkModule::class, LicenceModule::class, DataModule::class, CoroutineModule::class, ViewModelModule::class, FeatureModule::class, CrashHandlerModule::class, SyncModule::class, ConfigurationModule::class]
+    modules = [
+        AppModule::class, UiModule::class, NetworkModule::class, LicenceModule::class,
+        DataModule::class, CoroutineModule::class, ViewModelModule::class, FeatureModule::class,
+        CrashHandlerModule::class, SyncModule::class, ConfigurationModule::class
+    ]
 )
 interface AppComponent {
     @Component.Builder
@@ -136,6 +139,10 @@ interface AppComponent {
 
     fun prefHandler(): PrefHandler
 
+    @VisibleForTesting
+    @Named(DATABASE_NAME)
+    fun databaseNameProvider(): (Boolean) -> String
+
     fun licenceHandler(): LicenceHandler
 
     @Named(USER_COUNTRY)
@@ -169,6 +176,8 @@ interface AppComponent {
 
     fun preferencesDataStore(): DataStore<Preferences>
 
+    fun securePreferenceDataStore(): SecurePreferenceDataStore
+
     fun configurator(): Configurator
 
     fun exchangeRateHandler(): ExchangeRateHandler
@@ -176,8 +185,6 @@ interface AppComponent {
     fun inject(application: MyApplication)
 
     fun inject(expenseEdit: ExpenseEdit)
-
-    fun inject(myExpenses: MyExpenses)
 
     fun inject(myExpenses: MyExpensesV2)
 
@@ -189,13 +196,9 @@ interface AppComponent {
 
     fun inject(staleImagesList: StaleImagesList)
 
-    fun inject(pdfPrinter: PdfPrinter)
-
     fun inject(templatesList: TemplatesList)
 
     fun inject(transactionListComposeDialogFragment: TransactionListComposeDialogFragment)
-
-    fun inject(adHandler: BaseAdHandlerImpl)
 
     fun inject(contribDialogFragment: ContribDialogFragment)
 
@@ -209,7 +212,7 @@ interface AppComponent {
 
     fun inject(transactionProvider: BaseTransactionProvider)
 
-    fun inject(onboardingDataFragment: OnboardingDataFragment)
+    fun inject(onboardingViewModel: OnboardingViewModel)
 
     fun inject(budgetViewModel: BudgetViewModel)
 
@@ -229,8 +232,6 @@ interface AppComponent {
 
     fun inject(selectFromTableDialogFragment: SelectFromTableDialogFragment)
 
-    fun inject(onBoardingPrivacyFragment: OnBoardingPrivacyFragment)
-
     fun inject(remindRateDialogFragment: RemindRateDialogFragment)
 
     fun inject(templateRemoteViewsFactory: TemplateRemoteViewsFactory)
@@ -241,13 +242,11 @@ interface AppComponent {
 
     fun inject(budgetWidget: BudgetWidget)
 
-    fun inject(onboardingUiFragment: OnboardingUiFragment)
-
     fun inject(planInstanceViewHolder: PlanInstanceViewHolder)
 
     fun inject(basePreferenceFragment: BasePreferenceFragment)
 
-    fun inject(calendarListPreferenceDialogFragmentCompat: CalendarListPreferenceDialogFragmentCompat)
+    fun inject(clpdfc: CalendarListPreferenceDialogFragmentCompat)
 
     fun inject(extendProLicenceDialogFragment: ExtendProLicenceDialogFragment)
 
@@ -266,6 +265,8 @@ interface AppComponent {
     fun inject(csvImportDataFragment: CsvImportDataFragment)
 
     fun inject(debtViewModel: DebtViewModel)
+
+    fun inject(debtOverViewViewModel: DebtOverViewViewModel)
 
     fun inject(debtDetailsDialogFragment: DebtDetailsDialogFragment)
 
@@ -316,6 +317,8 @@ interface AppComponent {
     fun inject(editActivity: EditActivity)
 
     fun inject(planNotificationClickHandler: PlanNotificationClickHandler)
+
+    fun inject(backupRestoreActivity: BackupRestoreActivity)
 
     companion object {
         const val USER_COUNTRY: String = "userCountry"

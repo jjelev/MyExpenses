@@ -1,7 +1,10 @@
 package org.totschnig.myexpenses.repository
 
+import android.content.ContentUris
 import com.google.common.truth.Truth
 import com.google.common.truth.Truth.assertThat
+import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -11,6 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.totschnig.myexpenses.BaseTestWithRepository
 import org.totschnig.myexpenses.db2.RepositoryTemplate
 import org.totschnig.myexpenses.db2.createTemplate
+import org.totschnig.myexpenses.db2.deleteAccount
 import org.totschnig.myexpenses.db2.deleteTemplate
 import org.totschnig.myexpenses.db2.entities.Template
 import org.totschnig.myexpenses.db2.findPaymentMethod
@@ -31,13 +35,12 @@ import org.totschnig.myexpenses.model.PreDefinedPaymentMethod
 import org.totschnig.myexpenses.model.generateUuid
 import org.totschnig.myexpenses.provider.CalendarProviderProxy.calculateId
 import org.totschnig.myexpenses.provider.SPLIT_CATID
+import org.totschnig.myexpenses.provider.TransactionProvider.TEMPLATES_URI
 import org.totschnig.myexpenses.util.toEpoch
 import org.totschnig.myexpenses.util.toEpochMillis
 import org.totschnig.myexpenses.viewmodel.PlanInstanceInfo
 import org.totschnig.shared_test.TransactionData
 import org.totschnig.shared_test.assertTransaction
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 @RunWith(RobolectricTestRunner::class)
 class TemplateTest : BaseTestWithRepository() {
@@ -74,7 +77,6 @@ class TemplateTest : BaseTestWithRepository() {
         ).getOrThrow()
     }
 
-
     @Test
     fun testTemplateFromTransaction() {
         val start = repository.getTransactionSum(account1)
@@ -88,7 +90,6 @@ class TemplateTest : BaseTestWithRepository() {
         val t =
             repository.createTemplate(RepositoryTemplate.fromTransaction(op1, "Test Transaction"))
         runBlocking {
-
         }
         t.instantiate()
         assertThat(repository.getTransactionSum(account1)).isEqualTo(start + 2 * amount)
@@ -233,7 +234,9 @@ class TemplateTest : BaseTestWithRepository() {
                         accountId = template.data.accountId,
                         amount = templatePart.data.amount,
                         transferAccount = account2,
-                        transferPeer = peerParts.first() { it.comment == templatePart.data.comment }.id
+                        transferPeer = peerParts.first {
+                            it.comment == templatePart.data.comment
+                        }.id
                     )
                 }
             )
@@ -265,6 +268,56 @@ class TemplateTest : BaseTestWithRepository() {
     }
 
     @Test
+    fun instantiateCorruptedSplitTemplateReturnsFailure() = runTest {
+        val template = buildSplitTemplateCategory(splitPartCount = 2)
+        // Corrupt the template by deleting one split part so the sum no longer matches parent amount
+        val partId = template.splitParts!!.first().id
+        assertThat(
+            repository.contentResolver.delete(
+                ContentUris.withAppendedId(TEMPLATES_URI, partId),
+                null,
+                null
+            )
+        ).isEqualTo(1)
+
+        val result = repository.instantiateTemplate(
+            exchangeRateHandler,
+            PlanInstanceInfo(templateId = template.id),
+            currencyContext
+        )
+        assertThat(result.isFailure).isTrue()
+        assertThat(result.exceptionOrNull()).isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun deleteTransferAccountPreservesSplitTemplateParts() = runTest {
+        val splitTemplate = buildSplitTemplateCategoryAndTransfer()
+        val standaloneTransferTemplate = buildTransferTemplate()
+
+        repository.deleteAccount(account2)
+
+        assertThat(repository.loadTemplate(standaloneTransferTemplate.id, require = false)).isNull()
+
+        val reloadedSplitTemplate = repository.loadTemplate(splitTemplate.id, require = false)
+        assertThat(reloadedSplitTemplate).isNotNull()
+        val splitParts = reloadedSplitTemplate!!.splitParts!!
+        assertThat(splitParts).hasSize(2)
+        assertThat(splitParts.all { it.data.transferAccountId == null }).isTrue()
+        assertThat(splitParts.sumOf { it.data.amount })
+            .isEqualTo(reloadedSplitTemplate.data.amount)
+
+        val result = repository.instantiateTemplate(
+            exchangeRateHandler,
+            PlanInstanceInfo(templateId = splitTemplate.id),
+            currencyContext
+        )
+        assertThat(result.isSuccess).isTrue()
+        val instantiated = result.getOrThrow()
+        assertThat(instantiated.splitParts).hasSize(2)
+        assertThat(instantiated.splitParts!!.all { it.transferPeer == null }).isTrue()
+    }
+
+    @Test
     fun returnNullIfInstanceExists() = runTest {
         val templateWithPlan = repository.createTemplate(
             Template(
@@ -281,7 +334,11 @@ class TemplateTest : BaseTestWithRepository() {
         val instanceId = calculateId(date * 1000)
         repository.instantiateTemplate(
             exchangeRateHandler,
-            PlanInstanceInfo(templateId = templateWithPlan.id, date = date, instanceId = instanceId),
+            PlanInstanceInfo(
+                templateId = templateWithPlan.id,
+                date = date,
+                instanceId = instanceId
+            ),
             currencyContext
         )
         assertThat(
@@ -334,7 +391,11 @@ class TemplateTest : BaseTestWithRepository() {
         val instanceId = calculateId(date * 1000)
         repository.instantiateTemplate(
             exchangeRateHandler,
-            PlanInstanceInfo(templateId = templateWithPlan.id, date = date, instanceId = instanceId),
+            PlanInstanceInfo(
+                templateId = templateWithPlan.id,
+                date = date,
+                instanceId = instanceId
+            ),
             currencyContext
         )
         val template = repository.loadTemplateForPlanIfInstanceIsOpen(planId, instanceId)
@@ -383,7 +444,7 @@ class TemplateTest : BaseTestWithRepository() {
     )
 
     private fun buildSplitTemplateCategory(
-        splitPartCount: Int = 1,
+        splitPartCount: Int = 1
     ) = repository.createTemplate(
         RepositoryTemplate(
             data = Template(
@@ -411,8 +472,8 @@ class TemplateTest : BaseTestWithRepository() {
         )
     )
 
-    private fun buildSplitTemplateCategoryAndTransfer(): RepositoryTemplate {
-        return repository.createTemplate(
+    private fun buildSplitTemplateCategoryAndTransfer(): RepositoryTemplate =
+        repository.createTemplate(
             RepositoryTemplate(
                 data = Template(
                     amount = 100,
@@ -429,7 +490,13 @@ class TemplateTest : BaseTestWithRepository() {
                             accountId = account1,
                             comment = "Some comment part $index",
                             title = "",
-                            categoryId = if (index == 0) prefHandler.defaultTransferCategory else categoryId,
+                            categoryId = if (index ==
+                                0
+                            ) {
+                                prefHandler.defaultTransferCategory
+                            } else {
+                                categoryId
+                            },
                             transferAccountId = if (index == 0) account2 else null,
                             uuid = generateUuid(),
                             tagList = listOf(tagId)
@@ -438,10 +505,9 @@ class TemplateTest : BaseTestWithRepository() {
                 }
             )
         )
-    }
 
-    private fun buildSplitTemplateDualSplitTransfer(): RepositoryTemplate {
-        return repository.createTemplate(
+    private fun buildSplitTemplateDualSplitTransfer(): RepositoryTemplate =
+        repository.createTemplate(
             RepositoryTemplate(
                 data = Template(
                     amount = 100,
@@ -467,5 +533,4 @@ class TemplateTest : BaseTestWithRepository() {
                 }
             )
         )
-    }
 }

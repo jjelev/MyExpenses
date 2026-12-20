@@ -12,8 +12,11 @@
     <string name="whats_new_401">Lista de tranzacții afișează acum mai multe detalii pentru tranzacțiile împărțite.</string>
     <string name="whats_new_402">Tipurile de conturi pot fi personalizate</string>
     <string name="whats_new_403">Indicatoarele de cont extind personalizarea vizibilității și priorității contului.</string>
-    <string name="migration_v2_opt_out_warning">Ne-ar plăcea să știm ce nu funcționează ca să putem îmbunătăți V2.</string>
-    <string name="migration_v2_feedback_title">Ce nu funcționează în V2?</string>
-    <string name="migration_v2_confirm_opt_out">Întoarce-te la V1</string>
     <string name="whats_new_407">Sortare naturală pentru etichete, categorii, conturi și părți.</string>
+    <string name="whats_new_415">Numerotarea săptămânilor pentru gruparea săptămânală a tranzacțiilor respectă acum standardele regionale (de ex. ISO 8601).</string>
+    <string name="whats_new_416">Dată de început personalizată pentru gruparea anuală (de ex. pentru anii fiscali).</string>
+    <string name="whats_new_417_1">Securitate îmbunătățită a criptării pentru copiile de rezervă protejate cu parolă și sincronizarea în cloud.</string>
+    <string name="whats_new_417_2">Exportul PDF utilizează acum motorul PDF nativ al Android pentru suport complet pentru fonturi, scrieri complexe și emojiuri.</string>
+    <string name="sync_encryption_notice_title">Notificare importantă privind criptarea sincronizării în cloud</string>
+    <string name="sync_encryption_notice_summary">Criptarea pentru sincronizarea în cloud a fost îmbunătățită. Dacă sincronizați pe mai multe dispozitive, vă rugăm să actualizați toate dispozitivele la versiunea 4.1.7 sau o versiune ulterioară.</string>
 </resources>

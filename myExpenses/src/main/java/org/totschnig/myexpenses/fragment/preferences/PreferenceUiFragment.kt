@@ -1,62 +1,47 @@
 package org.totschnig.myexpenses.fragment.preferences
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateFormat.getBestDateTimePattern
 import androidx.annotation.Keep
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.content.res.ResourcesCompat.getColor
-import androidx.core.os.bundleOf
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
-import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
+import java.text.DateFormatSymbols
+import java.time.format.DateTimeFormatter
+import java.util.Calendar
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.R
-import org.totschnig.myexpenses.activity.BaseActivity
-import org.totschnig.myexpenses.activity.Version
 import org.totschnig.myexpenses.contract.TransactionsContract
-import org.totschnig.myexpenses.dialog.AccountListDisplayConfigurationDialogFragment
-import org.totschnig.myexpenses.dialog.ComposeBaseDialogFragment
 import org.totschnig.myexpenses.dialog.CustomizeMenuDialogFragment
 import org.totschnig.myexpenses.dialog.MenuItem
-import org.totschnig.myexpenses.dialog.SunsetV1DialogFragment
 import org.totschnig.myexpenses.model.ContribFeature
 import org.totschnig.myexpenses.preference.ColorSource
 import org.totschnig.myexpenses.preference.PopupMenuPreference
+import org.totschnig.myexpenses.preference.PrefHandler
 import org.totschnig.myexpenses.preference.PrefKey
 import org.totschnig.myexpenses.provider.TransactionProvider.ACCOUNTS_URI
-import org.totschnig.myexpenses.util.ShortcutHelper
+import org.totschnig.myexpenses.util.ShortcutHelper.ID_SPLIT
+import org.totschnig.myexpenses.util.ShortcutHelper.ID_TRANSACTION
+import org.totschnig.myexpenses.util.ShortcutHelper.ID_TRANSFER
 import org.totschnig.myexpenses.util.Utils
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import org.totschnig.myexpenses.util.getLocale
 import timber.log.Timber
-import java.text.DateFormatSymbols
-import java.util.Calendar
-import java.util.Locale
 
 @Keep
 class PreferenceUiFragment : BasePreferenceFragment() {
@@ -77,7 +62,9 @@ class PreferenceUiFragment : BasePreferenceFragment() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                preferenceDataStore.handleToggle(requirePreference(PrefKey.UI_ITEM_RENDERER_CATEGORY_ICON))
+                preferenceDataStore.handleToggle(
+                    requirePreference(PrefKey.UI_ITEM_RENDERER_CATEGORY_ICON)
+                )
             }
         }
 
@@ -98,6 +85,12 @@ class PreferenceUiFragment : BasePreferenceFragment() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 preferenceDataStore.handleList(requirePreference(PrefKey.FAB_STYLE))
+            }
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                preferenceDataStore.handleList(requirePreference(PrefKey.TAG_STYLE))
             }
         }
 
@@ -162,7 +155,7 @@ class PreferenceUiFragment : BasePreferenceFragment() {
                 isEnabled = true
             } else {
                 summary =
-                    ContribFeature.SPLIT_TRANSACTION.buildRequiresString(requireActivity())
+                    ContribFeature.SPLIT_TRANSACTION.requiresInfo(requireActivity())
             }
         }
 
@@ -213,43 +206,26 @@ class PreferenceUiFragment : BasePreferenceFragment() {
             entryValues = daysValues
         }
 
-        with(requirePreference<Preference>(PrefKey.ACCOUNT_LIST_DISPLAY_CONFIGURATION)) {
-            title =
-                getString(R.string.menu_grouping) + " / " + getString(R.string.display_options_sort_list_by)
-        }
-
-        childFragmentManager.setFragmentResultListener(
-            SunsetV1DialogFragment.REQUEST_KEY,
-            this
-        ) { _, bundle ->
-            if (bundle.getBoolean(SunsetV1DialogFragment.RESULT_CONFIRMED)) {
-                requirePreference<ListPreference>(PrefKey.UI_MAIN_SCREEN_VERSION).value =
-                    Version.V1.name
-                configureUiVersionDependencies()
-            }
-        }
-
-        with(requirePreference<Preference>(PrefKey.UI_MAIN_SCREEN_VERSION)) {
+        with(requirePreference<Preference>(PrefKey.GROUP_YEAR_STARTS)) {
+            updateYearStartSummary(this)
             onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
-                if (newValue == Version.V2.name) true else {
-                    SunsetV1DialogFragment.newInstance(fromSettings = true).show(childFragmentManager, "SUNSET_V1")
-                    false
-                }
-            }
-            lifecycleScope.launch {
-                repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    viewModel.hasPortfolioAccounts.collect { result ->
-                       isVisible = !result
-                    }
-                }
+                updateYearStartSummary(this, newValue as? String)
+                true
             }
         }
+    }
 
-        configureUiVersionDependencies()
+    private fun updateYearStartSummary(preference: Preference, newValue: String? = null) {
+        val locale = preferenceActivity.getLocale()
+        val yearStart = newValue?.let { PrefHandler.parseYearStart(it) } ?: prefHandler.yearStart
+        val pattern = getBestDateTimePattern(locale, "MMMMd")
+        val formatter = DateTimeFormatter.ofPattern(pattern).withLocale(locale)
+        preference.summary = formatter.format(yearStart)
     }
 
     override fun onPreferenceTreeClick(preference: Preference) = when {
         super.onPreferenceTreeClick(preference) -> true
+
         matches(preference, PrefKey.SHORTCUT_CREATE_TRANSACTION) -> {
             addShortcut(
                 TransactionsContract.Transactions.TYPE_TRANSACTION
@@ -271,12 +247,6 @@ class PreferenceUiFragment : BasePreferenceFragment() {
             true
         }
 
-        matches(preference, PrefKey.CUSTOMIZE_MAIN_MENU) -> {
-            CustomizeMenuDialogFragment.newInstance()
-                .show(childFragmentManager, "CUSTOMIZE_MENU")
-            true
-        }
-
         matches(preference, PrefKey.CUSTOMIZE_MENU_V2) -> {
             val options =
                 listOf(MenuItem.MenuContext.V2Navigation, MenuItem.MenuContext.V2Transactions)
@@ -290,28 +260,21 @@ class PreferenceUiFragment : BasePreferenceFragment() {
             true
         }
 
-        matches(preference, PrefKey.ACCOUNT_LIST_DISPLAY_CONFIGURATION) -> {
-            AccountListDisplayConfigurationDialogFragment().show(
-                childFragmentManager,
-                "ACCOUNT_LIST_DISPLAY_CONFIGURATION"
-            )
-            true
-        }
-
         else -> false
     }
 
     private fun addShortcut(
-        @TransactionsContract.Transactions.TransactionType operationType: Int,
+        @TransactionsContract.Transactions.TransactionType operationType: Int
     ) {
         try {
             requireContext().getSystemService(ShortcutManager::class.java)
                 .requestPinShortcut(
                     ShortcutInfo.Builder(
-                        requireContext(), when (operationType) {
-                            TransactionsContract.Transactions.TYPE_SPLIT -> ShortcutHelper.ID_SPLIT
-                            TransactionsContract.Transactions.TYPE_TRANSACTION -> ShortcutHelper.ID_TRANSACTION
-                            TransactionsContract.Transactions.TYPE_TRANSFER -> ShortcutHelper.ID_TRANSFER
+                        requireContext(),
+                        when (operationType) {
+                            TransactionsContract.Transactions.TYPE_SPLIT -> ID_SPLIT
+                            TransactionsContract.Transactions.TYPE_TRANSACTION -> ID_TRANSACTION
+                            TransactionsContract.Transactions.TYPE_TRANSFER -> ID_TRANSFER
                             else -> throw IllegalStateException()
                         }
                     ).build(),
@@ -325,9 +288,9 @@ class PreferenceUiFragment : BasePreferenceFragment() {
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
-        //we configure language picker here, so that we can override the outdated value
-        //that might get set in ListPreference onRestoreInstanceState, when activity is recreated
-        //due to user changing app language in Android 13 system settings
+        // we configure language picker here, so that we can override the outdated value
+        // that might get set in ListPreference onRestoreInstanceState, when activity is recreated
+        // due to user changing app language in Android 13 system settings
         findPreference<ListPreference>(PrefKey.UI_LANGUAGE)?.apply {
             entries = requireContext().getLocaleArray()
             value = AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag()
@@ -335,7 +298,9 @@ class PreferenceUiFragment : BasePreferenceFragment() {
             onPreferenceChangeListener =
                 Preference.OnPreferenceChangeListener { _, newValue ->
                     val newLocale = newValue as String
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && newLocale != MyApplication.DEFAULT_LANGUAGE) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
+                        newLocale != MyApplication.DEFAULT_LANGUAGE
+                    ) {
                         featureManager.requestLocale(newLocale)
                     } else {
                         preferenceActivity.setLanguage(newLocale)
@@ -346,25 +311,10 @@ class PreferenceUiFragment : BasePreferenceFragment() {
         }
     }
 
-
     private fun Context.getLocaleArray() =
         resources.getStringArray(R.array.pref_ui_language_values)
             .map { getLocaleDisplayName(it) }
             .toTypedArray()
-
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        when (key) {
-            getKey(PrefKey.UI_MAIN_SCREEN_VERSION) -> configureUiVersionDependencies()
-        }
-    }
-
-    private fun configureUiVersionDependencies() {
-        val legacy = prefHandler.mainScreenLegacy
-        requirePreference<Preference>(PrefKey.CUSTOMIZE_MAIN_MENU).isVisible = legacy
-        requirePreference<Preference>(PrefKey.UI_START_SCREEN).isVisible = !legacy
-        requirePreference<Preference>(PrefKey.CUSTOMIZE_MENU_V2).isVisible = !legacy
-        requirePreference<Preference>(PrefKey.CATEGORY_ACCOUNT_LIST).isVisible = legacy
-    }
 
     companion object {
         fun Context.compactItemRendererTitle() =

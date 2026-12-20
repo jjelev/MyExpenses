@@ -159,4 +159,22 @@
     <string name="empty">"Gol"</string>
     <string name="options">"Opțiuni"</string>
     <string name="actions">"Acțiuni"</string>
+    <string name="search_clear_desc">"Ștergeți textul căutării"</string>
+    <string name="header_footer">"Antet și subsol"</string>
+    <string name="top_left">"Sus stânga"</string>
+    <string name="top_center">"Sus centrat"</string>
+    <string name="top_right">"Sus dreapta"</string>
+    <string name="bottom_left">"Jos stânga"</string>
+    <string name="bottom_center">"Jos centrat"</string>
+    <string name="bottom_right">"Jos dreapta"</string>
+    <string name="file_format">Format fișier</string>
+    <string name="buttons">"Butoane"</string>
+    <string name="contains">Conține</string>
+    <string name="does_not_contain">nu conține</string>
+    <string name="delimiter_comma">"Virgulă"</string>
+    <string name="delimiter_semicolon">"Punct și virgulă"</string>
+    <string name="delimiter_tab">"Tabulator"</string>
+    <string name="negation">"Negație"</string>
+    <string name="next_button_label">"Înainte"</string>
+    <string name="more_button_label">"Mai mult"</string>
 </resources>

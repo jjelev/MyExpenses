@@ -3,12 +3,10 @@ package org.totschnig.myexpenses.viewmodel
 import android.app.Application
 import android.content.ContentUris
 import android.content.ContentValues
-import android.content.res.Resources
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteException
 import android.os.Bundle
 import android.os.Parcelable
-import android.text.TextUtils.concat
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -29,9 +27,12 @@ import androidx.paging.cachedIn
 import app.cash.copper.flow.mapToList
 import app.cash.copper.flow.mapToOne
 import app.cash.copper.flow.observeQuery
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -62,6 +63,7 @@ import org.totschnig.myexpenses.db2.checkSealedStatus
 import org.totschnig.myexpenses.db2.checkTransferAccountOfSplitParts
 import org.totschnig.myexpenses.db2.createTransaction
 import org.totschnig.myexpenses.db2.entities.Transaction
+import org.totschnig.myexpenses.db2.findAccountType
 import org.totschnig.myexpenses.db2.groupToSplitTransaction
 import org.totschnig.myexpenses.db2.loadAccount
 import org.totschnig.myexpenses.db2.loadAttachments
@@ -81,9 +83,9 @@ import org.totschnig.myexpenses.export.pdf.PdfPrinter
 import org.totschnig.myexpenses.model.AccountGrouping
 import org.totschnig.myexpenses.model.ContribFeature
 import org.totschnig.myexpenses.model.CrStatus
-import org.totschnig.myexpenses.model.CurrencyUnit
 import org.totschnig.myexpenses.model.Grouping
 import org.totschnig.myexpenses.model.Money
+import org.totschnig.myexpenses.model.PREDEFINED_NAME_CASH
 import org.totschnig.myexpenses.model.generateUuid
 import org.totschnig.myexpenses.model.sort.Sort
 import org.totschnig.myexpenses.model.sort.TransactionSort
@@ -119,18 +121,17 @@ import org.totschnig.myexpenses.provider.KEY_SECOND_GROUP
 import org.totschnig.myexpenses.provider.KEY_TAGLIST
 import org.totschnig.myexpenses.provider.KEY_TRANSACTIONID
 import org.totschnig.myexpenses.provider.KEY_TRANSFER_PEER
+import org.totschnig.myexpenses.provider.KEY_TYPE
 import org.totschnig.myexpenses.provider.KEY_UUID
 import org.totschnig.myexpenses.provider.KEY_VALUE
 import org.totschnig.myexpenses.provider.KEY_VALUE_DATE
-import org.totschnig.myexpenses.provider.KEY_VISIBLE
 import org.totschnig.myexpenses.provider.KEY_YEAR
-import org.totschnig.myexpenses.provider.TransactionProvider.ACCOUNTS_URI
+import org.totschnig.myexpenses.provider.TABLE_ACCOUNTS
 import org.totschnig.myexpenses.provider.TransactionProvider.DUAL_URI
 import org.totschnig.myexpenses.provider.TransactionProvider.KEY_REPLACE
 import org.totschnig.myexpenses.provider.TransactionProvider.LATEST_PRICES_URI
 import org.totschnig.myexpenses.provider.TransactionProvider.METHOD_SAVE_TRANSACTION_TAGS
 import org.totschnig.myexpenses.provider.TransactionProvider.QUERY_PARAMETER_MAPPED_OBJECTS
-import org.totschnig.myexpenses.provider.TransactionProvider.QUERY_PARAMETER_MERGE_CURRENCY_AGGREGATES
 import org.totschnig.myexpenses.provider.TransactionProvider.TRANSACTIONS_URI
 import org.totschnig.myexpenses.provider.TransactionProvider.UNSPLIT_URI
 import org.totschnig.myexpenses.provider.TransactionProvider.URI_SEGMENT_LINK_TRANSFER
@@ -148,19 +149,17 @@ import org.totschnig.myexpenses.provider.getInt
 import org.totschnig.myexpenses.provider.getLocalDate
 import org.totschnig.myexpenses.provider.getLongOrNull
 import org.totschnig.myexpenses.provider.getString
-import org.totschnig.myexpenses.provider.mapToListCatching
 import org.totschnig.myexpenses.provider.mapToListWithExtra
 import org.totschnig.myexpenses.provider.triggerAccountListRefresh
 import org.totschnig.myexpenses.util.AppDirHelper
-import org.totschnig.myexpenses.util.ICurrencyFormatter
 import org.totschnig.myexpenses.util.ResultUnit
-import org.totschnig.myexpenses.util.TextUtils.withAmountColor
-import org.totschnig.myexpenses.util.convAmount
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import org.totschnig.myexpenses.util.enumValueOrDefault
 import org.totschnig.myexpenses.viewmodel.ExportViewModel.Companion.EXPORT_HANDLE_DELETED_UPDATE_BALANCE
 import org.totschnig.myexpenses.viewmodel.data.BudgetData
 import org.totschnig.myexpenses.viewmodel.data.BudgetRow
+import org.totschnig.myexpenses.viewmodel.data.CurrencyPair
+import org.totschnig.myexpenses.viewmodel.data.DatedPrice
 import org.totschnig.myexpenses.viewmodel.data.FullAccount
 import org.totschnig.myexpenses.viewmodel.data.FullAccount.Companion.fromCursor
 import org.totschnig.myexpenses.viewmodel.data.FullAccount.Companion.nest
@@ -172,15 +171,13 @@ import org.totschnig.myexpenses.viewmodel.data.PageAccount
 import org.totschnig.myexpenses.viewmodel.data.Tag
 import org.totschnig.myexpenses.viewmodel.data.Transaction2
 import timber.log.Timber
-import java.time.LocalDate
-import kotlin.math.sign
 
 enum class ScrollToCurrentDate { Never, AppLaunch, AccountOpen }
 
 private const val BALANCE_DATE_KEY = "balanceDate"
 private const val SELECTED_ACCOUNT_KEY = "selectedAccountId"
 
-const val pageSize = 150
+const val PAGE_SIZE = 150
 
 sealed class ResolvedExtraInfo {
     data class Split(val items: List<Pair<String, String?>>) : ResolvedExtraInfo()
@@ -189,14 +186,14 @@ sealed class ResolvedExtraInfo {
 
 open class MyExpensesViewModel(
     application: Application,
-    val savedStateHandle: SavedStateHandle,
+    val savedStateHandle: SavedStateHandle
 ) : PrintViewModel(application) {
 
-    var showBalanceSheet: Boolean
-        get() = savedStateHandle.get<Boolean>("showBalanceSheet") == true
-        set(value) {
-            savedStateHandle["showBalanceSheet"] = value
-        }
+    @Inject
+    lateinit var pdfPrinter: PdfPrinter
+
+    @Inject
+    lateinit var balanceSheetPdfGenerator: BalanceSheetPdfGenerator
 
     @OptIn(SavedStateHandleSaveableApi::class)
     var showFilterDialog: Boolean by savedStateHandle.saveable {
@@ -211,77 +208,63 @@ open class MyExpensesViewModel(
         )
     }
 
-    val showEquivalentWorth by lazy {
-        PreferenceAccessor(
-            dataStore,
-            booleanPreferencesKey("showEquivalentWorth"), defaultValue = false
-        )
-    }
-
     val preferredSearchType by lazy {
         PreferenceAccessor(
             dataStore,
-            intPreferencesKey("preferredSearchType"), defaultValue = TYPE_COMPLEX
+            intPreferencesKey("preferredSearchType"),
+            defaultValue = TYPE_COMPLEX
         )
     }
 
     val balanceSheetShowChart by lazy {
         PreferenceAccessor(
             dataStore,
-            booleanPreferencesKey("balanceSheetShowChart"), defaultValue = false
+            booleanPreferencesKey("balanceSheetShowChart"),
+            defaultValue = false
         )
     }
 
     val balanceSheetShowHidden by lazy {
         PreferenceAccessor(
             dataStore,
-            booleanPreferencesKey("balanceSheetShowHidden"), defaultValue = true
+            booleanPreferencesKey("balanceSheetShowHidden"),
+            defaultValue = true
         )
     }
 
     val balanceSheetShowZero by lazy {
         PreferenceAccessor(
             dataStore,
-            booleanPreferencesKey("balanceSheetShowZero"), defaultValue = true
+            booleanPreferencesKey("balanceSheetShowZero"),
+            defaultValue = true
         )
     }
 
     val listState = LazyListState(0, 0)
 
     suspend fun scrollToAccountIfNeeded(position: Int, key: Long, animate: Boolean) {
-        if (!listState.layoutInfo.visibleItemsInfo.any { it.key == key })
+        if (!listState.layoutInfo.visibleItemsInfo.any { it.key == key }) {
             if (animate) {
                 listState.animateScrollToItem(position)
             } else {
                 listState.requestScrollToItem(position)
             }
+        }
     }
 
     fun expansionHandlerForTransactionGroups(account: PageAccount) =
-        if (account.grouping == Grouping.NONE) null else
+        if (account.grouping == Grouping.NONE) {
+            null
+        } else {
             expansionHandler(
                 "collapsedHeaders_${account.id}_${account.grouping}"
             )
+        }
 
     fun expansionHandler(key: String) = DataStoreExpansionHandler(key, dataStore, viewModelScope)
 
     val selectedTransactionSum: Long
-        get() = selectionState.value.sumOf { it.amount.amountMinor }
-
-    fun actionModeTitle(
-        currencyFormatter: ICurrencyFormatter,
-        currencyUnit: CurrencyUnit,
-        resources: Resources,
-    ): CharSequence =
-        concat(
-            selectionState.value.size.toString(),
-            " (Σ: ",
-            with(selectedTransactionSum) {
-                currencyFormatter.convAmount(this, currencyUnit)
-                    .withAmountColor(resources, sign)
-            },
-            ")"
-        )
+        get() = selectionState.value.sumOf { it.sumAmount }
 
     @Parcelize
     data class SelectionInfo(
@@ -293,6 +276,7 @@ open class MyExpensesViewModel(
         val crStatus: CrStatus,
         val accountType: Long?,
         val isPortfolio: Boolean,
+        val sumAmount: Long = amount.amountMinor
     ) : Parcelable {
         constructor(transaction: Transaction2) : this(
             transaction.id,
@@ -302,7 +286,8 @@ open class MyExpensesViewModel(
             transaction.isSplit,
             transaction.crStatus,
             transaction.accountType,
-            transaction.isPortfolio
+            transaction.isPortfolio,
+            transaction.sumAmount
         )
 
         val isTransfer: Boolean
@@ -311,6 +296,16 @@ open class MyExpensesViewModel(
 
     val selectedAccountId: StateFlow<Long> =
         savedStateHandle.getStateFlow(SELECTED_ACCOUNT_KEY, 1L)
+
+    val highlightedTransactionId = MutableStateFlow<Long?>(null)
+
+    fun setHighlightedTransaction(id: Long) {
+        highlightedTransactionId.value = id
+    }
+
+    fun clearHighlightedTransaction() {
+        highlightedTransactionId.value = null
+    }
 
     fun selectAccount(accountId: Long) {
         if (selectedAccountId.value != accountId) {
@@ -350,7 +345,6 @@ open class MyExpensesViewModel(
             get() = selectionState.value.size
 
         override fun isSelectable(transaction: Transaction2) = !transaction.isArchive
-
     }
 
     val showSumDetails: Flow<Boolean> by lazy {
@@ -375,9 +369,7 @@ open class MyExpensesViewModel(
             key = prefHandler.getStringPreferencesKey(PrefKey.ACCOUNT_GROUPING),
             defaultValue = AccountGrouping.DEFAULT,
             mapper = object : Mapper<AccountGrouping<*>, String> {
-                override fun toPreference(userValue: AccountGrouping<*>): String {
-                    return userValue.name
-                }
+                override fun toPreference(userValue: AccountGrouping<*>): String = userValue.name
 
                 override fun fromPreference(persistedValue: String) =
                     AccountGrouping.valueOf(persistedValue)
@@ -390,7 +382,7 @@ open class MyExpensesViewModel(
 
     private data class PagerInfo(
         val factory: ClearingLastPagingSourceFactory<Int, Transaction2, *>,
-        val flow: Flow<PagingData<Transaction2>>,
+        val flow: Flow<PagingData<Transaction2>>
     )
 
     fun getTransactions(account: PageAccount): Flow<PagingData<Transaction2>> {
@@ -407,7 +399,7 @@ open class MyExpensesViewModel(
             }
             val flow = Pager(
                 config = PagingConfig(
-                    pageSize = pageSize,
+                    pageSize = PAGE_SIZE,
                     prefetchDistance = 40
                 ),
                 pagingSourceFactory = factory
@@ -496,7 +488,6 @@ open class MyExpensesViewModel(
             ScrollToCurrentDate.Never
         )
 
-    @OptIn(SavedStateHandleSaveableApi::class)
     var balanceDate =
         savedStateHandle.getLiveData<LocalDate>(BALANCE_DATE_KEY, LocalDate.now()).asFlow()
 
@@ -504,15 +495,33 @@ open class MyExpensesViewModel(
         savedStateHandle[BALANCE_DATE_KEY] = date
     }
 
-    fun getLatestPrices(date: LocalDate? = null): Flow<Map<Pair<String, String>, Pair<LocalDate, Double>>> =
+    /**
+     * Observes the latest commodity/currency exchange prices.
+     *
+     * @param date Optional date threshold. If null, retrieves the most recent prices for each pair.
+     * @return A [Flow] emitting a map of [CurrencyPair] (commodity -> currency) to its latest [DatedPrice] (date -> value).
+     */
+    fun getLatestPrices(date: LocalDate? = null): Flow<Map<CurrencyPair, DatedPrice>> =
         contentResolver
-            .observeQuery(LATEST_PRICES_URI.let {
-                if (date == null) it else it.buildUpon()
-                    .appendQueryParameter(KEY_DATE, date.toString()).build()
-            })
+            .observeQuery(
+                LATEST_PRICES_URI.let {
+                    if (date == null) {
+                        it
+                    } else {
+                        it.buildUpon()
+                            .appendQueryParameter(KEY_DATE, date.toString()).build()
+                    }
+                }
+            )
             .mapToList { cursor ->
-                (cursor.getString(KEY_COMMODITY) to cursor.getString(KEY_CURRENCY)) to
-                        (cursor.getLocalDate(KEY_DATE) to cursor.getDouble(KEY_VALUE))
+                CurrencyPair(
+                    cursor.getString(KEY_COMMODITY),
+                    cursor.getString(KEY_CURRENCY)
+                ) to
+                    DatedPrice(
+                        cursor.getLocalDate(KEY_DATE),
+                        cursor.getDouble(KEY_VALUE)
+                    )
             }
             .map { it.toMap() }
             .onEach {
@@ -528,7 +537,8 @@ open class MyExpensesViewModel(
                     selection = "$KEY_EXCLUDE_FROM_TOTALS = 0"
                 )
                     .mapToList { it.fromCursor(currencyContext) }
-                    .map { it.nest() }, getLatestPrices(date)
+                    .map { it.nest() },
+                getLatestPrices(date)
             ) { accounts, prices ->
                 date to accounts.map {
                     it.enrich(
@@ -548,7 +558,7 @@ open class MyExpensesViewModel(
         loadDebts(
             date = date,
             showSealed = true,
-            showZero = false,
+            showZero = false
         ).map {
             it.fold(0L) { sum, debt -> sum + debt.currentEquivalentBalance }
         }
@@ -563,29 +573,22 @@ open class MyExpensesViewModel(
     val List<FullAccount>.withNaturalSort: List<FullAccount>
         get() = if (sortOrderAccounts == Sort.LABEL) {
             val (aggregates, nonAggregates) = partition { it.isAggregate }
-            nonAggregates.safeSortedWith(compareBy(getNaturalComparator()) { it.label }) + aggregates
-        } else this
-
-    val accountData: StateFlow<Result<List<FullAccount>>?> by lazy {
-        contentResolver.observeQuery(
-            uri = ACCOUNTS_URI.buildUpon()
-                .appendBooleanQueryParameter(QUERY_PARAMETER_MERGE_CURRENCY_AGGREGATES)
-                .build(),
-            selection = "$KEY_VISIBLE = 1",
-            notifyForDescendants = true
-        )
-            .mapToListCatching { it.fromCursor(currencyContext) }
-            .map { result -> result.map { it.withNaturalSort } }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribedWithTimeout, null)
-    }
+            nonAggregates.safeSortedWith(compareBy(getNaturalComparator()) { it.label }) +
+                aggregates
+        } else {
+            this
+        }
 
     fun headerData(account: PageAccount, v2: Boolean) = buildHeaderData(account, v2)
 
     fun budgetData(account: PageAccount): Flow<BudgetData?> =
         if (licenceHandler.hasTrialAccessTo(ContribFeature.BUDGET)) {
             when {
-                account.id != 0L -> account.id.toString() //real account or legacy aggregate
+                account.id != 0L -> account.id.toString()
+
+                // real account or legacy aggregate
                 account.accountGrouping == AccountGrouping.CURRENCY -> account.currency
+
                 else -> null
             }?.let { accountSegment ->
                 contentResolver.observeQuery(
@@ -608,15 +611,11 @@ open class MyExpensesViewModel(
                         BudgetData(it.first.getLong(KEY_BUDGETID), it.second)
                     }
             } ?: emptyFlow()
-        } else emptyFlow()
+        } else {
+            emptyFlow()
+        }
 
     fun sumInfo(account: PageAccount) = sums.getValue(account)
-
-    fun persistGrouping(grouping: Grouping) {
-        viewModelScope.launch {
-            performPersistGrouping(grouping)
-        }
-    }
 
     suspend fun performPersistGrouping(grouping: Grouping) {
         withContext(coroutineContext()) {
@@ -626,12 +625,6 @@ open class MyExpensesViewModel(
             } else {
                 repository.setGrouping(selectedAccountId.value, grouping)
             }
-        }
-    }
-
-    fun persistSort(transactionSort: TransactionSort) {
-        viewModelScope.launch(context = coroutineContext()) {
-            performPersistSort(transactionSort)
         }
     }
 
@@ -656,47 +649,60 @@ open class MyExpensesViewModel(
     }
 
     fun linkTransfer(itemIds: LongArray) = liveData(context = coroutineContext()) {
-        emit(runCatching {
-            check(
-                contentResolver.update(
-                    TRANSACTIONS_URI.buildUpon()
-                        .appendPath(URI_SEGMENT_LINK_TRANSFER)
-                        .appendPath(repository.getUuidForTransaction(itemIds[0]))
-                        .build(),
-                    ContentValues(1).apply {
-                        put(KEY_UUID, repository.getUuidForTransaction(itemIds[1]))
-                    }, null, null
-                ) == 2
-            )
-        })
+        emit(
+            runCatching {
+                check(
+                    contentResolver.update(
+                        TRANSACTIONS_URI.buildUpon()
+                            .appendPath(URI_SEGMENT_LINK_TRANSFER)
+                            .appendPath(repository.getUuidForTransaction(itemIds[0]))
+                            .build(),
+                        ContentValues(1).apply {
+                            put(KEY_UUID, repository.getUuidForTransaction(itemIds[1]))
+                        },
+                        null,
+                        null
+                    ) == 2
+                )
+            }
+        )
     }
 
     fun unlinkTransfer(itemId: Long) = liveData(context = coroutineContext()) {
-        emit(runCatching {
-            check(
-                contentResolver.update(
-                    ContentUris.appendId(
-                        TRANSACTIONS_URI.buildUpon().appendPath(URI_SEGMENT_UNLINK_TRANSFER),
-                        itemId
-                    ).build(), null, null, null
-                ) == 2
-            )
-        })
+        emit(
+            runCatching {
+                check(
+                    contentResolver.update(
+                        ContentUris.appendId(
+                            TRANSACTIONS_URI.buildUpon().appendPath(URI_SEGMENT_UNLINK_TRANSFER),
+                            itemId
+                        ).build(),
+                        null,
+                        null,
+                        null
+                    ) == 2
+                )
+            }
+        )
     }
 
     fun transformToTransfer(transactionId: Long, transferAccount: Long) =
         liveData(context = coroutineContext()) {
-            emit(runCatching {
-                check(
-                    contentResolver.insert(
-                        ContentUris.appendId(
-                            ContentUris.appendId(TRANSACTIONS_URI.buildUpon(), transactionId)
-                                .appendPath(URI_SEGMENT_TRANSFORM_TO_TRANSFER), transferAccount
-                        )
-                            .build(), null
-                    ) != null
-                )
-            })
+            emit(
+                runCatching {
+                    check(
+                        contentResolver.insert(
+                            ContentUris.appendId(
+                                ContentUris.appendId(TRANSACTIONS_URI.buildUpon(), transactionId)
+                                    .appendPath(URI_SEGMENT_TRANSFORM_TO_TRANSFER),
+                                transferAccount
+                            )
+                                .build(),
+                            null
+                        ) != null
+                    )
+                }
+            )
         }
 
     fun deleteAccounts(accountIds: LongArray): LiveData<Result<Unit>> =
@@ -722,7 +728,9 @@ open class MyExpensesViewModel(
 
     private fun setAccountProperty(accountId: Long, column: String, value: Any?) {
         if (DataBaseAccount.isAggregate(accountId)) {
-            CrashHandler.report(IllegalStateException("setBooleanProperty for $column called on aggregate account"))
+            CrashHandler.report(
+                IllegalStateException("setBooleanProperty for $column called on aggregate account")
+            )
         } else {
             viewModelScope.launch(context = coroutineContext()) {
                 repository.setAccountProperty(accountId, column, value)
@@ -732,37 +740,41 @@ open class MyExpensesViewModel(
 
     fun balanceAccount(accountId: Long, reset: Boolean): LiveData<Result<Unit>> =
         liveData(context = coroutineContext()) {
-            emit(runCatching {
-                val args = ContentValues()
-                args.put(KEY_CR_STATUS, CrStatus.RECONCILED.name)
-                contentResolver.update(
-                    TRANSACTIONS_URI,
-                    args,
-                    "$KEY_ACCOUNTID = ? AND $KEY_PARENTID is null AND $KEY_CR_STATUS = '${CrStatus.CLEARED.name}'",
-                    arrayOf(accountId.toString())
-                )
-                if (reset) {
-                    reset(
-                        account = repository.loadAccount(accountId)!!,
-                        filter = CrStatusCriterion(listOf(CrStatus.RECONCILED)),
-                        handleDelete = EXPORT_HANDLE_DELETED_UPDATE_BALANCE,
-                        helperComment = null
+            emit(
+                runCatching {
+                    val args = ContentValues()
+                    args.put(KEY_CR_STATUS, CrStatus.RECONCILED.name)
+                    contentResolver.update(
+                        TRANSACTIONS_URI,
+                        args,
+                        "$KEY_ACCOUNTID = ? AND $KEY_PARENTID is null AND $KEY_CR_STATUS = '${CrStatus.CLEARED.name}'",
+                        arrayOf(accountId.toString())
                     )
+                    if (reset) {
+                        reset(
+                            account = repository.loadAccount(accountId)!!,
+                            filter = CrStatusCriterion(listOf(CrStatus.RECONCILED)),
+                            handleDelete = EXPORT_HANDLE_DELETED_UPDATE_BALANCE,
+                            helperComment = null
+                        )
+                    }
+                    Unit
                 }
-                Unit
-            })
+            )
         }
 
     fun undeleteTransactions(itemIds: List<Long>): LiveData<Int> =
         liveData(context = coroutineContext()) {
-            emit(itemIds.count {
-                try {
-                    repository.undeleteTransaction(it) > 0
-                } catch (e: SQLiteConstraintException) {
-                    CrashHandler.reportWithDbSchema(contentResolver, e)
-                    false
+            emit(
+                itemIds.count {
+                    try {
+                        repository.undeleteTransaction(it) > 0
+                    } catch (e: SQLiteConstraintException) {
+                        CrashHandler.reportWithDbSchema(contentResolver, e)
+                        false
+                    }
                 }
-            })
+            )
         }
 
     val cloneAndRemapProgress: LiveData<Pair<Int, Int>>
@@ -818,9 +830,11 @@ open class MyExpensesViewModel(
         updateValueDate: Boolean = false
     ): LiveData<Int> =
         liveData(context = coroutineDispatcher) {
-            emit(run {
-                remapDo(transactionIds, column, value, updateValueDate)
-            })
+            emit(
+                run {
+                    remapDo(transactionIds, column, value, updateValueDate)
+                }
+            )
         }
 
     private fun remapDo(
@@ -837,28 +851,62 @@ open class MyExpensesViewModel(
         if (column == KEY_CATID || column == KEY_DATE) {
             selection += " OR $KEY_TRANSFER_PEER IN ($list)"
         }
-        return contentResolver.update(
-            TRANSACTIONS_URI,
-            ContentValues().apply {
-                put(column, value.takeIf { it != NULL_ITEM_ID })
-                if (column == KEY_DATE && updateValueDate) {
-                    put(KEY_VALUE_DATE, value.takeIf { it != NULL_ITEM_ID })
-                }
-            },
-            selection,
-            null
-        )
+        return if (column == KEY_DATE && !updateValueDate) {
+            val cashAccountType = repository.findAccountType(PREDEFINED_NAME_CASH)
+            val cashTypeId = cashAccountType?.id ?: -1L
+            val dateValue = value.takeIf { it != NULL_ITEM_ID }
+
+            val cashSelection =
+                """($selection) AND $KEY_ACCOUNTID IN (SELECT $KEY_ROWID FROM $TABLE_ACCOUNTS WHERE $KEY_TYPE = $cashTypeId)"""
+            val cashUpdate = contentResolver.update(
+                TRANSACTIONS_URI,
+                ContentValues().apply {
+                    put(KEY_DATE, dateValue)
+                    put(KEY_VALUE_DATE, dateValue)
+                },
+                cashSelection,
+                null
+            )
+            val nonCashSelection =
+                """($selection) AND $KEY_ACCOUNTID NOT IN (SELECT $KEY_ROWID FROM $TABLE_ACCOUNTS WHERE $KEY_TYPE = $cashTypeId)"""
+            val nonCashUpdate = contentResolver.update(
+                TRANSACTIONS_URI,
+                ContentValues().apply {
+                    put(KEY_DATE, dateValue)
+                },
+                nonCashSelection,
+                null
+            )
+            cashUpdate + nonCashUpdate
+        } else {
+            contentResolver.update(
+                TRANSACTIONS_URI,
+                ContentValues().apply {
+                    put(column, value.takeIf { it != NULL_ITEM_ID })
+                    if (column == KEY_DATE) {
+                        put(KEY_VALUE_DATE, value.takeIf { it != NULL_ITEM_ID })
+                    }
+                },
+                selection,
+                null
+            )
+        }
     }
 
     fun tag(transactionIds: List<Long>, tagList: ArrayList<Tag>, replace: Boolean) {
         val tagIds = tagList.map { tag -> tag.id }
         viewModelScope.launch(coroutineDispatcher) {
             for (id in transactionIds) {
-                contentResolver.call(DUAL_URI, METHOD_SAVE_TRANSACTION_TAGS, null, Bundle().apply {
-                    putBoolean(KEY_REPLACE, replace)
-                    putLong(KEY_TRANSACTIONID, id)
-                    putLongArray(KEY_TAGLIST, tagIds.toLongArray())
-                })
+                contentResolver.call(
+                    DUAL_URI,
+                    METHOD_SAVE_TRANSACTION_TAGS,
+                    null,
+                    Bundle().apply {
+                        putBoolean(KEY_REPLACE, replace)
+                        putLong(KEY_TRANSACTIONID, id)
+                        putLongArray(KEY_TAGLIST, tagIds.toLongArray())
+                    }
+                )
             }
         }
     }
@@ -872,7 +920,9 @@ open class MyExpensesViewModel(
                     .appendPath(id.toString())
                     .appendPath(URI_SEGMENT_TOGGLE_CRSTATUS)
                     .build(),
-                null, null, null
+                null,
+                null,
+                null
             )
         }
     }
@@ -903,9 +953,10 @@ open class MyExpensesViewModel(
         val transaction1 = selectionState.value[0]
         val transaction2 = selectionState.value[1]
         return transaction1.accountId != transaction2.accountId && (
-                transaction1.amount.amountMinor == -transaction2.amount.amountMinor ||
-                        transaction1.amount.currencyUnit.code != transaction2.amount.currencyUnit.code
-                )
+            transaction1.amount.amountMinor == -transaction2.amount.amountMinor ||
+                transaction1.amount.currencyUnit.code !=
+                transaction2.amount.currencyUnit.code
+            )
     }
 
     override fun onCleared() {
@@ -918,15 +969,21 @@ open class MyExpensesViewModel(
         }
     }
 
-    suspend fun resolveExtraInfo(transaction: Transaction2): ResolvedExtraInfo? {
-        return withContext(Dispatchers.IO) {
+    suspend fun resolveExtraInfo(transaction: Transaction2): ResolvedExtraInfo? = withContext(
+        Dispatchers.IO
+    ) {
+        runCatching {
             if (transaction.isTrade) {
                 repository.loadTrade(transaction.id)?.let { ResolvedExtraInfo.Trade(it) }
             } else if (transaction.isSplit) {
                 repository.calculateSplitSummary(transaction.id)
                     ?.let { ResolvedExtraInfo.Split(it) }
-            } else null
-        }
+            } else {
+                null
+            }
+        }.onFailure {
+            CrashHandler.report(it)
+        }.getOrNull()
     }
 
     fun print(account: PageAccount, whereFilter: Criterion?) {
@@ -934,10 +991,14 @@ open class MyExpensesViewModel(
             _pdfResult.update {
                 AppDirHelper.checkAppDir(getApplication()).mapCatching {
                     val colorSource = enumValueOrDefault(
-                        dataStore.data.first()[prefHandler.getStringPreferencesKey(PrefKey.TRANSACTION_AMOUNT_COLOR_SOURCE)],
+                        dataStore.data.first()[
+                            prefHandler.getStringPreferencesKey(
+                                PrefKey.TRANSACTION_AMOUNT_COLOR_SOURCE
+                            )
+                        ],
                         ColorSource.TYPE
                     )
-                    PdfPrinter.print(localizedContext, account, it, whereFilter, colorSource)
+                    pdfPrinter.print(localizedContext, account, it, whereFilter, colorSource)
                 }
             }
         }
@@ -948,7 +1009,8 @@ open class MyExpensesViewModel(
             _pdfResult.update {
                 AppDirHelper.checkAppDir(getApplication()).mapCatching {
                     val (date, accounts) = accountsForBalanceSheet.first()
-                    BalanceSheetPdfGenerator(localizedContext).generatePdf(
+                    balanceSheetPdfGenerator.generatePdf(
+                        context = localizedContext,
                         destDir = it,
                         data = accounts.partitionByAccountType(),
                         date = date,
@@ -976,7 +1038,7 @@ open class MyExpensesViewModel(
         repository.checkTransferAccountOfSplitParts(itemIds)
 
     companion object {
-        fun prefNameForCriteriaLegacy(accountId: Long) = "filter_%s_${accountId}"
-        fun prefNameForCriteria(accountId: Long) = "filter_${accountId}"
+        fun prefNameForCriteriaLegacy(accountId: Long) = "filter_%s_$accountId"
+        fun prefNameForCriteria(accountId: Long) = "filter_$accountId"
     }
 }

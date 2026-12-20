@@ -25,7 +25,7 @@
     <string name="pixels">"პიქსელები"</string>
     <string name="frequency">"სიხშირე"</string>
     <string name="required">"სავალდებულოა"</string>
-    <string name="quality">"ხ~არისხი"</string>
+    <string name="quality">"ხარისხი"</string>
     <string name="no_data">"მონაცემები არ არის"</string>
     <string name="color_component_title">"აირჩიეთ ფერი"</string>
     <string name="backups">"სამარქაფო ასლები"</string>
@@ -98,4 +98,7 @@
     <string name="count">"დათვლაA"</string>
     <string name="options">"ვარიანტები"</string>
     <string name="actions">"მონიშნულები"</string>
+    <string name="search_clear_desc">"ძიების ტექსტის წაშლა"</string>
+    <string name="next_button_label">"შემდეგი"</string>
+    <string name="more_button_label">"დამატებით"</string>
 </resources>

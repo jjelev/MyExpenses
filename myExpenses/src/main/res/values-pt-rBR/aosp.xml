@@ -2,8 +2,7 @@
 <!--
      Copyright (C) 2011 Google Inc.
      Licensed to The Android Open Source Project.
--->
-<resources>
+--><resources>
     <string name="drawer_open">"Abrir gaveta de navegação"</string>
     <string name="drawer_close">"Fechar gaveta de navegação"</string>
     <string name="sort_direction_ascending">"Crescente"</string>
@@ -44,8 +43,9 @@
     <string name="menu_search">"Pesquisar"</string>
     <string name="files_label">"Arquivos"</string>
     <plurals name="delete_files_confirmation_message">
-      <item quantity="one">Excluir %1$d arquivo?</item>
-      <item quantity="other">Excluir %1$d arquivos?</item>
+        <item quantity="one">Excluir %1$d arquivo?</item>
+        <item quantity="many">Excluir %1$d arquivos?</item>
+        <item quantity="other">Excluir %1$d arquivos?</item>
     </plurals>
     <string name="display_options_sort_list_by">"Classificar por"</string>
     <string name="data">"Dados"</string>
@@ -161,4 +161,19 @@
     <string name="empty">"Vazio"</string>
     <string name="options">"Opções"</string>
     <string name="actions">"Ações"</string>
+    <string name="screenshot">"Capturas de tela"</string>
+    <string name="action_download">Fazer download</string>
+    <string name="help_and_feedback">"Ajuda e feedback"</string>
+    <string name="cannot_be_undone">"Esta ação não pode ser desfeita."</string>
+    <string name="filter">"Filtro"</string>
+    <string name="start_date">"Data de início"</string>
+    <string name="end_date">"Data de término"</string>
+    <string name="icon">"Ícone"</string>
+    <string name="onboarding_get_started">"Começar"</string>
+    <string name="debug">"Depuração"</string>
+    <string name="preview">"Visualizar"</string>
+    <string name="widgets">"Widgets"</string>
+    <string name="search_clear_desc">"Limpar texto da pesquisa"</string>
+    <string name="next_button_label">"Próxima"</string>
+    <string name="more_button_label">"Mais"</string>
 </resources>

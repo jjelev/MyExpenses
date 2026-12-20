@@ -136,6 +136,434 @@ amazon:
   en: "www.amazon.com"
   pt: "www.amazon.com.br"
 versions:
+  -   - 4.1.8
+      - '2026-12-16'
+      - ar: 'الترجمة : الصربية'
+        bg: 'Превод : сръбски'
+        ca: 'Traducció : serbi'
+        cs: 'Překlad : srbština'
+        da: 'Oversættelse : serbisk'
+        de: 'Übersetzung : Serbisch'
+        el: 'Μετάφραση : Σερβικά'
+        es: 'Traducción : serbio'
+        eu: 'Itzulpena : serbiera'
+        fr: 'Traduction : serbe'
+        hr: 'Prijevod : srpski'
+        hu: 'Fordítás : szerb'
+        it: 'Traduzione : serbo'
+        iw: 'תרגום : סרבית'
+        ja: '翻訳 : セルビア語'
+        km: 'ការបកប្រែ : ស៊ែប'
+        kn: 'ಅನುವಾದ : ಸೆರ್ಬಿಯನ್'
+        ko: '번역 : 세르비아어'
+        ms: 'Terjemahan : Serbia'
+        nl: 'Vertaling : Servisch'
+        pl: 'Tłumaczenie : serbski'
+        pt: 'Tradução : sérvio'
+        ro: 'Traducere : sârbă'
+        ru: 'Перевод : сербский'
+        si: 'පරිවර්තනය : සර්බියානු'
+        ta: 'மொழிபெயர்ப்பு : செர்பியன்'
+        te: 'అనువాదం : సెర్బియన్'
+        tr: 'Çeviri : Sırpça'
+        uk: 'Переклад : сербська'
+        vi: 'Dịch thuật : Tiếng Serbia'
+        zh-CN: '翻译 : 塞尔维亚语'
+        zh-TW: '翻譯 : 塞爾維亞文'
+        en: 'Translation : Serbian'
+      - github2: '204'
+        mastodon: '117795309270694728'
+  -   - 4.1.7
+      - '2026-12-16'
+      - ar: 'أمان تشفير محسّن للنسخ الاحتياطية المحمية بكلمة مرور والمزامنة السحابية.
+          يستخدم تصدير PDF الآن محرك PDF الأصلي لنظام Android لدعم كامل للخطوط وأنظمة
+          الكتابة المعقدة والرموز التعبيرية. الترجمة : السلوفاكية'
+        bg: 'Подобрена сигурност на криптирането за защитени с парола резервни копия
+          и облачна синхронизация. PDF експортът вече използва вградения PDF механизъм
+          на Android за пълна поддръжка на шрифтове, сложни писмености и емоджита.
+          Превод : словашки'
+        ca: 'Seguretat de xifratge millorada per a les còpies de seguretat protegides
+          amb contrasenya i la sincronització al núvol. L''exportació a PDF ara utilitza
+          el motor PDF natiu d''Android per a una compatibilitat completa amb tipus
+          de lletra, escriptures complexes i emojis. Traducció : eslovac'
+        cs: 'Vylepšené zabezpečení šifrování pro zálohy chráněné heslem a cloudovou
+          synchronizaci. Export do PDF nyní využívá nativní PDF engine systému Android
+          pro plnou podporu fontů, složitých písem a emodži. Překlad : slovenština'
+        da: 'Forbedret krypteringssikkerhed for adgangskodebeskyttede sikkerhedskopier
+          og skysynkronisering. PDF-eksport bruger nu Androids indbyggede PDF-motor
+          til fuld understøttelse af skrifttyper, komplekse skriftsystemer og emojis.
+          Oversættelse : slovakisk'
+        de: 'Verbesserte Verschlüsselungssicherheit für passwortgeschützte Backups
+          und Cloud-Synchronisierung. Der PDF-Export nutzt jetzt die native PDF-Engine
+          von Android für volle Unterstützung von Schriftarten, komplexen Schriftsystemen
+          und Emojis. Übersetzung : Slowakisch'
+        el: 'Ενισχυμένη ασφάλεια κρυπτογράφησης για αντίγραφα ασφαλείας με κωδικό
+          πρόσβασης και συγχρονισμό στο cloud. Η εξαγωγή PDF χρησιμοποιεί πλέον την
+          εγγενή μηχανή PDF του Android για πλήρη υποστήριξη γραμματοσειρών, σύνθετων
+          συστημάτων γραφής και emoji. Μετάφραση : Σλοβακικά'
+        es: 'Seguridad de cifrado mejorada para copias de seguridad protegidas con
+          contraseña y sincronización en la nube. La exportación a PDF ahora utiliza
+          el motor PDF nativo de Android para ofrecer compatibilidad completa con
+          fuentes, escrituras complejas y emojis. Traducción : eslovaco'
+        eu: 'Enkriptazio-segurtasun hobetua pasahitzaz babestutako babeskopietarako
+          eta hodeiko sinkronizaziorako. PDF esportazioak Android-en jatorrizko PDF
+          motorra erabiltzen du orain, letra-tipo, idazkera konplexu eta emojientzako
+          euskarri osoa emateko. Itzulpena : eslovakiera'
+        fr: 'Sécurité de chiffrement renforcée pour les sauvegardes protégées par
+          mot de passe et la synchronisation dans le cloud. L''exportation PDF utilise
+          désormais le moteur PDF natif d''Android pour une prise en charge complète
+          des polices, des écritures complexes et des émojis. Traduction : slovaque'
+        hr: 'Poboljšana sigurnost šifriranja za sigurnosne kopije zaštićene lozinkom
+          i sinkronizaciju u oblaku. PDF izvoz sada koristi ugrađeni PDF sustav sustava
+          Android za potpunu podršku za fontove, složena pisma i emojije. Prijevod
+          : slovački'
+        hu: 'Továbbfejlesztett titkosítási biztonság a jelszóval védett biztonsági
+          mentésekhez és a felhőszinkronizáláshoz. A PDF-exportálás mostantól az Android
+          natív PDF-motorját használja a betűtípusok, összetett írásrendszerek és
+          emojik teljes támogatásához. Fordítás : szlovák'
+        it: 'Sicurezza della crittografia migliorata per i backup protetti da password
+          e la sincronizzazione cloud. L''esportazione PDF ora utilizza il motore
+          PDF nativo di Android per il supporto completo di font, scritture complesse
+          ed emoji. Traduzione : slovacco'
+        iw: 'אבטחת הצפנה משופרת עבור גיבויים מוגני סיסמה וסנכרון ענן. ייצוא PDF משתמש
+          כעת במנוע ה-PDF המובנה של Android לתמיכה מלאה בגופנים, במערכות כתב מורכבות
+          ובאימוג''ים. תרגום : סלובקית'
+        ja: 'パスワード保護されたバックアップとクラウド同期の暗号化セキュリティを強化しました。 PDF出力でAndroidのネイティブPDFエンジンを使用するようになり、フォント、複雑な文字体系、絵文字に完全対応しました。
+          翻訳 : スロバキア語'
+        km: 'បានពង្រឹងសុវត្ថិភាពការអ៊ិនគ្រីបសម្រាប់ការបម្រុងទុកដែលការពារដោយពាក្យសម្ងាត់
+          និងការធ្វើសមកាលកម្មពពក។ ការនាំចេញ PDF ឥឡូវនេះប្រើម៉ាស៊ីន PDF ដើមរបស់ Android
+          សម្រាប់ការគាំទ្រពេញលេញនូវពុម្ពអក្សរ អក្សរស្មុគស្មាញ និងអ៊ីម៉ូជី។ ការបកប្រែ
+          : ស្លូវ៉ាគី'
+        kn: 'ಪಾಸ್‌ವರ್ಡ್-ಸುರಕ್ಷಿತ ಬ್ಯಾಕಪ್‌ಗಳು ಮತ್ತು ಕ್ಲೌಡ್ ಸಿಂಕ್‌ಗಾಗಿ ಸುಧಾರಿತ ಎನ್‌ಕ್ರಿಪ್ಶನ್
+          ಭದ್ರತೆ. ಸಂಪೂರ್ಣ ಫಾಂಟ್, ಸಂಕೀರ್ಣ ಲಿಪಿ ಮತ್ತು ಎಮೋಜಿ ಬೆಂಬಲಕ್ಕಾಗಿ PDF ರಫ್ತು ಈಗ
+          Android ನ ಸ್ಥಳೀಯ PDF ಎಂಜಿನ್ ಅನ್ನು ಬಳಸುತ್ತದೆ. ಅನುವಾದ : ಸ್ಲೋವಾಕ್'
+        ko: '비밀번호로 보호되는 백업 및 클라우드 동기화의 암호화 보안이 강화되었습니다. PDF 내보내기가 이제 Android 기본 PDF
+          엔진을 사용하여 글꼴, 복합 문자 및 이모지를 완벽하게 지원합니다. 번역 : 슬로바키아어'
+        ms: 'Keselamatan penyulitan yang dipertingkatkan untuk sandaran yang dilindungi
+          kata laluan dan penyegerakan awan. Eksport PDF kini menggunakan enjin PDF
+          natif Android untuk sokongan penuh fon, aksara kompleks dan emoji. Terjemahan
+          : Slovak'
+        nl: 'Verbeterde versleutelingsbeveiliging voor met een wachtwoord beveiligde
+          back-ups en cloudsynchronisatie. PDF-export gebruikt nu de ingebouwde PDF-engine
+          van Android voor volledige ondersteuning van lettertypen, complexe schriften
+          en emoji''s. Vertaling : Slowaaks'
+        pl: 'Ulepszone bezpieczeństwo szyfrowania dla kopii zapasowych chronionych
+          hasłem oraz synchronizacji w chmurze. Eksport do PDF korzysta teraz z natywnego
+          silnika PDF systemu Android, zapewniając pełną obsługę czcionek, złożonych
+          pism i emoji. Tłumaczenie : słowacki'
+        pt: 'Segurança de criptografia aprimorada para backups protegidos por senha
+          e sincronização na nuvem. A exportação em PDF agora usa o mecanismo PDF
+          nativo do Android para suporte completo a fontes, escritas complexas e emojis.
+          Tradução : eslovaco'
+        ro: 'Securitate îmbunătățită a criptării pentru copiile de rezervă protejate
+          cu parolă și sincronizarea în cloud. Exportul PDF utilizează acum motorul
+          PDF nativ al Android pentru suport complet pentru fonturi, scrieri complexe
+          și emojiuri. Traducere : slovacă'
+        ru: 'Повышена надёжность шифрования для резервных копий, защищённых паролем,
+          и облачной синхронизации. Экспорт в PDF теперь использует встроенный PDF-движок
+          Android для полной поддержки шрифтов, сложных систем письма и эмодзи. Перевод
+          : словацкий'
+        si: 'මුරපද-ආරක්ෂිත උපස්ථ සහ වලාකුළු සමමුහුර්තකරණය සඳහා සංකේතාංකන ආරක්ෂාව වැඩිදියුණු
+          කරන ලදී. සම්පූර්ණ අකුරු, සංකීර්ණ අක්ෂර සහ ඉමොජි සහාය සඳහා PDF නිර්යාතය දැන්
+          Android හි ස්වදේශීය PDF එන්ජිම භාවිතා කරයි. පරිවර්තනය : ස්ලෝවැක්'
+        ta: 'கடவுச்சொல்-பாதுகாக்கப்பட்ட காப்புப்பிரதிகள் மற்றும் கிளவுட் ஒத்திசைவிற்கான
+          மேம்படுத்தப்பட்ட குறியாக்கப் பாதுகாப்பு. முழு எழுத்துரு, சிக்கலான எழுத்துமுறைகள்
+          மற்றும் எமோஜி ஆதரவிற்காக PDF ஏற்றுமதி இப்போது Android-இன் உள்ளமைந்த PDF
+          இயந்திரத்தைப் பயன்படுத்துகிறது. மொழிபெயர்ப்பு : ஸ்லோவாக்'
+        te: 'పాస్‌వర్డ్-రక్షిత బ్యాకప్‌లు మరియు క్లౌడ్ సింక్ కోసం మెరుగుపరచబడిన ఎన్‌క్రిప్షన్
+          భద్రత. పూర్తి ఫాంట్, సంక్లిష్ట లిపులు మరియు ఎమోజీ మద్దతు కోసం PDF ఎగుమతి
+          ఇప్పుడు Android స్థానిక PDF ఇంజిన్‌ను ఉపయోగిస్తుంది. అనువాదం : స్లోవక్'
+        tr: 'Parola korumalı yedeklemeler ve bulut senkronizasyonu için geliştirilmiş
+          şifreleme güvenliği. PDF dışa aktarma, tam yazı tipi, karmaşık alfabe ve
+          emoji desteği için artık Android''in yerel PDF motorunu kullanıyor. Çeviri
+          : Slovakça'
+        uk: 'Посилена безпека шифрування для захищених паролем резервних копій та
+          хмарної синхронізації. Експорт у PDF тепер використовує вбудований рушій
+          PDF в Android для повної підтримки шрифтів, складних систем письма та емодзі.
+          Переклад : словацька'
+        vi: 'Nâng cao bảo mật mã hóa cho bản sao lưu có mật khẩu và đồng bộ đám mây.
+          Xuất PDF hiện sử dụng công cụ PDF gốc của Android để hỗ trợ đầy đủ phông
+          chữ, chữ viết phức tạp và biểu tượng cảm xúc. Dịch thuật : Tiếng Slovak'
+        zh-CN: '增强了受密码保护的备份和云同步的加密安全性。 PDF 导出现在使用 Android 原生 PDF 引擎，全面支持各类字体、复杂文字和表情符号。
+          翻译 : 斯洛伐克语'
+        zh-TW: '強化了受密碼保護的備份與雲端同步的加密安全性。 PDF 匯出現在採用 Android 原生 PDF 引擎，完整支援各類字型、複雜文字與表情符號。
+          翻譯 : 斯洛伐克文'
+        en: 'Enhanced encryption security for password-protected backups and cloud
+          sync. PDF export now uses Android''s native PDF engine for full font, complex
+          script, and emoji support. Translation : Slovak'
+      - github2: '203'
+        mastodon: '117773254984401837'
+  -   - 4.1.6
+      - '2026-12-06'
+      - ar: 'تاريخ بدء مخصص للتجميع السنوي (مثل السنوات المالية). الترجمة : المقدونية
+          (تمت المساهمة بواسطة stojkovskistefan)'
+        bg: 'Персонализирана начална дата за годишно групиране (напр. за финансови
+          години). Превод : македонски (Принос чрез stojkovskistefan)'
+        ca: 'Data d''inici personalitzada per a l''agrupació anual (p. ex., per a
+          anys fiscals). Traducció : macedoni (Contribució de stojkovskistefan)'
+        cs: 'Vlastní datum začátku pro roční seskupování (např. pro fiskální roky).
+          Překlad : makedonština (Přispěno stojkovskistefan)'
+        da: 'Tilpasset startdato for årlig gruppering (f.eks. for regnskabsår). Oversættelse
+          : makedonsk (Bidraget af stojkovskistefan)'
+        de: 'Benutzerdefiniertes Startdatum für die jährliche Gruppierung (z. B. für
+          Geschäftsjahre). Übersetzung : Mazedonisch (Beigetragen von stojkovskistefan)'
+        el: 'Προσαρμοσμένη ημερομηνία έναρξης για ετήσια ομαδοποίηση (π.χ. για οικονομικά
+          έτη). Μετάφραση : Σλαβομακεδονικά (Συνεισφορά από stojkovskistefan)'
+        es: 'Fecha de inicio personalizada para la agrupación anual (p. ej., para
+          años fiscales). Traducción : macedonio (Contribución de stojkovskistefan)'
+        eu: 'Urteko taldekatzerako hasiera-data pertsonalizatua (adib., ekitaldi fiskaletarako).
+          Itzulpena : mazedoniera (stojkovskistefan-(r)en laguntzaz)'
+        fr: 'Date de début personnalisée pour le regroupement annuel (par exemple,
+          pour les années fiscales). Traduction : macédonien (Contribution de stojkovskistefan)'
+        hr: 'Prilagođeni datum početka za godišnje grupiranje (npr. za fiskalne godine).
+          Prijevod : makedonski (Doprinositelj: stojkovskistefan)'
+        hu: 'Egyéni kezdődátum az éves csoportosításhoz (pl. pénzügyi évekhez). Fordítás
+          : macedón (stojkovskistefan közreműködésével)'
+        it: 'Data di inizio personalizzata per il raggruppamento annuale (ad es. per
+          gli esercizi fiscali). Traduzione : macedone (Contribuito da stojkovskistefan)'
+        iw: 'תאריך התחלה מותאם אישית להקבצה שנתית (למשל, עבור שנות כספים). תרגום :
+          מקדונית (נתרם על ידי stojkovskistefan)'
+        ja: '年別グループ化の開始日をカスタマイズ（会計年度などに対応）。 翻訳 : マケドニア語 (貢献者 stojkovskistefan)'
+        km: 'ថ្ងៃចាប់ផ្តើមតាមតម្រូវការសម្រាប់ការគ្រុបប្រចាំឆ្នាំ (ឧ. សម្រាប់ឆ្នាំហិរញ្ញវត្ថុ)។
+          ការបកប្រែ : ម៉ាសេដូនី (រួមចំណែកដោយ stojkovskistefan)'
+        kn: 'ವಾರ್ಷಿಕ ಗುಂಪುಗಾರಿಕೆಗಾಗಿ ಕಸ್ಟಮ್ ಪ್ರಾರಂಭ ದಿನಾಂಕ (ಉದಾಹರಣೆಗೆ, ಹಣಕಾಸು ವರ್ಷಗಳಿಗೆ).
+          ಅನುವಾದ : ಮೆಸಿಡೋನಿಯನ್ (stojkovskistefan ಕೊಡುಗೆ ನೀಡಿದೆ)'
+        ko: '연도별 그룹화를 위한 맞춤 시작일 설정(예: 회계 연도用). 번역 : 마케도니아어 (기여자: stojkovskistefan)'
+        ms: 'Tarikh mula tersuai untuk pengumpulan tahunan (cth., untuk tahun kewangan).
+          Terjemahan : Macedonia (stojkovskistefanDisumbang oleh)'
+        nl: 'Custom start date for yearly grouping (e.g., for fiscal years). Vertaling
+          : Macedonisch (Bijgedragen door stojkovskistefan)'
+        pl: 'Niestandardowa data rozpoczęcia grupowania rocznego (np. dla lat obrachunkowych).
+          Tłumaczenie : macedoński (Wniesione przez stojkovskistefan)'
+        pt: 'Data de início personalizada para o agrupamento anual (por ex., para
+          anos fiscais). Tradução : macedônio (Contribuído por stojkovskistefan)'
+        ro: 'Dată de început personalizată pentru gruparea anuală (de ex. pentru anii
+          fiscali). Traducere : macedoneană (A contribuit stojkovskistefan)'
+        ru: 'Настраиваемая дата начала для ежегодной группировки (например, для финансовых
+          лет). Перевод : македонский (Вклад внесен stojkovskistefan)'
+        si: 'වාර්ෂික කාණ්ඩගත කිරීම සඳහා අභිරුචි ආරම්භක දිනය (උදා. මුල්‍ය වර්ෂ සඳහා).
+          පරිවර්තනය : මැසිඩෝනියානු (Contributed by stojkovskistefan)'
+        ta: 'வருடாந்திர குழுவாக்கத்திற்கான தனிப்பயன் தொடக்க தேதி (எ.கா., நிதியாண்டுகளுக்கு).
+          மொழிபெயர்ப்பு : மாஸிடோனியன் (stojkovskistefan-ஆல் பங்களிக்கப்பட்டது)'
+        te: 'వార్షిక సమూహీకరణ కోసం అనుకూల ప్రారంభ తేదీ (ఉదా. ఆర్థిక సంవత్సరాలకు).
+          అనువాదం : మాసిడోనియన్ (stojkovskistefan తోడ్పడింది)'
+        tr: 'Yıllık gruplandırma için özel başlangıç tarihi (örn. mali yıllar için).
+          Çeviri : Makedonca (Katkıda bulunan: stojkovskistefan)'
+        uk: 'Налаштовувана дата початку для щорічного групування (наприклад, для фінансових
+          років). Переклад : македонська (Внесок зроблено stojkovskistefan)'
+        vi: 'Ngày bắt đầu tùy chỉnh cho nhóm theo năm (ví dụ: cho năm tài chính).
+          Dịch thuật : Tiếng Macedonia (Đóng góp bởi stojkovskistefan)'
+        zh-CN: '年度分组的自定义起始日期（例如针对财年）。 翻译 : 马其顿语 (由stojkovskistefan贡献)'
+        zh-TW: '年度分組的自訂起始日期（例如針對財年）。 翻譯 : 馬其頓文 (由stojkovskistefan貢獻)'
+        en: 'Custom start date for yearly grouping (e.g., for fiscal years). Translation
+          : Macedonian (Contributed by stojkovskistefan)'
+      - github2: '202'
+        mastodon: '117722845588489467'
+  -   - 4.1.5
+      - '2026-11-24'
+      - ar: 'ترقيم الأسابيع لتجميع المعاملات الأسبوعية يتبع الآن المعايير الإقليمية
+          (على سبيل المثال، ISO 8601). استخدام ماسح المستندات المدمج في خدمات Google
+          Play مع قص تلقائي وتحسين النص. الترجمة : الفارسية'
+        bg: 'Номерирането на седмиците за седмичното групиране на транзакции вече
+          следва регионалните стандарти (напр. ISO 8601). Използване на скенера за
+          документи на Google Play Services с автоматично изрязване и подобряване
+          на текста. Превод : персийски'
+        ca: 'La numeració de setmanes per a l''agrupament setmanal de transaccions
+          ara segueix els estàndards regionals (p. ex., ISO 8601). Utilitza el escàner
+          de documents de Google Play Services amb retallat automàtic i millora de
+          text. Traducció : persa'
+        cs: 'Číslování týdnů pro týdenní seskupování transakcí nyní odpovídá regionálním
+          standardům (např. ISO 8601). Použít skener dokumentů Služeb Google Play
+          s automatickým ořezem a vylepšením textu. Překlad : perština'
+        da: 'Ugenummerering for ugentlig transaktionsgruppering følger nu regionale
+          standarder (f.eks. ISO 8601). Brug Google Play Services dokumentscanner
+          med automatisk beskæring og tekstforbedring. Oversættelse : persisk'
+        de: 'Die Wochennummerierung für die wöchentliche Buchungsgruppierung folgt
+          nun regionalen Standards (z. B. ISO 8601). Dokumentenscanner der Google
+          Play-Dienste mit automatischem Zuschneiden und Textverbesserung verwenden.
+          Übersetzung : Persisch'
+        el: 'Η αρίθμηση εβδομάδων για την εβδομαδιαία ομαδοποίηση συναλλαγών ακολουθεί
+          πλέον τα περιφερειακά πρότυπα (π.χ. ISO 8601). Χρήση του σαρωτή εγγράφων
+          των Υπηρεσιών Google Play με αυτόματη περικοπή και βελτίωση κειμένου. Μετάφραση
+          : Περσικά'
+        es: 'La numeración de semanas para la agrupación semanal de transacciones
+          ahora sigue los estándares regionales (p. ej., ISO 8601). Usar el escáner
+          de documentos de Google Play Services con recorte automático y mejora de
+          texto. Traducción : persa'
+        eu: 'Transakzioen asteko multzokatzearen aste-numerazioak eskualdeko estandarrak
+          jarraitzen ditu orain (adib. ISO 8601). Erabili Google Play Zerbitzuen
+          dokumentu-eskanerra mozketa automatikoarekin eta testu-hobekuntzarekin.
+          Itzulpena : persiera'
+        fr: 'Le numéro de semaine pour le regroupement des transactions hebdomadaires
+          suit désormais les normes régionales (par ex., ISO 8601). Utilise le scanner
+          de documents avec recadrage automatique et amélioration de texte des Google
+          Play Services. Traduction : persan'
+        hr: 'Numeriranje tjedana za tjedno grupiranje transakcija sada slijedi regionalne
+          standarde (npr. ISO 8601). Upotrijebite skener dokumenata Google Play usluga
+          s automatskim obrezivanjem i poboljšanjem teksta. Prijevod : perzijski'
+        hu: 'A heti tranzakció-csoportosítás hétszámozása mostantól a regionális szabványokat
+          követi (pl. ISO 8601). Használja a Google Play-szolgáltatások dokumentum-szkennerét
+          automatikus körülvágással és szövegjavítással. Fordítás : perzsa'
+        it: 'La numerazione delle settimane per il raggruppamento settimanale delle
+          transazioni ora segue gli standard regionali (ad es. ISO 8601). Usa lo
+          scanner di documenti di Google Play Services con ritaglio automatico e miglioramento
+          del testo. Traduzione : persiano'
+        iw: 'מספור השבועות עבור הקבצת עסקאות שבועית עוקב כעת אחר תקנים אזוריים (למשל,
+          ISO 8601). שימוש בסורק המסמכים של שירותי Google Play עם חיתוך אוטומטי ושיפור
+          טקסט. תרגום : פרסית'
+        ja: '週ごとの取引グループ化における週番号の付け方が、地域標準（例：ISO 8601）に準拠するようになりました。 自動トリミングとテキスト補正機能を備えたGoogle
+          Play開発者サービスのドキュメントスキャナーを使用する。 翻訳 : ペルシア語'
+        km: 'ការវាយលេខសប្តាហ៍សម្រាប់ការប្រមូលផ្តុំប្រតិបត្តិការប្រចាំសប្តាហ៍ឥឡូវនេះអនុវត្តតាមស្តង់ដារតំបន់
+          (ឧទាហរណ៍ ISO 8601)។. ប្រើម៉ាស៊ីនស្កេនឯកសារ Google Play Services ជាមួយនឹងការកាត់តដោយស្វ័យប្រវត្តិ
+          និងការកែលម្អអត្ថបទ. ការបកប្រែ : ភឺសៀន'
+        kn: 'ವಾರದ ವಹಿವಾಟು ಗುಂಪುಗಾರಿಕೆಗಾಗಿ ವಾರದ ಸಂಖ್ಯೆಯು ಈಗ ಪ್ರಾದೇಶಿಕ ಮಾನದಂಡಗಳನ್ನು
+          ಅನುಸರಿಸುತ್ತದೆ (ಉದಾ. ISO 8601). ಸ್ವಯಂಚಾಲಿತ ಕ್ರಾಪಿಂಗ್ ಮತ್ತು ಪಠ್ಯ ಸುಧಾರಣೆಯೊಂದಿಗೆ
+          Google Play ಸೇವೆಗಳ ಡಾಕ್ಯುಮೆಂಟ್ ಸ್ಕ್ಯಾನರ್ ಬಳಸಿ. ಅನುವಾದ : ಪರ್ಶಿಯನ್'
+        ko: '주별 거래 그룹화의 주 번호 매기기가 이제 지역 표준(예: ISO 8601)을 따릅니다. 자동 자르기 및 텍스트 향상 기능이
+          있는 Google Play 서비스 문서 스캐너 사용. 번역 : 페르시아어'
+        ms: 'Pennomboran minggu untuk pengelompokan transaksi mingguan kini mengikut
+          piawaian wilayah (cth., ISO 8601). Gunakan pengimbas dokumen Perkhidmatan
+          Google Play dengan pemotongan automatik dan penambahbaikan teks. Terjemahan
+          : Parsi'
+        nl: 'Weeknummering voor wekelijkse transactiegroepering volgt nu regionale
+          standaarden (bijv. ISO 8601). Gebruik de documentenscanner van Google Play-services
+          met automatisch bijsnijden en tekstverbetering. Vertaling : Perzisch'
+        pl: 'Numeracja tygodni dla tygodniowego grupowania transakcji jest teraz zgodna
+          z normami regionalnymi (np. ISO 8601). Użyj skanera dokumentów Usług Google
+          Play z automatycznym przycinaniem i ulepszaniem tekstu. Tłumaczenie : perski'
+        pt: 'A numeração de semanas para o agrupamento semanal de transações agora
+          segue os padrões regionais (ex.: ISO 8601). Usar o scanner de documentos
+          do Google Play Services com recorte automático e aprimoramento de texto.
+          Tradução : persa'
+        ro: 'Numerotarea săptămânilor pentru gruparea săptămânală a tranzacțiilor
+          respectă acum standardele regionale (de ex. ISO 8601). Utilizați scanerul
+          de documente Google Play Services cu decupare automată și îmbunătățire a
+          textului. Traducere : persană'
+        ru: 'Нумерация недель для еженедельной группировки транзакций теперь соответствует
+          региональным стандартам (например, ISO 8601). Использовать сканер документов
+          Сервисов Google Play с автоматической обрезкой и улучшением текста. Перевод
+          : персидский'
+        si: 'සතිපතා ගනුදෙනු කාණ්ඩගත කිරීම සඳහා සති අංකනය දැන් කලාපීය ප්‍රමිති (උදා.
+          ISO 8601) අනුගමනය කරයි. ස්වයංක්‍රීය කැපීම සහ පෙළ වැඩිදියුණු කිරීම සමඟ Google
+          Play සේවා ලේඛන ස්කෑනරය භාවිතා කරන්න. පරිවර්තනය : පර්සියානු'
+        ta: 'வாராந்திர பரிவர்த்தனை குழுவாக்கத்திற்கான வார எண்கள் இப்போது பிராந்திய
+          தரநிலைகளைப் பின்பற்றுகின்றன (எ.கா. ISO 8601). தானியங்கி பயிர்செய்தல் மற்றும்
+          உரை மேம்பாட்டுடன் கூகிள் প্লে சேவைகளின் ஆவண ஸ்கேனரைப் பயன்படுத்தவும். மொழிபெயர்ப்பு
+          : பெர்ஷியன்'
+        te: 'వారం వారీ లావాదేవీల సమూహీకరణ కోసం వారం సంఖ్యలు ఇప్పుడు ప్రాంతీయ ప్రమాణాలను
+          పాటిస్తాయి (ఉదా. ISO 8601). ఆటోమేటిక్ క్రాపింగ్ మరియు టెక్స్ట్ మెరుగుదలతో
+          Google Play సేవల డాక్యుమెంట్ స్కానర్‌ను ఉపయోగించండి. అనువాదం : పర్షియన్'
+        tr: 'Haftalık işlem gruplaması için hafta numaralandırması artık bölgesel
+          standartları (örn. ISO 8601) takip ediyor. Otomatik kırpma ve metin iyileştirme
+          özellikli Google Play Hizmetleri belge tarayıcısını kullanın. Çeviri : Farsça'
+        uk: 'Нумерація тижнів для щотижневого групування транзакцій тепер відповідає
+          регіональним стандартам (наприклад, ISO 8601). Використовувати сканер документів
+          Сервісів Google Play з автоматичним обрізанням та покращенням тексту. Переклад
+          : перська'
+        vi: 'Việc đánh số tuần cho nhóm giao dịch hàng tuần hiện tuân theo các tiêu
+          chuẩn khu vực (ví dụ: ISO 8601). Sử dụng trình quét tài liệu Dịch vụ Google
+          Play với tính năng tự động cắt và cải thiện văn bản. Dịch thuật : Tiếng
+          Ba Tư'
+        zh-CN: '按周按交易分组的周编号现在遵循区域标准（例如 ISO 8601。使用具有自动裁剪和文本增强功能的 Google Play 服务文档扫描仪。
+          翻译 : 波斯语'
+        zh-TW: '週交易分組的週編號現在遵循區域標準（例如 ISO 8601。使用具有自動裁切和文字增強功能的 Google Play 服務文件掃描器。
+          翻譯 : 波斯文'
+        en: 'Week numbering for weekly transaction grouping now follows regional standards
+          (e.g., ISO 8601). Use Google Play Services document scanner with automatic
+          cropping and text enhancement. Translation : Persian'
+      - github2: '201'
+        mastodon: '117666892389833057'
+  -   - 4.1.4
+      - '2026-11-15'
+      - ar: البحث في النص الكامل
+        bg: Пълнотекстово търсене
+        ca: Cerca de text complet
+        cs: Celotextové vyhledávání
+        da: Fuldtekstsøgning
+        de: Volltextsuche
+        el: Αναζήτηση πλήρους κειμένου
+        es: Búsqueda de texto completo
+        fr: Recherche en texte intégral
+        hr: Pretraživanje punog teksta
+        hu: Teljes szöveges keresés
+        it: Ricerca a testo intero
+        iw: חיפוש טקסט מלא
+        ja: 全文検索
+        ko: 전문 검색
+        nl: Volledige tekst zoeken
+        pl: Wyszukiwanie pełnotekstowe
+        pt: Pesquisa de texto completo
+        ro: Căutare în text integral
+        ru: Полнотекстовый поиск
+        tr: Tam metin araması
+        vi: Tìm kiếm toàn văn
+        zh-TW: 全文搜尋
+        en: Full text search
+      - github2: '200'
+        mastodon: '117598998214483743'
+  -   - 4.1.3
+      - '2026-10-05'
+      - ar: 'تتبع المحفظة : تكاليف إضافية. نمط الوسم : إطار ملون أو ملون بالكامل'
+        bg: 'Проследяване на портфейла : Допълнителни разходи. Стил на етикета : Цветен
+          контур или Изцяло оцветен'
+        ca: 'Seguiment de cartera : Costos addicionals. Estil d''etiqueta : Vora acolorida
+          o Totalment acolorit'
+        cs: 'Sledování portfolia : Dodatečné náklady. Styl štítku : Barevný okraj
+          nebo Plně barevné'
+        da: 'Porteføljesporing : Yderligere omkostninger. Etiket-stil : Farvet kant
+          eller Helt farvet'
+        de: 'Portfolio-Tracking : Zusätzliche Kosten. Schlagwort-Stil : Farbiger Rand
+          oder Vollständig farbig'
+        el: 'Παρακολούθηση χαρτοφυλακίου : Πρόσθετα έξοδα. Στυλ ετικέτας : Χρωματιστό
+          περίγραμμα ή Πλήρως χρωματισμένο'
+        es: 'Seguimiento de cartera : Costes adicionales. Estilo de etiqueta : Borde
+          coloreado o Totalmente coloreado'
+        eu: 'Portafolioaren jarraipena : Kostu gehigarriak. Etiketa-estiloa : Ertz
+          koloreztatua edo Guztiz koloreztatua'
+        fr: 'Suivi de portefeuille : Coûts supplémentaires. Style d''étiquette : Bordure
+          colorée ou Entièrement coloré'
+        hr: 'Praćenje portfelja : Dodatni troškovi. Stil oznake : Obojeni rub ili
+          Potpuno obojeno'
+        hu: 'Portfóliókövetés : További költségek. Címke stílus : Színes keret vagy
+          Teljesen színes'
+        it: 'Tracciamento del portafoglio : Costi aggiuntivi. Stile Tag : Bordo colorato
+          o Completamente colorato'
+        iw: 'מעקב תיק השקעות : עלויות נוספות. סגנון תג : מסגרת צבעונית או צבעוני מלא'
+        ja: 'ポートフォリオ追跡 : 追加費用. タグのスタイル : カラー枠線または塗りつぶし'
+        km: 'ការតាមដានផលប័ត្រ : ចំណាយបន្ថែម. រចនាប័ទ្មស្លាក : ព្រំប្រទល់មានពណ៌ ឬ មានពណ៌ពេញ'
+        kn: 'ಪೋರ್ಟ್‌ಫೋಲಿಯೊ ಟ್ರ್ಯಾಕಿಂಗ್ : ಹೆಚ್ಚುವರಿ ವೆಚ್ಚಗಳು. ಟ್ಯಾಗ್ ಶೈಲಿ : ಬಣ್ಣದ ಗಡಿ
+          ಅಥವಾ ಪೂರ್ಣ ಬಣ್ಣದ'
+        ko: '포트폴리오 추적 : 추가 비용. 태그 스타일 : 색상 테두리 또는 전체 색상'
+        ms: 'Penjejakan portfolio : Kos tambahan. Gaya tag : Sempadan berwarna atau
+          Berwarna penuh'
+        nl: 'Portefeuille-tracking : Aanvullende kosten. Tag-stijl : Gekleurde rand
+          of Volledig gekleurd'
+        pl: 'Śledzenie portfela : Dodatkowe koszty. Styl taga : Kolorowa ramka lub
+          Pełny kolor'
+        pt: 'Acompanhamento de carteira : Custos adicionais. Estilo da etiqueta :
+          Borda colorida ou Totalmente colorido'
+        ro: 'Urmărirea portofoliului : Costuri suplimentare. Stil etichetă : Bordură
+          colorată sau Complet colorat'
+        ru: 'Отслеживание портфеля : Дополнительные расходы. Стиль тега : Цветная
+          рамка или Полностью цветной'
+        si: 'පෝට්ෆෝලියෝ ලුහුබැඳීම : අතිරේක පිරිවැය. ටැග් විලාසය : වර්ණවත් සීමාව හෝ
+          සම්පූර්ණයෙන්ම වර්ණවත්'
+        ta: 'போர்ட்ஃபோலியோ கண்காணிப்பு : கூடுதல் செலவுகள். குறிச்சொல் பாணி : வண்ண
+          எல்லை அல்லது முழு வண்ணமயமான'
+        te: 'పోర్ట్‌ఫోలియో ట్రాకింగ్ : అదనపు ఖర్చులు. ట్యాగ్ శైలి : రంగుల సరిహద్దు
+          లేదా పూర్తిగా రంగుల'
+        tr: 'Portföy takibi : Ek masraflar. Etiket biçimi : Renkli kenarlık veya Tamamen
+          renkli'
+        uk: 'Відстеження портфеля : Додаткові витрати. Стиль тегу : Кольорова рамка
+          або Повністю кольоровий'
+        vi: 'Theo dõi danh mục đầu tư : Chi phí bổ sung. Kiểu thẻ : Viền màu hoặc
+          Tô màu toàn bộ'
+        zh-CN: '投资组合跟踪 : 附加费用. 标签样式 : 彩色边框或全彩色'
+        zh-TW: '投資組合追蹤 : 附加費用. 標籤樣式 : 彩色邊框或全彩色'
+        en: 'Portfolio tracking : Additional costs. Tag style : Colored border or
+          Fully colored'
+      - github2: '198'
+        mastodon: '117371810026312107'
   -   - 4.1.2
       - '2026-09-25'
       - ar: 'تتبع المحفظة : بحث (الأصل, القيمة, ملاحظات, التاريخ)'
@@ -219,7 +647,7 @@ versions:
       - github2: '192'
         mastodon: '117118348237320813'
   -   - 4.1.0
-      - '2026-08-28'
+      - '2026-07-18'
       - ar: تتبع المحفظة
         bg: Проследяване на портфейла
         ca: Portfolio tracking

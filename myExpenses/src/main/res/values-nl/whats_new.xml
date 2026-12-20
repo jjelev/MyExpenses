@@ -1,19 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="whats_new_369_1">Overdrachten kunnen worden toegewezen aan categorieën.</string>
-    <string name="whats_new_370">Het menu op het hoofdscherm kan volledig worden aangepast.</string>
-    <string name="whats_new_364_2">Nieuwe strategie voor het beheren van dubbele informatie over betalers/begunstigden</string>
-    <string name="whats_new_361_1">Transactielijst kan worden gesorteerd op bedrag.</string>
-    <string name="whats_new_365">Voeg een willekeurig aantal afbeeldingen en documenten toe (PDF)</string>
-    <string name="whats_new_366">Widget op het startscherm die de huidige budgetstatus weergeeft.</string>
-    <string name="whats_new_364_1">Importeer vanuit één CSV-bestand in meerdere rekeningen</string>
-    <string name="whats_new_369_2">Wanneer schermvergrendeling is ingeschakeld, kun je afmelden voor het uitschakelen van schermafbeeldingen.</string>
-    <string name="whats_new_367">Categorieën kunnen nu worden geconfigureerd als uitgaven- of inkomstencategorieën, wat van invloed is op de manier waarop de uitgaven- en inkomstensommen worden berekend.</string>
-    <string name="whats_new_361_2">Bestanden in de applicatiemap (back-ups en exports) kunnen worden gedeeld of verwijderd.</string>
-    <string name="whats_new_374">Aangepaste kleuren voor tags</string>
-    <string name="whats_new_376_1">Kloon meerdere transacties met een nieuwe datum.</string>
-    <string name="whats_new_376_2">De webgebruikersinterface kan worden bediend vanaf het hoofdscherm.</string>
-    <string name="whats_new_378">Grafieken voldoen aan het zoekfilter.</string>
     <string name="whats_new_384">Vereenvoudigde configuratie van cloudback-up</string>
     <string name="whats_new_386">De verdeling per uitgave en de verdeling per opbrengst kunnen samen worden weergegeven in een dubbelringdiagram.</string>
     <string name="whats_new_388">Transacties kunnen worden gearchiveerd.</string>
@@ -27,8 +13,14 @@
     <string name="whats_new_401">De transactielijst toont nu meer details voor gesplitste transacties.</string>
     <string name="whats_new_402">Accounttypes kunnen worden aangepast</string>
     <string name="whats_new_403">Met accountvlaggen kun je de zichtbaarheid en prioriteit van je account aanpassen.</string>
-    <string name="migration_v2_opt_out_warning">We horen graag wat er niet goed werkt, zodat we versie 2 kunnen verbeteren.</string>
-    <string name="migration_v2_feedback_title">Wat werkt er niet in V2?</string>
-    <string name="migration_v2_confirm_opt_out">Ga terug naar V1</string>
     <string name="whats_new_407">Natuurlijk sorteren voor tags, categorieën, rekeningen en partijen.</string>
+    <string name="whats_new_415">Weeknummering voor wekelijkse transactiegroepering volgt nu regionale standaarden (bijv. ISO 8601).</string>
+    <string name="whats_new_411_1">Gesplitste overboekingen</string>
+    <string name="whats_new_411_2">Overdrachten van activa tussen portefeuilles</string>
+    <string name="whats_new_411_3">Het scherm ‘Geschiedenis’ voor geaggregeerde rekeningen geeft nu de waardeverandering van vreemde valuta weer</string>
+    <string name="whats_new_416">Aangepaste startdatum voor jaarlijkse groepering (bijv. voor boekjaren).</string>
+    <string name="whats_new_417_1">Verbeterde versleutelingsbeveiliging voor met een wachtwoord beveiligde back-ups en cloudsynchronisatie.</string>
+    <string name="whats_new_417_2">PDF-export gebruikt nu de ingebouwde PDF-engine van Android voor volledige ondersteuning van lettertypen, complexe schriften en emoji\'s.</string>
+    <string name="sync_encryption_notice_title">Belangrijke melding over versleuteling van cloudsynchronisatie</string>
+    <string name="sync_encryption_notice_summary">De versleuteling voor cloudsynchronisatie is verbeterd. Als je synchroniseert op meerdere apparaten, werk dan alle apparaten bij naar versie 4.1.7 of nieuwer.</string>
 </resources>

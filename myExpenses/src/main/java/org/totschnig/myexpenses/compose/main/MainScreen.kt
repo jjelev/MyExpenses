@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.outlined.CropLandscape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +34,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -48,7 +50,7 @@ import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaf
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -73,15 +75,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
+import myiconpack.PaneSplit
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.activity.HELP_VARIANT_ACCOUNTS
 import org.totschnig.myexpenses.activity.HELP_VARIANT_BALANCE_SHEET
 import org.totschnig.myexpenses.activity.HELP_VARIANT_PORTFOLIO
 import org.totschnig.myexpenses.activity.HELP_VARIANT_TRANSACTIONS
 import org.totschnig.myexpenses.activity.StartScreen
-import org.totschnig.myexpenses.compose.TEST_TAG_NAV_ACCOUNTS
-import org.totschnig.myexpenses.compose.TEST_TAG_NAV_OVERFLOW
-import org.totschnig.myexpenses.compose.TEST_TAG_NAV_TRANSACTIONS
+import org.totschnig.myexpenses.compose.TestTags
 import org.totschnig.myexpenses.compose.accounts.AccountEventHandler
 import org.totschnig.myexpenses.compose.accounts.AccountsScreen
 import org.totschnig.myexpenses.compose.conditional
@@ -110,20 +111,20 @@ sealed class Screen(
     val icon: ImageVector,
     @param:StringRes val resourceId: Int,
     val paneRole: ThreePaneScaffoldRole,
-    val testTag: String,
+    val testTag: String
 ) {
     object Accounts : Screen(
         icon = Icons.Default.AccountBalance,
         resourceId = R.string.accounts,
         paneRole = ListDetailPaneScaffoldRole.List,
-        testTag = TEST_TAG_NAV_ACCOUNTS
+        testTag = TestTags.Nav.ACCOUNTS
     )
 
     object Transactions : Screen(
         icon = Icons.AutoMirrored.Default.ReceiptLong,
         resourceId = R.string.import_select_transactions,
         paneRole = ListDetailPaneScaffoldRole.Detail,
-        testTag = TEST_TAG_NAV_TRANSACTIONS
+        testTag = TestTags.Nav.TRANSACTIONS
     )
 }
 
@@ -132,8 +133,9 @@ sealed class AppEvent {
     object CreatePortfolio : AppEvent()
     data class CreateTransaction(
         val action: Action,
-        val transferEnabled: Boolean = true,
+        val transferEnabled: Boolean = true
     ) : AppEvent()
+
     data class SetAccountGrouping(val newGrouping: AccountGrouping<*>) : AppEvent()
     data class SetTransactionGrouping(val grouping: Grouping) : AppEvent()
     data class SetTransactionSort(val transactionSort: TransactionSort) : AppEvent()
@@ -161,7 +163,6 @@ suspend fun ThreePaneScaffoldNavigator<*>.navigateToRoot(pane: ThreePaneScaffold
     }
 }
 
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun MainScreenAdaptive(
@@ -179,10 +180,15 @@ fun MainScreenAdaptive(
     adView: @Composable (MutableState<Boolean>) -> Unit,
     isNavigationVisible: Boolean,
     isCurrencyUsed: suspend (String) -> Boolean = { false },
-    onCreateAsset: suspend (code: String, symbol: String, fractionDigits: Int, label: String?, commodityType: CommodityType) -> CurrencyUnit? = { _, _, _, _, _ -> null },
-    pageContent: @Composable (pageAccount: PageAccount, isCurrent: Boolean) -> Unit,
+    onCreateAsset: suspend (
+        code: String,
+        symbol: String,
+        fractionDigits: Int,
+        label: String?,
+        commodityType: CommodityType
+    ) -> CurrencyUnit? = { _, _, _, _, _ -> null },
+    pageContent: @Composable (pageAccount: PageAccount, isCurrent: Boolean) -> Unit
 ) {
-
     LaunchedEffect(Unit) {
         viewModel.setStartFilter()
     }
@@ -205,7 +211,9 @@ fun MainScreenAdaptive(
         preferredNavModeLoadingState !is PreferenceState.Loaded ||
         accountGroupingLoadingState !is PreferenceState.Loaded ||
         mainMenuLoadingState !is PreferenceState.Loaded
-    ) return
+    ) {
+        return
+    }
 
     val forcedAccountPanelState = forcedAccountPanelLoadingState.value
     val preferredNavMode = preferredNavModeLoadingState.value.validate(isTablet)
@@ -224,13 +232,15 @@ fun MainScreenAdaptive(
                     AccountPanelState.EXPANDED -> 2
                     AccountPanelState.COLLAPSED -> 1
                     AccountPanelState.DEFAULT -> maxHorizontalPartitions
-                },
+                }
             )
         },
         initialDestinationHistory = listOf(
             ThreePaneScaffoldDestinationItem(
                 pane = when (viewModel.startScreen) {
-                    StartScreen.Accounts, StartScreen.BalanceSheet -> ListDetailPaneScaffoldRole.List
+                    StartScreen.Accounts, StartScreen.BalanceSheet ->
+                        ListDetailPaneScaffoldRole.List
+
                     else -> ListDetailPaneScaffoldRole.Detail
                 }
             )
@@ -252,14 +262,24 @@ fun MainScreenAdaptive(
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     var showBottomSheet by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     val calculatedLayoutType = NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
     val layoutType = when (preferredNavMode) {
-        MenuItem.NavigationMode.DEFAULT -> calculatedLayoutType // should not happen
-        MenuItem.NavigationMode.FIXED_BOTTOM -> calculatedLayoutType // which is either ShortNavigationBarCompact or ShortNavigationBarMedium for phone
-        MenuItem.NavigationMode.TOGGLEABLE_RAIL -> if (isNavigationVisible) NavigationSuiteType.NavigationRail else NavigationSuiteType.None
+        MenuItem.NavigationMode.DEFAULT -> calculatedLayoutType
+
+        // should not happen
+        MenuItem.NavigationMode.FIXED_BOTTOM -> calculatedLayoutType
+
+        // which is either ShortNavigationBarCompact or ShortNavigationBarMedium for phone
+        MenuItem.NavigationMode.TOGGLEABLE_RAIL -> if (isNavigationVisible) {
+            NavigationSuiteType.NavigationRail
+        } else {
+            NavigationSuiteType.None
+        }
+
         MenuItem.NavigationMode.ALWAYS_RAIL -> NavigationSuiteType.WideNavigationRailCollapsed
+
         MenuItem.NavigationMode.ADAPTIVE -> if (isLandscape) {
             NavigationSuiteType.WideNavigationRailCollapsed
         } else {
@@ -273,13 +293,16 @@ fun MainScreenAdaptive(
     val fontScale = LocalDensity.current.fontScale
 
     val splitMenu = isPhone && (
-            layoutType.isBar() ||
-                    isLandscape ||
-                    (isRail && fontScale >= 1.3f && isAdLoaded.value)
-            )
+        layoutType.isBar() ||
+            isLandscape ||
+            (isRail && fontScale >= 1.3f && isAdLoaded.value)
+        )
 
-    val maxQuickItems = if (
-        (layoutType == NavigationSuiteType.ShortNavigationBarMedium) || isRail) 2 else 1
+    val maxQuickItems = if (layoutType == NavigationSuiteType.ShortNavigationBarMedium || isRail) {
+        2
+    } else {
+        1
+    }
 
     val quickItems = menuConfig.take(maxQuickItems)
     val overflowItems = menuConfig.drop(maxQuickItems)
@@ -289,10 +312,37 @@ fun MainScreenAdaptive(
     fun MenuItem.onMenuItemClicked() {
         val tag = when (this) {
             MenuItem.WebUI -> !isWebUiActive
-            MenuItem.Help -> when (navigator.currentDestination?.pane) {
-                ListDetailPaneScaffoldRole.List -> if (viewModel.currentAccountsTab.value == AccountsScreenTab.BALANCE_SHEET ) HELP_VARIANT_BALANCE_SHEET else HELP_VARIANT_ACCOUNTS
-                ListDetailPaneScaffoldRole.Detail -> if ((viewModel.accountList.value.find { it.id == selectedAccountId } as? FullAccount)?.isPortfolio == true) HELP_VARIANT_PORTFOLIO else HELP_VARIANT_TRANSACTIONS
-                else -> null
+
+            MenuItem.Help -> {
+                val listVariant =
+                    if (viewModel.currentAccountsTab.value ==
+                        AccountsScreenTab.BALANCE_SHEET
+                    ) {
+                        HELP_VARIANT_BALANCE_SHEET
+                    } else {
+                        HELP_VARIANT_ACCOUNTS
+                    }
+                val detailVariant =
+                    if ((
+                            viewModel.accountList.value.find {
+                                it.id == selectedAccountId
+                            } as? FullAccount
+                            )?.isPortfolio ==
+                        true
+                    ) {
+                        HELP_VARIANT_PORTFOLIO
+                    } else {
+                        HELP_VARIANT_TRANSACTIONS
+                    }
+                if (is2Pane) {
+                    "$listVariant,$detailVariant"
+                } else {
+                    when (navigator.currentDestination?.pane) {
+                        ListDetailPaneScaffoldRole.List -> listVariant
+                        ListDetailPaneScaffoldRole.Detail -> detailVariant
+                        else -> null
+                    }
+                }
             }
 
             else -> null
@@ -317,6 +367,10 @@ fun MainScreenAdaptive(
 
     val toggleableRail = preferredNavMode == MenuItem.NavigationMode.TOGGLEABLE_RAIL
 
+    val canTogglePane = adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(
+        WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -326,20 +380,55 @@ fun MainScreenAdaptive(
         NavigationSuiteScaffold(
             layoutType = layoutType,
             navigationSuiteItems = {
-                if (toggleableRail && isNavigationVisible) {
+                if (canTogglePane) {
                     item(
                         icon = {
-                            IconButton(onClick = { onAppEvent(AppEvent.ToggleNavigation) }) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.drawer_close)
+                            Icon(
+                                imageVector = if (is2Pane) {
+                                    Icons.Outlined.CropLandscape
+                                } else {
+                                    PaneSplit
+                                },
+                                contentDescription = stringResource(
+                                    if (is2Pane) {
+                                        R.string.single_pane_view
+                                    } else {
+                                        R.string.split_pane_view
+                                    }
+                                )
+                            )
+                        },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                viewModel.accountPanelState.set(
+                                    when {
+                                        is2Pane && defaultIs2Pane -> AccountPanelState.COLLAPSED
+                                        !is2Pane && !defaultIs2Pane -> AccountPanelState.EXPANDED
+                                        else -> AccountPanelState.DEFAULT
+                                    }
                                 )
                             }
                         },
+                        label = {},
+                        alwaysShowLabel = false
+                    )
+                }
+                if (toggleableRail && isNavigationVisible) {
+                    item(
+                        icon = {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.drawer_close)
+                            )
+                        },
                         selected = false,
-                        onClick = {}, // The IconButton handles the click
+                        onClick = {
+                            // The IconButton handles the click
+                            onAppEvent(AppEvent.ToggleNavigation)
+                        },
                         label = null, // Optional, can be null
-                        alwaysShowLabel = false,
+                        alwaysShowLabel = false
                     )
                 }
                 if (!is2Pane) {
@@ -365,7 +454,7 @@ fun MainScreenAdaptive(
 
                 (if (splitMenu) quickItems else menuConfig).forEach {
                     item(
-                        selected = if (it == MenuItem.WebUI) isWebUiActive else false,
+                        selected = it == MenuItem.WebUI && isWebUiActive,
                         onClick = {
                             it.onMenuItemClicked()
                         },
@@ -377,22 +466,24 @@ fun MainScreenAdaptive(
                     )
                 }
                 if (splitMenu) {
-
                     if (overflowItems.isNotEmpty()) {
                         item(
                             selected = showBottomSheet,
                             onClick = { showBottomSheet = true },
                             icon = { Icon(Icons.Default.MoreHoriz, null) },
                             label = {
-                                NavigationItem(stringResource(com.android.setupwizardlib.R.string.suw_more_button_label))
+                                NavigationItem(
+                                    stringResource(
+                                        R.string.more_button_label
+                                    )
+                                )
                             },
-                            modifier = Modifier.testTag(TEST_TAG_NAV_OVERFLOW)
+                            modifier = Modifier.testTag(TestTags.Nav.OVERFLOW)
                         )
                     }
                 }
             }
         ) {
-
             BackHandler(enabled = !is2Pane && navigator.canNavigateBack()) {
                 scope.launch {
                     navigator.navigateBack()
@@ -400,9 +491,14 @@ fun MainScreenAdaptive(
             }
 
             val customInsets = with(ScaffoldDefaults.contentWindowInsets) {
-                if (layoutType.isBar()) only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top) else this
+                if (layoutType.isBar()) {
+                    only(
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+                    )
+                } else {
+                    this
+                }
             }
-
 
             val navigationIcon =
                 if (toggleableRail && !isNavigationVisible) {
@@ -440,25 +536,12 @@ fun MainScreenAdaptive(
                                 flags = flags,
                                 bankIcon = bankIcon,
                                 windowInsets = with(customInsets) {
-                                    if (is2Pane) only(WindowInsetsSides.Vertical + WindowInsetsSides.Start) else this
-                                },
-                                isFullScreen = !is2Pane,
-                                onToggleFullScreen = if (adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(
-                                        WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND
-                                    )
-                                ) {
-                                    {
-                                        scope.launch {
-                                            viewModel.accountPanelState.set(
-                                                when {
-                                                    is2Pane && defaultIs2Pane -> AccountPanelState.COLLAPSED
-                                                    !is2Pane && !defaultIs2Pane -> AccountPanelState.EXPANDED
-                                                    else -> AccountPanelState.DEFAULT
-                                                }
-                                            )
-                                        }
+                                    if (is2Pane) {
+                                        only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)
+                                    } else {
+                                        this
                                     }
-                                } else null
+                                }
                             ) {
                                 scope.launch {
                                     navigator.navigateTo(ListDetailPaneScaffoldRole.Detail)
@@ -468,13 +551,11 @@ fun MainScreenAdaptive(
                     }
                 },
                 detailPane = {
-
                     PaneSurface(
                         isRail = isRail,
                         extraPadding = true
                     ) {
                         AnimatedPane {
-
                             TransactionScreen(
                                 containerColor = Color.Transparent,
                                 availableFilters = availableFilters,
@@ -506,10 +587,14 @@ fun MainScreenAdaptive(
                                     }
                                 },
                                 windowInsets = with(customInsets) {
-                                    if (is2Pane) only(WindowInsetsSides.Vertical + WindowInsetsSides.End) else this
+                                    if (is2Pane) {
+                                        only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+                                    } else {
+                                        this
+                                    }
                                 },
                                 isFramed = isRail,
-                                navigationIcon = navigationIcon,
+                                navigationIcon = navigationIcon
                             )
                         }
                     }
@@ -524,7 +609,6 @@ fun MainScreenAdaptive(
             sheetState = sheetState,
             contentWindowInsets = { WindowInsets.navigationBars }
         ) {
-
             overflowItems
                 .forEach {
                     ListItem(
@@ -534,42 +618,41 @@ fun MainScreenAdaptive(
                                 showBottomSheet = false
                                 it.onMenuItemClicked()
                             },
-                        headlineContent = { Text(it.getLabel(LocalContext.current)) },
                         leadingContent = {
                             Icon(
                                 if (it == MenuItem.WebUI) {
                                     rememberVectorPainter(
-                                        if (isWebUiActive) Icons.Filled.CheckBox
-                                        else Icons.Filled.CheckBoxOutlineBlank
+                                        if (isWebUiActive) {
+                                            Icons.Filled.CheckBox
+                                        } else {
+                                            Icons.Filled.CheckBoxOutlineBlank
+                                        }
                                     )
-                                } else it.painter,
+                                } else {
+                                    it.painter
+                                },
                                 contentDescription = null
                             )
-                        },
-                    )
+                        }
+                    ) { Text(it.getLabel(LocalContext.current)) }
                 }
         }
     }
 }
 
-private fun NavigationSuiteType.isBar(): Boolean {
-    return this == NavigationSuiteType.NavigationBar ||
-            this == NavigationSuiteType.ShortNavigationBarMedium ||
-            this == NavigationSuiteType.ShortNavigationBarCompact
-}
+private fun NavigationSuiteType.isBar(): Boolean = this == NavigationSuiteType.NavigationBar ||
+    this == NavigationSuiteType.ShortNavigationBarMedium ||
+    this == NavigationSuiteType.ShortNavigationBarCompact
 
-private fun NavigationSuiteType.isRail(): Boolean {
-    return this == NavigationSuiteType.NavigationRail ||
-            this == NavigationSuiteType.WideNavigationRailCollapsed ||
-            this == NavigationSuiteType.WideNavigationRailExpanded
-}
-
+private fun NavigationSuiteType.isRail(): Boolean = this == NavigationSuiteType.NavigationRail ||
+    this == NavigationSuiteType.WideNavigationRailCollapsed ||
+    this == NavigationSuiteType.WideNavigationRailExpanded
 
 @Composable
 private fun PaneSurface(
     isRail: Boolean,
     extraPadding: Boolean = false,
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit
 ) {
     Surface(
         modifier = Modifier
@@ -583,7 +666,9 @@ private fun PaneSurface(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
-        } else null,
+        } else {
+            null
+        },
         content = content
     )
 }

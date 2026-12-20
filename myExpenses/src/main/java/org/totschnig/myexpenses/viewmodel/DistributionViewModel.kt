@@ -3,6 +3,7 @@ package org.totschnig.myexpenses.viewmodel
 import android.app.Application
 import android.os.Bundle
 import androidx.annotation.VisibleForTesting
+import androidx.core.os.BundleCompat
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -13,7 +14,6 @@ import arrow.core.Tuple4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -24,7 +24,9 @@ import org.totschnig.myexpenses.model.AccountGrouping
 import org.totschnig.myexpenses.model.Grouping
 import org.totschnig.myexpenses.model2.Account
 import org.totschnig.myexpenses.provider.DataBaseAccount.Companion.HOME_AGGREGATE_ID
+import org.totschnig.myexpenses.provider.KEY_GROUPING
 import org.totschnig.myexpenses.provider.filter.Criterion
+import org.totschnig.myexpenses.provider.filter.KEY_FILTER
 import org.totschnig.myexpenses.util.enumValueOrDefault
 import org.totschnig.myexpenses.viewmodel.data.Category
 
@@ -32,7 +34,9 @@ class DistributionViewModel(application: Application, savedStateHandle: SavedSta
     DistributionViewModelBase<Account>(application, savedStateHandle) {
 
     enum class SumLineBehaviour {
-        WithoutTotal, PercentageTotal, PercentageExpense
+        WithoutTotal,
+        PercentageTotal,
+        PercentageExpense
     }
 
     private val sumLineBehaviourPrefKey = stringPreferencesKey("sumLineBehaviour")
@@ -46,13 +50,16 @@ class DistributionViewModel(application: Application, savedStateHandle: SavedSta
     suspend fun cycleSumLineBehaviour() {
         dataStore.edit {
             it[sumLineBehaviourPrefKey] =
-                SumLineBehaviour.entries[(it.sumLineBehaviour.ordinal + 1) % SumLineBehaviour.entries.size].name
+                SumLineBehaviour.entries[
+                    (it.sumLineBehaviour.ordinal + 1) %
+                        SumLineBehaviour.entries.size
+                ].name
         }
     }
 
     private fun getGroupingPrefKey(account: Account) =
         stringPreferencesKey(
-            "distributionGrouping_" + when(account.accountGrouping) {
+            "distributionGrouping_" + when (account.accountGrouping) {
                 AccountGrouping.NONE -> HOME_AGGREGATE_ID
                 AccountGrouping.CURRENCY -> account.currency
                 AccountGrouping.FLAG -> account.flagId
@@ -61,12 +68,11 @@ class DistributionViewModel(application: Application, savedStateHandle: SavedSta
             }
         )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun initWithAccount(
-        extras: Bundle,
-        defaultGrouping: Grouping,
-        whereFilter: Criterion?
-    ) {
+    fun initWithAccount(extras: Bundle) {
+        val defaultGrouping =
+            BundleCompat.getSerializable(extras, KEY_GROUPING, Grouping::class.java)
+                ?: Grouping.NONE
+        val whereFilter = BundleCompat.getParcelable(extras, KEY_FILTER, Criterion::class.java)
         viewModelScope.launch(coroutineContext()) {
             account(extras).collect {
                 _accountInfo.tryEmit(it)
@@ -99,13 +105,24 @@ class DistributionViewModel(application: Application, savedStateHandle: SavedSta
     private val expenseFlagPrefKey = booleanPreferencesKey(SHOW_EXPENSE_KEY)
     override val aggregateNeutralPrefKey = booleanPreferencesKey("distributionAggregateNeutral")
 
+    val initialTypeFlags: Pair<Boolean, Boolean>
+        get() {
+            val showIncome = savedStateHandle.get<Boolean>(SHOW_INCOME_KEY) ?: false
+            val showExpense =
+                if (!showIncome) true else savedStateHandle.get<Boolean>(SHOW_EXPENSE_KEY) ?: true
+            return showIncome to showExpense
+        }
 
     val typeFlags: Flow<Pair<Boolean, Boolean>> by lazy {
         dataStore.data.map { preferences: Preferences ->
             val showIncome = preferences[incomeFlagPrefKey]
                 ?: savedStateHandle.get<Boolean>(SHOW_INCOME_KEY) ?: false
-            val showExpense = if (!showIncome) true else preferences[expenseFlagPrefKey]
-                ?: savedStateHandle.get<Boolean>(SHOW_EXPENSE_KEY) ?: true
+            val showExpense = if (!showIncome) {
+                true
+            } else {
+                preferences[expenseFlagPrefKey]
+                    ?: savedStateHandle.get<Boolean>(SHOW_EXPENSE_KEY) ?: true
+            }
             showIncome to showExpense
         }
     }
@@ -137,21 +154,20 @@ class DistributionViewModel(application: Application, savedStateHandle: SavedSta
         }
     }
 
-
     val categoryTreeForExpenses by lazy { categoryFlow(false) }
     val categoryTreeForIncome by lazy { categoryFlow(true) }
 
     val combinedCategoryTree by lazy {
         combine(categoryTreeForIncome, categoryTreeForExpenses) { income, expense ->
-            if (income == Category.LOADING || expense == Category.LOADING)
+            if (income == Category.LOADING || expense == Category.LOADING) {
                 Category.LOADING
-            else
+            } else {
                 Category(
                     children = listOf(income, expense)
                 )
+            }
         }
     }
-
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun categoryFlow(isIncome: Boolean) = combine(
@@ -172,7 +188,6 @@ class DistributionViewModel(application: Application, savedStateHandle: SavedSta
             idMapper = { if (isIncome) it else -it }
         )
     }.map { it.sortChildrenBySumRecursive() }
-
 
     fun clearFilter() {
         _whereFilter.update { null }

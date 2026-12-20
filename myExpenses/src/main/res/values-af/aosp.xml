@@ -101,4 +101,7 @@
     <string name="empty">"Leeg"</string>
     <string name="options">"Opsies"</string>
     <string name="actions">"Aksies"</string>
+    <string name="search_clear_desc">"Maak soekteks skoon"</string>
+    <string name="next_button_label">"Volgende"</string>
+    <string name="more_button_label">"Meer"</string>
 </resources>

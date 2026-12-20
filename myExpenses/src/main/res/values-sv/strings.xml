@@ -332,7 +332,6 @@
     <string name="menu_equivalent_amount">Motsvarande belopp</string>
     <string name="booking_date">Bokföringsdatum</string>
     <string name="sort_order">Sorteringsordning</string>
-    <string name="navigation_drawer_accounts_title">Hantera konton</string>
     <string name="credit_limit">Kreditgräns</string>
     <string name="dialog_title_edit_budget">Redigera budget</string>
     <string name="content_description_clear_category">Töm kategori</string>
@@ -374,7 +373,6 @@
     <string name="contact_us">Kontakta oss</string>
     <string name="bug_fixes" tools:ignore="UnusedResources">Buggfixar</string>
     <string name="credit_limit_available_credit">Tillgänglig kredit</string>
-    <string name="menu_show_equivalent_value">Motsvarande värde</string>
     <string name="initial_value">Ursprungligt värde</string>
     <string name="current_value">Aktuellt värde</string>
     <string name="total_value">Sammanlagt värde</string>
@@ -400,6 +398,7 @@
     <string name="export_handle_deleted_create_helper">Skapa hjälptransaktion</string>
     <string name="preferences_week_start_day_title">Veckan startar på</string>
     <string name="preferences_month_start_date_title">Månaden startar på</string>
+    <string name="preferences_year_start_date_title">Året startar på</string>
     <string name="button_activate_again">Aktivera igen</string>
     <string name="menu_sync_download">Ladda ned och synkronisera</string>
     <string name="dialog_command_sync_link_local">Ladda upp från lokal</string>
@@ -445,8 +444,27 @@
     <string name="number_of_fraction_digits">Antal decimaler</string>
     <string name="sync_error_will_try_again_later">Försöker igen senare.</string>
     <string name="synchronization_end_success_none">Inga ändringar att synkronisera.</string>
+    <string name="onboarding_step_1_title">Det viktigaste först</string>
+    <string name="onboarding_step_2_title">Håll det säkert</string>
+    <string name="onboarding_step_3_title">Konfigurera din plånbok</string>
+    <string name="onboarding_account_setup_intro">Skapa ditt första konto nedan. Ytterligare konton kan läggas till när som helst.</string>
     <string name="onboarding_restore_from_cloud">Återställ från molnsynkronisering</string>
     <string name="onboarding_restore_from_local">Återställ från lokal säkerhetskopia</string>
+    <string name="onboarding_welcome_title">Välkommen till %s</string>
+    <string name="onboarding_welcome_subtitle">100 % privat &amp; lokalt lagrad privatekonomi</string>
+    <string name="onboarding_privacy_bullet_no_account">Inget konto eller e-postregistrering krävs</string>
+    <string name="onboarding_privacy_bullet_local_only">Dina finansiella uppgifter stannar uteslutande på din enhet</string>
+    <string name="onboarding_privacy_bullet_byoc">Valfri synkronisering med din egen molnlagring (WebDAV, Nextcloud, Drive, Dropbox)</string>
+    <string name="onboarding_path_restore_backup">Återställ en säkerhetskopia</string>
+    <string name="onboarding_path_sync_cloud">Synkronisera från molnet</string>
+    <string name="onboarding_step_restore_title">Välj säkerhetskopia</string>
+    <string name="onboarding_step_sync_title">Välj molntjänst</string>
+    <string name="onboarding_sqlcrypt_download_title">Ladda ner krypteringsmodul</string>
+    <string name="onboarding_sqlcrypt_download_message">Kryptering av databasen kräver att krypteringsmodulen laddas ner. Vill du ladda ner den nu?</string>
+    <string name="onboarding_no_backups_found">Inga säkerhetskopior hittades.</string>
+    <string name="onboarding_sync_accounts_available">Synkroniseringskonton är tillgängliga.</string>
+    <string name="onboarding_no_sync_accounts_found">Inga synkroniseringskonton hittades.</string>
+    <string name="onboarding_backups_available">Säkerhetskopior är tillgängliga.</string>
     <string name="account_type_investment">Investeringar</string>
     <string name="contrib_feature_roadmap_voting_label">Rösträtt på <b>färdplan för utveckling</b></string>
     <string name="dialog_command_disabled_balance">Inga clearade transaktioner att stämma av.</string>
@@ -484,11 +502,11 @@
     <string name="pref_protection_delay_seconds_title">Fördröjning innan skydd</string>
     <string name="pref_protection_enable_data_entry_from_widget_title">Datainmatning från widgetar och genvägar</string>
     <string name="pref_qif_export_file_encoding_title">Teckenkodning</string>
-    <string name="pref_restore_summary">Välj en backup för att återställa databas och inställningar.</string>
+    <string name="pref_restore_summary">Välj en säkerhetskopia att återställa databas och inställningar ifrån.</string>
     <string name="pref_share_target_summary">Lämna det tomt om du vill välja mellan lämpliga appar (e-post, Dropbox, Google Docs, …), eller ange URL i någon av de stödda systemen</string>
     <string name="qif_parse_failure_found_multiple_accounts_cannot_merge">Kan inte slå ihop dem med ett befintligt konto.</string>
     <string name="restore_backup_file_not_found">Ingen fil %1$s hittad i arkivet \"%2$s\"</string>
-    <string name="restore_calendar_success" tools:ignore="PluralsCandidate">%d planer har återställts från backup</string>
+    <string name="restore_calendar_success" tools:ignore="PluralsCandidate">%d planer har återställts från säkerhetskopia</string>
     <plurals name="save_transaction_from_template_success">
         <item quantity="one">Ny transaktion sparades framgångsrikt från mallen.</item>
         <item quantity="other">%1$d nya transaktioner sparades framgångsrikt från mallar.</item>
@@ -526,20 +544,20 @@
     <string name="warning_change_fraction_digits_2_divided" tools:ignore="PluralsCandidate">Om belopp inte uppdateras kommer de visas som delade med %d efter ändringen.</string>
     <string name="warning_change_fraction_digits_3">Om beloppen uppdateras förlorar du informationen om deras deldel.</string>
     <plurals name="import_categories_result">
-        <item quantity="one">%1$d kategorier har importerats.</item>
+        <item quantity="one">%1$d kategori har importerats.</item>
         <item quantity="other">%1$d kategorier har importerats.</item>
     </plurals>
     <plurals name="import_parties_result">
-        <item quantity="one">%1$d motparter har importerats.</item>
+        <item quantity="one">%1$d motpart har importerats.</item>
         <item quantity="other">%1$d motparter har importerats.</item>
     </plurals>
     <plurals name="import_accounts_result">
-        <item quantity="one">%1$d konton har importerats.</item>
+        <item quantity="one">%1$d konto har importerats.</item>
         <item quantity="other">%1$d konton har importerats.</item>
     </plurals>
     <plurals name="import_transactions_result">
-        <item quantity="one">%1$d transaktioner har importerats till kontot %2$s</item>
-        <item quantity="other">%1$d transaktioner har importerats till kontot %2$s</item>
+        <item quantity="one">%1$d transaktion har importerats till kontot %2$s.</item>
+        <item quantity="other">%1$d transaktioner har importerats till kontot %2$s.</item>
     </plurals>
     <string name="import_source_select_error">Vänligen bifoga en fil av typen %1$s</string>
     <string name="app_dir_not_accessible">Den för närvarande valda mappen för säkerhetskopiering och export (%1$s) är inte tillgänglig. Vänligen välj en annan.</string>
@@ -601,8 +619,6 @@
     <string name="pref_webdav_timeout_title">WebDAV-timeout (i sekunder)</string>
     <string name="sync_state_restored" tools:ignore="PluralsCandidate">Synkroniseringstillståndet återställdes för %d konton.</string>
     <string name="sync_state_could_not_be_restored" tools:ignore="PluralsCandidate">Synkroniseringstillståndet kunde inte återställas för %d konton.</string>
-    <string name="onboarding_ui_title">{app_name} anpassar sig efter dina önskemål</string>
-    <string name="onboarding_data_title">Låt oss skapa ditt första konto</string>
     <string name="contributed_by">Bidrag från %s</string>
     <string name="pref_sync_notification_summary">Meddela om synkroniseringsframsteg</string>
     <string name="pref_debug_logging_summary">Skriv felsökningsinformation i systemloggen</string>
@@ -689,6 +705,7 @@
     <string name="pref_security_export_passphrase_summary">Säkerhetskopior kommer att krypteras med denna lösenfras</string>
     <string name="backup_is_encrypted">Backupfilen är krypterad. För att dekryptera den måste du ange dess lösenfras.</string>
     <string name="backup_wrong_password">Backupfilen verkar krypterad med en annan lösenfras.</string>
+    <string name="backup_error_passphrase_decryption">Den sparade lösenfrasen för säkerhetskopiering kan inte dekrypteras. Återställ din lösenfras i Inställningar.</string>
     <string name="passphrase_for_synchronization">Ange en lösenfras om du vill att synkroniseringsdata på denna backend ska krypteras.</string>
     <string name="sync_backend_is_encrypted">Fjärrbackend är krypterad. Du behöver ange en lösenfras.</string>
     <string name="sync_backend_wrong_passphrase">Fjärrbackend verkar krypterad med en annan lösenfras.</string>
@@ -740,7 +757,7 @@
     <string name="dialog_multi_tag_clear">Alla etiketter kommer att tas bort från de valda transaktionerna.</string>
     <plurals name="warning_delete_tag">
         <item quantity="one">Etiketten %1$s är kopplad till %2$d transaktion. Vill du ta bort den?</item>
-        <item quantity="other">Etiketten %1$s är kopplad till %2$d transaktion. Vill du ta bort den?</item>
+        <item quantity="other">Etiketten %1$s är kopplad till %2$d transaktioner. Vill du ta bort den?</item>
     </plurals>
     <string name="dialog_multi_tag_append">Lägg till nya etiketter till befintliga</string>
     <string name="dialog_multi_tag_replace">Ersätt befintliga etiketter med nya</string>
@@ -950,4 +967,51 @@
     <string name="asset_type_commodity">Råvara</string>
     <string name="asset_type_commodity_plural">Råvaror</string>
     <string name="rounding">Avrundning</string>
+    <string name="pref_tag_style_title">Etikettstil</string>
+    <string name="pref_tag_style_outline">Färgad ram</string>
+    <string name="pref_tag_style_filled">Helt färgad</string>
+    <string name="trade_additional_costs">Ytterligare kostnader</string>
+    <string name="contrib_feature_portfolio_tracking">Portföljspårning</string>
+    <string name="pref_summary_gms_document_scanner">Använd Google Play-tjänsters dokumentskanner med automatisk beskärning och textförbättring</string>
+    <string name="pick_image_intent_chooser_title">Erbjud alltid appväljare</string>
+    <string name="pref_title_gms_document_scanner">Använd dokumentskanner</string>
+    <string name="full_text_search">Fritextsökning</string>
+    <string name="search_full_text">Sök i alla fält</string>
+    <string name="search_fts_help_and">kaffe te : hittar transaktioner med både kaffe och te</string>
+    <string name="search_fts_help_not">kaffe -te : hittar transaktioner med kaffe, men utan te</string>
+    <string name="search_fts_help_or">kaffe OR te : hittar transaktioner med antingen kaffe eller te</string>
+    <string name="search_fts_help_phrase">\"kaffe och te\" : hittar den exakta frasen \"kaffe och te\"</string>
+    <string name="search_fts_help_prefix">kaff* : hittar ord som börjar med kaff (t.ex. kaffe, kaffebar)</string>
+    <string name="search_fts_help_column">Använd ett prefix för att begränsa sökningen till en viss kolumn (t.ex. payee:ica, category:mat, tag:arbete). Tillgängliga: \'comment\' (anteckningar), \'payee\' (motpart), \'category\' (kategori), \'tag\' (etiketter), \'ref\' (referensnummer)</string>
+    <string name="search_fts_error_malformed">Ofullständig sökoperator eller oparade citattecken</string>
+    <string name="asset_quantity_at_price">%1$s @ %2$s</string>
+    <string name="asset_type_crypto">Kryptovaluta</string>
+    <string name="asset_type_security">Värdepapper</string>
+    <string name="asset_type_security_plural">Värdepapper</string>
+    <string name="dialog_title_warning_delete_closed_account">Ta bort stängt konto?</string>
+    <string name="help_floating_action_button">Flytande åtgärdsknapp</string>
+    <plurals name="import_trades_missing_assets_message">
+        <item quantity="one">%1$d rad hänvisar till okända tillgångar: %2$s.</item>
+        <item quantity="other">%1$d rader hänvisar till okända tillgångar: %2$s.</item>
+    </plurals>
+    <string name="important_upgrade_information_heading">Viktig information</string>
+    <string name="parent_category">Föräldrakategori</string>
+    <string name="parse_error_at_line">Fel på rad %1$d: %2$s</string>
+    <string name="premium_nudge_portfolio_message">Du kan hantera en portfölj gratis. Uppgradera för att hantera flera portföljer och låsa upp avancerade spårningsfunktioner (%1$s).</string>
+    <string name="remap_update_value_date">Uppdatera även värdedatum</string>
+    <string name="search_asset">Sök efter tillgång</string>
+    <string name="single_pane_view">Enkel vy</string>
+    <string name="split_pane_view">Delad vy</string>
+    <string name="trade_add_cost">Lägg till kostnad</string>
+    <string name="trade_deposit">Insättning</string>
+    <string name="trade_fee">Avgift</string>
+    <string name="trade_funding_external_description">Medel från källor som inte spåras i denna app</string>
+    <string name="trade_funding_portfolio">Portföljkontanter</string>
+    <string name="trade_funding_source">Finansieringskälla</string>
+    <string name="trade_matching_transaction_found">Matchande transaktion hittades på finansieringskontot. Välj för att länka:</string>
+    <string name="trade_quantity">Antal</string>
+    <string name="trade_target_asset">Tillgång</string>
+    <string name="trade_transfer">Överföring</string>
+    <string name="trade_withdraw">Uttag</string>
+    <string name="inactive_accounts_tooltip_text">Konton som markerats som inaktiva är dolda från kontolistan. Du kan hantera eller visa dem igen under %1$s &gt; %2$s.</string>
 </resources>

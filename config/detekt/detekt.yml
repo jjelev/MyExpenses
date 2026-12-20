@@ -1,0 +1,21 @@
+# Only deviations from the detekt default config (buildUponDefaultConfig = true).
+# Formatting is left to ktlint, see .editorconfig.
+
+naming:
+  FunctionNaming:
+    # Composables are named like types (PascalCase).
+    ignoreAnnotated:
+      - Composable
+
+complexity:
+  LongMethod:
+    # Compose code is declarative UI specification, not procedural logic
+    ignoreAnnotated:
+      - Composable
+  LongParameterList:
+    # Composables take state and callbacks as parameters.
+    ignoreAnnotated:
+      - Composable
+  TooManyFunctions:
+    # Android lifecycle and base-class callbacks are unavoidable overrides.
+    ignoreOverridden: true

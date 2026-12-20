@@ -57,6 +57,10 @@
         android:name="android.hardware.wifi"
         android:required="false" />
 
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+
     <queries>
         <intent>
             <action android:name="org.totschnig.ocr.action.RECOGNIZE" />
@@ -115,12 +119,7 @@
                 android:resource="@xml/shortcuts" />
         </activity>
         <activity
-            android:name=".activity.OnboardingActivity"
-            android:theme="@style/Onboarding" />
-        <activity
-            android:name=".activity.MyExpenses"
-            android:launchMode="singleTop"
-            android:theme="@style/MyTheme" />
+            android:name=".activity.OnboardingActivity" />
         <activity
             android:name=".activity.DeepLinkActivity"
             android:excludeFromRecents="true"
@@ -153,9 +152,8 @@
         <activity
             android:name=".activity.ExpenseEdit"
             android:exported="true"
-            android:parentActivityName=".activity.MyExpenses"
-            android:theme="@style/EditDialog"
-            tools:ignore="UnusedAttribute">
+            android:parentActivityName=".activity.MyExpensesV2"
+            android:theme="@style/EditDialog">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -171,10 +169,6 @@
                     android:path="/transactions"
                     android:scheme="content" />
             </intent-filter>
-
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="org.totschnig.myexpenses.activity.MyExpenses" />
         </activity>
         <activity
             android:name=".activity.AccountEdit"
@@ -198,7 +192,7 @@
         </activity>
         <activity
             android:name=".activity.DistributionActivity"
-            android:exported="true" />
+            android:exported="false" />
         <activity
             android:name=".activity.BackupRestoreActivity"
             android:exported="true"
@@ -259,9 +253,8 @@
         <activity
             android:name=".activity.ManageTemplates"
             android:exported="true"
-            android:parentActivityName=".activity.MyExpenses"
-            android:theme="@style/EditDialog"
-            tools:ignore="UnusedAttribute">
+            android:parentActivityName=".activity.MyExpensesV2"
+            android:theme="@style/EditDialog">
             <intent-filter>
                 <action android:name="android.provider.calendar.action.HANDLE_CUSTOM_EVENT" />
 
@@ -272,10 +265,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
-
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="org.totschnig.myexpenses.activity.MyExpenses" />
         </activity>
         <activity
             android:name=".activity.ManageMethods"
@@ -383,9 +372,6 @@
             android:name=".activity.ManageTags"
             android:theme="@style/EditDialog" />
         <activity
-            android:name="com.theartofdev.edmodo.cropper.CropImageActivity"
-            android:theme="@style/Base.Theme.AppCompat" />
-        <activity
             android:name=".activity.DebtEdit"
             android:theme="@style/EditDialog" />
 
@@ -447,6 +433,22 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.accounts.action.ACCOUNT_REMOVED" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".widget.WidgetClickActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <receiver
+            android:name=".widget.WidgetPackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

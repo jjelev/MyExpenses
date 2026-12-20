@@ -45,6 +45,7 @@
         <item>el</item>
         <item>es</item>
         <item>eu</item>
+        <item>fa</item>
         <item>fr</item>
         <item>he</item>
         <item>hr</item>
@@ -55,6 +56,7 @@
         <item>km</item>
         <item>kn</item>
         <item>ko</item>
+        <item>mk</item>
         <item>ms</item>
         <item>nl</item>
         <item>pl</item>
@@ -63,6 +65,9 @@
         <item>ro</item>
         <item>ru</item>
         <item>si</item>
+        <item>sk</item>
+        <item>sr</item>
+        <item>sr-Latn</item>
         <item>sv</item>
         <item>ta</item>
         <item>te</item>
@@ -80,29 +85,6 @@
         <item>@string/pm_type_debit</item>
         <item>@string/pm_type_neutral</item>
         <item>@string/pm_type_credit</item>
-    </string-array>
-
-    <string-array name="contributors_313" tools:ignore="UnusedResources">
-        <item />
-        <item>Vishwa Prakash HV</item>
-    </string-array>
-
-    <string-array name="contributors_332" tools:ignore="UnusedResources">
-        <item>niranjan pr</item>
-    </string-array>
-
-    <string-array name="contributors_335" tools:ignore="UnusedResources">
-        <item />
-        <item>arnaldotecadm</item>
-    </string-array>
-
-    <string-array name="contributors_348" tools:ignore="UnusedResources">
-        <item>Erik Paelman, Birdibird, Rudi Timmermans</item>
-    </string-array>
-
-    <string-array name="contributors_349" tools:ignore="UnusedResources">
-        <item />
-        <item>Nabeel</item>
     </string-array>
 
     <string-array name="contributors_399" tools:ignore="UnusedResources">
@@ -130,6 +112,11 @@
         <item />
         <item />
         <item>Carlson Büth</item>
+    </string-array>
+
+    <string-array name="contributors_416" tools:ignore="UnusedResources">
+        <item />
+        <item>stojkovskistefan</item>
     </string-array>
 
     <string-array name="comparison_operator_entries">
@@ -459,6 +446,15 @@
     <string-array name="pref_fab_style_entries">
         <item>@string/pref_fab_style_standard_description</item>
         <item>@string/pref_fab_style_compact_description</item>
+    </string-array>
+
+    <string-array name="pref_tag_style_values">
+        <item>OUTLINE</item>
+        <item>FILLED</item>
+    </string-array>
+    <string-array name="pref_tag_style_entries">
+        <item>@string/pref_tag_style_outline</item>
+        <item>@string/pref_tag_style_filled</item>
     </string-array>
 
     <string-array name="pref_custom_date_format_new_transaction_list_entries">

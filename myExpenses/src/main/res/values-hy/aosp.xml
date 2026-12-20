@@ -103,4 +103,8 @@
     <string name="empty">"Դատարկ"</string>
     <string name="options">"Ընտրանքներ"</string>
     <string name="actions">"Գործողություններ"</string>
+    <string name="search_clear_desc">"Մաքրել որոնման տեքստը"</string>
+
+    <string name="next_button_label">"Առաջ"</string>
+    <string name="more_button_label">"Ավելին"</string>
 </resources>

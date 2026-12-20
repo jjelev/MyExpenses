@@ -7,7 +7,12 @@ import android.net.Uri
 import androidx.annotation.VisibleForTesting
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
-import com.theartofdev.edmodo.cropper.CropImage
+import java.io.IOException
+import java.net.URI
+import java.net.URISyntaxException
+import javax.inject.Inject
+import kotlin.Result.Companion.failure
+import kotlin.Result.Companion.success
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -25,6 +30,9 @@ import okio.source
 import org.totschnig.myexpenses.BuildConfig
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.dialog.getDisplayName
+import org.totschnig.myexpenses.preference.DecryptionException
+import org.totschnig.myexpenses.preference.PrefKey
+import org.totschnig.myexpenses.preference.SecurePreferenceDataStore
 import org.totschnig.myexpenses.preference.setWebUiActive
 import org.totschnig.myexpenses.util.AppDirHelper
 import org.totschnig.myexpenses.util.Utils
@@ -33,12 +41,6 @@ import org.totschnig.myexpenses.util.enumValueOrNull
 import org.totschnig.myexpenses.util.io.calculateSize
 import org.totschnig.myexpenses.util.io.getMimeType
 import timber.log.Timber
-import java.io.IOException
-import java.net.URI
-import java.net.URISyntaxException
-import javax.inject.Inject
-import kotlin.Result.Companion.failure
-import kotlin.Result.Companion.success
 
 class BaseFunctionalityViewModel(application: Application) :
     ContentResolvingAndroidViewModel(application) {
@@ -46,6 +48,9 @@ class BaseFunctionalityViewModel(application: Application) :
 
     @Inject
     lateinit var okHttpBuilder: OkHttpClient.Builder
+
+    @Inject
+    lateinit var securePreferenceDataStore: SecurePreferenceDataStore
 
     private val _shareResult: MutableStateFlow<Result<Scheme?>?> = MutableStateFlow(null)
     val shareResult: StateFlow<Result<Scheme?>?> = _shareResult
@@ -67,6 +72,7 @@ class BaseFunctionalityViewModel(application: Application) :
                     } else {
                         when (val scheme = enumValueOrNull<Scheme>(uri.scheme.uppercase())) {
                             Scheme.MAILTO -> handleMailto(ctx, uriList, mimeType, uri)
+
                             Scheme.HTTP, Scheme.HTTPS -> handleHttp(
                                 uriList,
                                 target
@@ -103,8 +109,10 @@ class BaseFunctionalityViewModel(application: Application) :
                     @Throws(IOException::class)
                     override fun writeTo(sink: BufferedSink) {
                         //noinspection Recycle
-                        val source = (contentResolver.openInputStream(uri)
-                            ?: throw IOException("Could not read $uri")).source()
+                        val source = (
+                            contentResolver.openInputStream(uri)
+                                ?: throw IOException("Could not read $uri")
+                            ).source()
                         try {
                             sink.writeAll(source)
                         } finally {
@@ -114,10 +122,38 @@ class BaseFunctionalityViewModel(application: Application) :
                 }
 
                 val builder: Request.Builder = Request.Builder()
-                target.toUri().userInfo?.let {
-                    val (username, password) = it.split(":")
+
+                val credentials = target.toUri().userInfo
+                    ?.split(":", limit = 2)
+                    ?.takeIf { it.size == 2 }
+                    ?: run {
+                        val userName = try {
+                            securePreferenceDataStore.getString(
+                                prefHandler.getKey(PrefKey.SHARE_TARGET_USERNAME),
+                                null
+                            )
+                        } catch (_: DecryptionException) {
+                            null
+                        }
+                        val passWord = try {
+                            securePreferenceDataStore.getString(
+                                prefHandler.getKey(PrefKey.SHARE_TARGET_PASSWORD),
+                                null
+                            )
+                        } catch (_: DecryptionException) {
+                            null
+                        }
+                        if (!userName.isNullOrBlank()) {
+                            listOf(userName, passWord.orEmpty())
+                        } else {
+                            null
+                        }
+                    }
+
+                credentials?.let { (username, password) ->
                     builder.header("Authorization", Credentials.basic(username, password))
                 }
+
                 builder
                     .put(requestBody)
                     .url(
@@ -140,7 +176,7 @@ class BaseFunctionalityViewModel(application: Application) :
     private fun handleGeneric(
         ctx: Context,
         fileUris: List<Uri>,
-        mimeType: String,
+        mimeType: String
     ): Result<Scheme?> {
         val intent = buildIntent(ctx, fileUris, mimeType, null)
         if (Utils.isIntentAvailable(ctx, intent)) {
@@ -156,7 +192,7 @@ class BaseFunctionalityViewModel(application: Application) :
         ctx: Context,
         fileUris: List<Uri>,
         mimeType: String,
-        uri: URI,
+        uri: URI
     ): Result<Scheme> {
         val intent = buildIntent(ctx, fileUris, mimeType, uri.schemeSpecificPart)
         if (Utils.isIntentAvailable(ctx, intent)) {
@@ -167,9 +203,7 @@ class BaseFunctionalityViewModel(application: Application) :
         return success(Scheme.MAILTO)
     }
 
-    private fun complain(string: String): Result<Scheme> {
-        return failure(Throwable(string))
-    }
+    private fun complain(string: String): Result<Scheme> = failure(Throwable(string))
 
     companion object {
         fun parseUri(target: String): URI? {
@@ -193,7 +227,7 @@ class BaseFunctionalityViewModel(application: Application) :
             ctx: Context,
             fileUris: List<Uri>,
             mimeType: String?,
-            emailAddress: String?,
+            emailAddress: String?
         ) = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             putParcelableArrayListExtra(
                 Intent.EXTRA_STREAM,
@@ -207,10 +241,10 @@ class BaseFunctionalityViewModel(application: Application) :
         }
     }
 
-    fun cleanupOrigFile(result: CropImage.ActivityResult) {
-        if (result.originalUri.authority == AppDirHelper.getFileProviderAuthority(getApplication())) {
+    fun cleanupOrigFile(originalUri: Uri) {
+        if (originalUri.authority == AppDirHelper.getFileProviderAuthority(getApplication())) {
             viewModelScope.launch(coroutineContext()) {
-                contentResolver.delete(result.originalUri, null, null)
+                contentResolver.delete(originalUri, null, null)
             }
         }
     }
