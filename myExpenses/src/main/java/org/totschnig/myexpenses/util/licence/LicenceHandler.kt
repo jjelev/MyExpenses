@@ -76,6 +76,7 @@ open class LicenceHandler(
     }
 
     var licenceStatus: LicenceStatus? = null
+        get() = LicenceStatus.PROFESSIONAL // personal fork: nothing is ever locked
         internal set(value) {
             crashHandler.putCustomData("Licence", value?.name ?: "null")
             field = value
