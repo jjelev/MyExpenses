@@ -4,7 +4,6 @@ import dagger.Module
 import dagger.Provides
 import javax.inject.Singleton
 import org.totschnig.myexpenses.preference.PrefHandler
-import org.totschnig.myexpenses.util.crashreporting.AcraCrashHandler
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 
 @Module
@@ -13,5 +12,5 @@ open class CrashHandlerModule {
     @Singleton
     open fun providesCrashHandler(
         prefHandler: PrefHandler
-    ): CrashHandler = AcraCrashHandler(prefHandler)
+    ): CrashHandler = CrashHandler.NO_OP // personal fork: no crash reports to upstream
 }

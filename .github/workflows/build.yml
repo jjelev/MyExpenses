@@ -1,0 +1,136 @@
+# main -> "My Expenses"     (org.totschnig.myexpenses)     release, real data
+# dev  -> "My Expenses Dev" (org.totschnig.myexpenses.dev) pre-release, for testing
+#
+# Every push builds and publishes its branch. Once a day dev, and only dev, is rebased onto
+# the newest upstream release; main changes only when somebody pushes to it. GitHub runs the
+# daily job from the default branch, so that has to be dev.
+# Secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD and PUSH_TOKEN
+# (fine-grained PAT, Contents + Workflows read/write: the default token can neither push
+# workflow files nor trigger the build).
+name: Build
+
+on:
+  push:
+    branches: [main, dev]
+    paths-ignore: ["CLAUDE.md"]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch: # runs the upstream sync now
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM: https://github.com/mtotschnig/MyExpenses.git
+
+jobs:
+  sync:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    concurrency: upstream-sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ secrets.PUSH_TOKEN }}
+
+      - name: Rebase dev onto the newest upstream release
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM"
+          git fetch --quiet --tags upstream
+          LATEST=$(git tag -l 'r[0-9]*' | sort -V | tail -1)
+          if git merge-base --is-ancestor "$LATEST" HEAD; then
+            echo "dev already contains $LATEST"
+            exit 0
+          fi
+          # Our oldest commit; everything below it is upstream history and must not be replayed.
+          FIRST=$(git rev-list --reverse HEAD --not --remotes=upstream --tags='r[0-9]*' | sed -n 1p)
+          git rebase --onto "$LATEST" "$FIRST^" || {
+            echo "::error::Our commits conflict with $LATEST. Rebase dev by hand, see CLAUDE.md."
+            exit 1
+          }
+          git push --force-with-lease origin dev
+
+  build:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: build-${{ github.ref_name }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out channel and version
+        id: v
+        run: |
+          set -euo pipefail
+          git fetch --quiet "$UPSTREAM" 'refs/tags/r*:refs/tags/r*'
+          BASE=$(git describe --tags --abbrev=0 --match 'r[0-9]*')
+          if [ "$GITHUB_REF_NAME" = main ]; then CHANNEL=daily; else CHANNEL=dev; fi
+          # Only versionName changes: upgrades and migrations depend on upstream's versionCode.
+          VERSION="$(grep -oP "versionName = '\K[^']+" build.gradle)-${CHANNEL}.${GITHUB_RUN_NUMBER}"
+          sed -i "s/versionName = '[^']*'/versionName = '${VERSION}'/" build.gradle
+          { echo "base=$BASE"; echo "channel=$CHANNEL"; echo "version=$VERSION"; } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build universal release APK
+        run: |
+          if [ "${{ steps.v.outputs.channel }}" = dev ]; then
+            export ORG_GRADLE_PROJECT_ID_SUFFIX=".dev"
+            export ORG_GRADLE_PROJECT_APP_NAME="My Expenses Dev"
+          fi
+          ./gradlew --no-daemon myExpenses:packageExternReleaseUniversalApk
+
+      - name: Sign
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          APK=$(find myExpenses/build/outputs -name '*universal*.apk' | head -1)
+          echo "Built: $APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          OUT="MyExpenses-${{ steps.v.outputs.version }}.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$OUT" | head -3
+          rm "$RUNNER_TEMP/release.jks"
+          echo "APK_OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NOTES=$(printf 'Upstream %s plus personal commits:\n\n%s\n' "${{ steps.v.outputs.base }}" \
+                  "$(git log --no-merges --format='- %s' "${{ steps.v.outputs.base }}"..HEAD)")
+          PRE=""; [ "${{ steps.v.outputs.channel }}" = dev ] && PRE="--prerelease"
+          gh release create "${{ steps.v.outputs.version }}" "$APK_OUT" $PRE \
+            --target "$(git rev-parse HEAD)" \
+            --title "My Expenses ${{ steps.v.outputs.version }}" \
+            --notes "$NOTES"
+
+      - name: Keep only the 5 newest dev pre-releases
+        if: steps.v.outputs.channel == 'dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease)] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
+          while read -r t; do gh release delete "$t" --yes --cleanup-tag; done
