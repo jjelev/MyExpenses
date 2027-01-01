@@ -4,11 +4,12 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import org.totschnig.myexpenses.viewmodel.data.Account
 
-class TestExpenseEdit: ExpenseEdit() {
+class TestExpenseEdit : ExpenseEdit() {
 
     override val helpContext = "ExpenseEdit"
 
     private var activityIsRecreated = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) {

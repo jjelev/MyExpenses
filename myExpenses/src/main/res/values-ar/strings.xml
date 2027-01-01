@@ -233,6 +233,10 @@
     <string name="pref_app_dir_title">مجلد للنسخ الاحتياطية والتصديرات</string>
     <string name="pref_auto_fill_summary">قم بتعبئة البيانات من آخر معاملة لنفس المستفيد / الدافع</string>
     <string name="pref_backup_summary">حفظ نسخة احتياطية لقاعدة البيانات والتفضيلات في الذاكرة.</string>
+    <string name="pref_digit_system_title">نظام الأرقام</string>
+    <string name="pref_digit_system_default">التلقائي حسب اللغة</string>
+    <string name="pref_digit_system_latin">الأرقام الغربية (123)</string>
+    <string name="pref_digit_system_arabic_indic">الأرقام العربية الهندية (١٢٣)</string>
     <string name="pref_sort_order_usages">عدد مرات الاستعمال</string>
     <string name="pref_category_title_export">تصدير</string>
     <string name="pref_category_title_import">استيراد</string>
@@ -572,6 +576,12 @@
     <string name="onboarding_step_sync_title">اختيار مزود السحابة</string>
     <string name="onboarding_sqlcrypt_download_title">تنزيل وحدة التشفير</string>
     <string name="onboarding_sqlcrypt_download_message">يتطلب تشفير قاعدة البيانات تنزيل وحدة التشفير. هل تريد تنزيلها الآن؟</string>
+    <string name="sqlcrypt_recovery_title">وحدة التشفير مفقودة</string>
+    <string name="sqlcrypt_recovery_message">قاعدة بياناتك مشفرة، لكن وحدة التشفير المطلوبة غير مثبتة. بياناتك بأمان ويمكنك الوصول إليها مجددًا بمجرد تثبيت الوحدة.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">تم تثبيت هذا التطبيق أو تحديثه من خارج Google Play (%s)، مما قد يؤدي إلى استبعاد وحدة التشفير. قم بالتحديث أو إعادة التثبيت من Google Play، أو استخدم النسخة المستقلة من GitHub أو F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">إذا كان التنزيل غير متاح، قم بتحديث التطبيق أو إعادة تثبيته من Google Play، أو استخدم النسخة المستقلة من GitHub أو F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">فتح في Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">جارٍ تنزيل وحدة التشفير…</string>
     <string name="onboarding_no_backups_found">لم يتم العثور على نسخ احتياطية.</string>
     <string name="onboarding_sync_accounts_available">تتوفر حسابات مزامنة.</string>
     <string name="onboarding_no_sync_accounts_found">لم يتم العثور على حسابات مزامنة.</string>
@@ -1192,4 +1202,8 @@
     <string name="pick_image_intent_chooser_title">عرض أداة اختيار التطبيقات دائمًا</string>
     <string name="pref_title_gms_document_scanner">استخدام ماسح المستندات</string>
     <string name="inactive_accounts_tooltip_text">الحسابات المحددة كغير نشطة تكون مخفية من قائمة الحسابات. يمكنك إدارتها أو إظهارها ضمن %1$s &gt; %2$s.</string>
+    <string name="remap_amount">في جميع المعاملات المحددة، سيتم تعيين المبلغ على %s.</string>
+    <string name="dialog_title_remap_amount">تعيين مبلغ جديد</string>
+    <string name="pref_ocr_crop_title">قص الصورة</string>
+    <string name="pref_ocr_crop_summary">قص أو تدوير الصورة الملتقطة قبل التعرف على النص</string>
 </resources>

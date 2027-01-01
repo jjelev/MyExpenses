@@ -87,16 +87,52 @@ data class AccountType(
             qifToInternalMap["Oth L"] = PREDEFINED_NAME_LIABILITY
         }
 
-        fun qif2Internal(qifName: String) = qifToInternalMap[qifName]
+        fun qif2Internal(qifName: String): String? =
+            qifName.trim().let { trimmed ->
+                qifToInternalMap[trimmed]
+                    ?: qifToInternalMap.entries.find {
+                        it.key.equals(trimmed, ignoreCase = true)
+                    }?.value
+            }
 
-        val CASH = AccountType(name = PREDEFINED_NAME_CASH, isAsset = true, supportsReconciliation = false, sortKey = 2)
-        val BANK = AccountType(name = PREDEFINED_NAME_BANK, isAsset = true, supportsReconciliation = true, sortKey = 1)
+        val CASH = AccountType(
+            name = PREDEFINED_NAME_CASH,
+            isAsset = true,
+            supportsReconciliation = false,
+            sortKey = 2
+        )
+        val BANK = AccountType(
+            name = PREDEFINED_NAME_BANK,
+            isAsset = true,
+            supportsReconciliation = true,
+            sortKey = 1
+        )
         val INVESTMENT =
-            AccountType(name = PREDEFINED_NAME_INVESTMENT, isAsset = true, supportsReconciliation = true, sortKey = 0)
-        val ASSET = AccountType(name = PREDEFINED_NAME_ASSET, isAsset = true, supportsReconciliation = true, sortKey = -1)
-        val CCARD = AccountType(name = PREDEFINED_NAME_CCARD, isAsset = false, supportsReconciliation = true, sortKey = 0)
+            AccountType(
+                name = PREDEFINED_NAME_INVESTMENT,
+                isAsset = true,
+                supportsReconciliation = true,
+                sortKey = 0
+            )
+        val ASSET = AccountType(
+            name = PREDEFINED_NAME_ASSET,
+            isAsset = true,
+            supportsReconciliation = true,
+            sortKey = -1
+        )
+        val CCARD = AccountType(
+            name = PREDEFINED_NAME_CCARD,
+            isAsset = false,
+            supportsReconciliation = true,
+            sortKey = 0
+        )
         val LIABILITY =
-            AccountType(name = PREDEFINED_NAME_LIABILITY, isAsset = false, supportsReconciliation = true, sortKey = -1)
+            AccountType(
+                name = PREDEFINED_NAME_LIABILITY,
+                isAsset = false,
+                supportsReconciliation = true,
+                sortKey = -1
+            )
 
         val initialAccountTypes = listOf(CASH, BANK, CCARD, ASSET, LIABILITY, INVESTMENT)
 

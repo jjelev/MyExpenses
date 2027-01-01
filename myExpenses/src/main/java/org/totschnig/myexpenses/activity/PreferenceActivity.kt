@@ -52,6 +52,7 @@ import org.totschnig.myexpenses.viewmodel.ModalProgressViewModel
 import org.totschnig.myexpenses.viewmodel.PriceCalculationViewModel
 import org.totschnig.myexpenses.viewmodel.SettingsViewModel
 import org.totschnig.myexpenses.viewmodel.SyncViewModel
+import org.totschnig.myexpenses.viewmodel.WebUiViewModel
 import org.totschnig.myexpenses.widget.AccountWidget
 import org.totschnig.myexpenses.widget.BudgetWidget
 import org.totschnig.myexpenses.widget.TemplateWidget
@@ -88,7 +89,8 @@ class PreferenceActivity :
         }
     }
 
-    private var initialPrefToShow: String? = null
+    @androidx.annotation.VisibleForTesting
+    internal var initialPrefToShow: String? = null
 
     val calledFromSystemSettings
         get() = intent.action == Intent.ACTION_APPLICATION_PREFERENCES
@@ -365,8 +367,10 @@ class PreferenceActivity :
                     ?.configureOcrEnginePrefs()
 
             Feature.WEBUI ->
-                twoPanePreference.getDetailFragment<PreferencesWebUiFragment>()
-                    ?.bindToWebUiService()
+                if (WebUiViewModel.isWebUiClassAvailable) {
+                    twoPanePreference.getDetailFragment<PreferencesWebUiFragment>()
+                        ?.bindToWebUiService()
+                }
 
             else -> {}
         }
@@ -411,8 +415,13 @@ class PreferenceActivity :
     }
 
     override fun onPermissionsGranted(requestCode: Int, perms: List<String>) {
+        val isRestorePermission =
+            requestCode == PermissionHelper.PERMISSIONS_REQUEST_WRITE_CALENDAR &&
+                restoreViewModel.isWaitingForPermissionResult
         super.onPermissionsGranted(requestCode, perms)
-        if (requestCode == PermissionHelper.PERMISSIONS_REQUEST_WRITE_CALENDAR) {
+        if (requestCode == PermissionHelper.PERMISSIONS_REQUEST_WRITE_CALENDAR &&
+            !isRestorePermission
+        ) {
             initialPrefToShow = prefHandler.getKey(PrefKey.PLANNER_CALENDAR_ID)
         }
     }

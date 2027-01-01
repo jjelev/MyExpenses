@@ -1,22 +1,24 @@
 package org.totschnig.myexpenses.util
 
 import android.content.ContentResolver
+import java.math.BigDecimal
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.text.NumberFormat
+import java.util.Currency
+import java.util.Locale
 import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.model.CurrencyUnit
 import org.totschnig.myexpenses.model.Money
 import org.totschnig.myexpenses.preference.PrefHandler
 import org.totschnig.myexpenses.preference.PrefKey
 import org.totschnig.myexpenses.provider.TransactionProvider
-import java.math.BigDecimal
-import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.util.Currency
 
 interface ICurrencyFormatter {
     fun formatCurrency(
         amount: BigDecimal,
         currency: CurrencyUnit,
-        configure: ((DecimalFormat) -> Unit)? = null,
+        configure: ((DecimalFormat) -> Unit)? = null
     ): String
 
     fun invalidate(contentResolver: ContentResolver, currency: String? = null) {}
@@ -27,7 +29,7 @@ object DebugCurrencyFormatter : ICurrencyFormatter {
     override fun formatCurrency(
         amount: BigDecimal,
         currency: CurrencyUnit,
-        configure: ((DecimalFormat) -> Unit)?,
+        configure: ((DecimalFormat) -> Unit)?
     ) = "${currency.code} $amount"
 }
 
@@ -38,10 +40,8 @@ object DebugCurrencyFormatter : ICurrencyFormatter {
 @JvmOverloads
 fun ICurrencyFormatter.formatMoney(
     money: Money,
-    configure: ((DecimalFormat) -> Unit)? = null,
-): String {
-    return formatCurrency(money.amountMajor, money.currencyUnit, configure)
-}
+    configure: ((DecimalFormat) -> Unit)? = null
+): String = formatCurrency(money.amountMajor, money.currencyUnit, configure)
 
 /**
  * utility method that calls formatters for amount this method can be called
@@ -52,16 +52,18 @@ fun ICurrencyFormatter.formatMoney(
 fun ICurrencyFormatter.convAmount(
     amount: Long,
     currency: CurrencyUnit,
-    configure: ((DecimalFormat) -> Unit)? = null,
-): String {
-    return formatMoney(Money(currency, amount), configure)
-}
+    configure: ((DecimalFormat) -> Unit)? = null
+): String = formatMoney(Money(currency, amount), configure)
 
 open class CurrencyFormatter(
     private val prefHandler: PrefHandler,
-    private val application: MyApplication,
+    private val application: MyApplication
 ) : ICurrencyFormatter {
-    private val numberFormats: MutableMap<Pair<String, Int>, NumberFormat> = HashMap()
+    /**
+     * The locale is part of the key, so that a format that was cached before the user switches
+     * language or digit system is not used afterwards.
+     */
+    private val numberFormats: MutableMap<Triple<String, Int, Locale>, NumberFormat> = HashMap()
 
     override fun invalidate(contentResolver: ContentResolver, currency: String?) {
         if (currency == null) {
@@ -83,28 +85,32 @@ open class CurrencyFormatter(
     /**
      * @return pair of NumberFormat and true if format is default or false if it is custom
      */
-    private fun initNumberFormat(): Pair<NumberFormat, Boolean> {
+    private fun initNumberFormat(locale: Locale): Pair<NumberFormat, Boolean> {
         val prefFormat = prefHandler.getString(PrefKey.CUSTOM_DECIMAL_FORMAT, "")
         if ("" != prefFormat) {
-            val nf = DecimalFormat()
+            val nf = DecimalFormat("", DecimalFormatSymbols.getInstance(locale))
             try {
                 nf.applyLocalizedPattern(prefFormat)
                 return nf to false
             } catch (_: IllegalArgumentException) {
-                //fallback to default currency instance
+                // fallback to default currency instance
             }
         }
-        return NumberFormat.getCurrencyInstance(application.userPreferredLocale) to true
+        return NumberFormat.getCurrencyInstance(locale) to true
     }
 
     private fun getNumberFormat(currencyUnit: CurrencyUnit): NumberFormat {
-        return numberFormats.getOrPut(currencyUnit.code to currencyUnit.fractionDigits) {
-            val (newFormat, isDefault) = initNumberFormat()
+        val locale = application.userPreferredLocale
+        return numberFormats.getOrPut(
+            Triple(currencyUnit.code, currencyUnit.fractionDigits, locale)
+        ) {
+            val [newFormat, isDefault] = initNumberFormat(locale)
             val fractionDigits = currencyUnit.fractionDigits
             (newFormat as DecimalFormat).apply {
                 try {
                     currency = Currency.getInstance(currencyUnit.code)
-                } catch (_: Exception) {/*Custom locale}*/
+                } catch (_: Exception) {
+                    /*Custom locale}*/
                 }
                 decimalFormatSymbols = decimalFormatSymbols.apply {
                     currencySymbol = currencyUnit.symbol
@@ -124,12 +130,12 @@ open class CurrencyFormatter(
     override fun formatCurrency(
         amount: BigDecimal,
         currency: CurrencyUnit,
-        configure: ((DecimalFormat) -> Unit)?,
-    ): String {
-        return getNumberFormat(currency).let { nf ->
-            if (configure != null && nf is DecimalFormat) {
-                (nf.clone() as DecimalFormat).also { configure(it) }
-            } else nf
-        }.format(amount)
-    }
+        configure: ((DecimalFormat) -> Unit)?
+    ): String = getNumberFormat(currency).let { nf ->
+        if (configure != null && nf is DecimalFormat) {
+            (nf.clone() as DecimalFormat).also { configure(it) }
+        } else {
+            nf
+        }
+    }.format(amount)
 }

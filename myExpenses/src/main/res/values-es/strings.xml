@@ -227,6 +227,10 @@
     <string name="pref_app_dir_title">Carpeta para copias de seguridad y exportaciones</string>
     <string name="pref_auto_fill_summary">Rellenar los datos desde la última transacción para el mismo acreedor/ordenante</string>
     <string name="pref_backup_summary">Crear una copia de seguridad de la base de datos y las configuraciones.</string>
+    <string name="pref_digit_system_title">Sistema de dígitos</string>
+    <string name="pref_digit_system_default">Predeterminado del idioma</string>
+    <string name="pref_digit_system_latin">Latinos (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arábigo-índicos (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Frecuencia de utilización</string>
     <string name="pref_category_title_export">Exportar</string>
     <string name="pref_category_title_import">Importar</string>
@@ -539,6 +543,12 @@
     <string name="onboarding_step_sync_title">Elegir servicio en la nube</string>
     <string name="onboarding_sqlcrypt_download_title">Descargar módulo de encriptación</string>
     <string name="onboarding_sqlcrypt_download_message">Encriptar la base de datos requiere descargar el módulo de encriptación. ¿Quieres descargarlo ahora?</string>
+    <string name="sqlcrypt_recovery_title">Falta el módulo de encriptación</string>
+    <string name="sqlcrypt_recovery_message">Tu base de datos está encriptada, pero el módulo de encriptación requerido no está instalado. Tus datos están seguros y podrás volver a acceder a ellos una vez que se instale el módulo.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Esta aplicación se instaló o actualizó fuera de Google Play (%s), lo que puede omitir el módulo de encriptación. Actualízala o reinstálala desde Google Play, o usa la versión independiente de GitHub o F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Si la descarga no está disponible, actualiza o reinstala la aplicación desde Google Play, o usa la versión independiente de GitHub o F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Abrir en Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Descargando módulo de encriptación…</string>
     <string name="onboarding_no_backups_found">No se encontraron copias de seguridad.</string>
     <string name="onboarding_sync_accounts_available">Hay cuentas de sincronización disponibles.</string>
     <string name="onboarding_no_sync_accounts_found">No se encontraron cuentas de sincronización.</string>
@@ -1133,4 +1143,8 @@
     <string name="pick_image_intent_chooser_title">Ofrecer siempre el selector de aplicaciones</string>
     <string name="pref_title_gms_document_scanner">Usar escáner de documentos</string>
     <string name="inactive_accounts_tooltip_text">Las cuentas marcadas como inactivas están ocultas en la lista de cuentas. Puede gestionarlas o mostrarlas de nuevo en %1$s &gt; %2$s.</string>
+    <string name="remap_amount">En todas las transacciones seleccionadas, el importe se establecerá en %s.</string>
+    <string name="dialog_title_remap_amount">Establecer nuevo importe</string>
+    <string name="pref_ocr_crop_title">Recortar imagen</string>
+    <string name="pref_ocr_crop_summary">Recortar o rotar la imagen capturada antes del reconocimiento de texto</string>
 </resources>

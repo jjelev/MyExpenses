@@ -221,6 +221,10 @@
     <string name="pref_app_dir_title">Folder untuk sandar dan eksport</string>
     <string name="pref_auto_fill_summary">Isikan data dari transaksi terakhir untuk penerima/pembayar yang sama</string>
     <string name="pref_backup_summary">Cipta sandar pangkalan data dan keutamaan.</string>
+    <string name="pref_digit_system_title">Sistem angka</string>
+    <string name="pref_digit_system_default">Lalai bahasa</string>
+    <string name="pref_digit_system_latin">Latin (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arab-India (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Kiraan penggunaan</string>
     <string name="pref_category_title_export">Eksport</string>
     <string name="pref_category_title_import">Import</string>
@@ -517,6 +521,12 @@
     <string name="onboarding_step_sync_title">Pilih bahagian belakang awan</string>
     <string name="onboarding_sqlcrypt_download_title">Muat turun modul penyulitan</string>
     <string name="onboarding_sqlcrypt_download_message">Menyulitkan pangkalan data memerlukan muat turun modul penyulitan. Adakah anda ingin memuat turunnya sekarang?</string>
+    <string name="sqlcrypt_recovery_title">Modul penyulitan tiada</string>
+    <string name="sqlcrypt_recovery_message">Pangkalan data anda disulitkan, tetapi modul penyulitan yang diperlukan tidak dipasang. Data anda selamat dan anda boleh mengaksesnya semula setelah modul dipasang.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Aplikasi ini dipasang atau dikemas kini di luar Google Play (%s), yang mungkin mengecualikan modul penyulitan. Kemas kini atau pasang semula daripada Google Play, atau gunakan binaan kendiri daripada GitHub atau F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Jika muat turun tidak tersedia, kemas kini atau pasang semula aplikasi daripada Google Play, atau gunakan binaan kendiri daripada GitHub atau F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Buka di Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Memuat turun modul penyulitan…</string>
     <string name="onboarding_no_backups_found">Tiada sandaran ditemui.</string>
     <string name="onboarding_sync_accounts_available">Akaun penyegerakan tersedia.</string>
     <string name="onboarding_no_sync_accounts_found">Tiada akaun penyegerakan ditemui.</string>
@@ -1054,4 +1064,8 @@
     <string name="single_pane_view">Tetingkap tunggal</string>
     <string name="split_pane_view">Pandangan terbahagi</string>
     <string name="inactive_accounts_tooltip_text">Akaun yang ditandakan sebagai tidak aktif disembunyikan daripada senarai akaun. Anda boleh mengurus atau memaparkannya semula di bawah %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Pada semua transaksi yang dipilih, amaun akan ditetapkan kepada %s.</string>
+    <string name="dialog_title_remap_amount">Tetapkan amaun baharu</string>
+    <string name="pref_ocr_crop_title">Pangkas imej</string>
+    <string name="pref_ocr_crop_summary">Pangkas atau putar imej yang diambil sebelum pengecaman teks</string>
 </resources>

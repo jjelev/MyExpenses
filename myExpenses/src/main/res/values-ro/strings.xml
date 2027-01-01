@@ -211,6 +211,10 @@
     <string name="pm_type_neutral">Neutru</string>
     <string name="pref_app_dir_title">Folder pentru backup-uri si exporturi</string>
     <string name="pref_backup_summary">Creaţi un backup al bazei de date si preferinţelor.</string>
+    <string name="pref_digit_system_title">Sistem de cifre</string>
+    <string name="pref_digit_system_default">Implicit pentru limbă</string>
+    <string name="pref_digit_system_latin">Latine (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arabo-indice (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Numarul utilizarilor</string>
     <string name="pref_category_title_export">Export</string>
     <string name="pref_category_title_import">Import</string>
@@ -584,6 +588,12 @@
     <string name="onboarding_step_sync_title">Alegeți serviciul cloud</string>
     <string name="onboarding_sqlcrypt_download_title">Descărcați modulul de criptare</string>
     <string name="onboarding_sqlcrypt_download_message">Criptarea bazei de date necesită descărcarea modulului de criptare. Doriți să îl descărcați acum?</string>
+    <string name="sqlcrypt_recovery_title">Lipsește modulul de criptare</string>
+    <string name="sqlcrypt_recovery_message">Baza dvs. de date este criptată, dar modulul de criptare necesar nu este instalat. Datele dvs. sunt în siguranță și le puteți accesa din nou după instalarea modulului.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Această aplicație a fost instalată sau actualizată din afara Google Play (%s), ceea ce poate omite modulul de criptare. Actualizați sau reinstalați din Google Play, ori folosiți versiunea independentă de pe GitHub sau F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Dacă descărcarea nu este disponibilă, actualizați sau reinstalați aplicația din Google Play, ori folosiți versiunea independentă de pe GitHub sau F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Deschideți în Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Se descarcă modulul de criptare…</string>
     <string name="onboarding_no_backups_found">Nu s-au găsit copii de rezervă.</string>
     <string name="onboarding_sync_accounts_available">Sunt disponibile conturi de sincronizare.</string>
     <string name="onboarding_no_sync_accounts_found">Nu s-au găsit conturi de sincronizare.</string>
@@ -1081,4 +1091,8 @@
     <string name="pick_image_intent_chooser_title">Oferă întotdeauna selectorul de aplicații</string>
     <string name="pref_title_gms_document_scanner">Utilizați scanerul de documente</string>
     <string name="inactive_accounts_tooltip_text">Conturile marcate ca inactive sunt ascunse din lista de conturi. Le puteți gestiona sau afișa din nou în %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Pentru toate tranzacțiile selectate, valoarea va fi setată la %s.</string>
+    <string name="dialog_title_remap_amount">Setați o valoare nouă</string>
+    <string name="pref_ocr_crop_title">Decupați imaginea</string>
+    <string name="pref_ocr_crop_summary">Decupați sau rotiți imaginea capturată înainte de recunoașterea textului</string>
 </resources>

@@ -83,9 +83,8 @@ abstract class ImportDataViewModel(application: Application) :
                         dbAccountId
                 )
             } else {
-                val accountType = account.type?.let {
-                    repository.findAccountType(it)
-                } ?: throw IllegalArgumentException("Account type is null")
+                val accountType = repository.findAccountType(account.type)
+                    ?: throw IllegalArgumentException("Account type ${account.type} not found")
                 account.toAccount(currencyUnit, accountType).let {
                     importCount++
                     if (!hasUnlimitedAccounts &&
@@ -206,7 +205,7 @@ abstract class ImportDataViewModel(application: Application) :
                 null
             },
             splitParts = splits?.map {
-                it.toTransaction(a, currencyUnit, autofill)
+                it.copy(status = status).toTransaction(a, currencyUnit, autofill)
             }
         )
     }

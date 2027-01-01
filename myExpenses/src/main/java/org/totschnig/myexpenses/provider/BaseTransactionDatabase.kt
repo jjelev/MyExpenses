@@ -1,5 +1,3 @@
-@file:Suppress("standard:max-line-length")
-
 package org.totschnig.myexpenses.provider
 
 import android.content.ContentValues
@@ -37,7 +35,7 @@ import org.totschnig.myexpenses.sync.json.TransactionChange
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import timber.log.Timber
 
-const val DATABASE_VERSION = 193
+const val DATABASE_VERSION = 196
 
 private const val RAISE_UPDATE_SEALED_DEBT = "SELECT RAISE (FAIL, 'attempt to update sealed debt');"
 private const val RAISE_INCONSISTENT_CATEGORY_HIERARCHY =
@@ -501,7 +499,7 @@ const val ACCOUNTS_TRIGGER_CREATE =
     "CREATE TRIGGER sort_key_default AFTER INSERT ON $TABLE_ACCOUNTS BEGIN UPDATE $TABLE_ACCOUNTS SET $KEY_SORT_KEY = (SELECT coalesce(max($KEY_SORT_KEY),0) FROM $TABLE_ACCOUNTS) + 1 WHERE $KEY_ROWID = NEW.$KEY_ROWID; END"
 
 const val UPDATE_ACCOUNT_METADATA_TRIGGER =
-    """CREATE TRIGGER update_account_metadata AFTER UPDATE OF $KEY_LABEL,$KEY_OPENING_BALANCE,$KEY_DESCRIPTION,$KEY_CURRENCY,$KEY_TYPE,$KEY_COLOR,$KEY_EXCLUDE_FROM_TOTALS,$KEY_CRITERION ON $TABLE_ACCOUNTS 
+    """CREATE TRIGGER update_account_metadata AFTER UPDATE OF $KEY_LABEL,$KEY_OPENING_BALANCE,$KEY_DESCRIPTION,$KEY_CURRENCY,$KEY_TYPE,$KEY_COLOR,$KEY_EXCLUDE_FROM_TOTALS,$KEY_CRITERION,$KEY_DYNAMIC ON $TABLE_ACCOUNTS
        WHEN new.$KEY_SYNC_ACCOUNT_NAME IS NOT NULL AND new.$KEY_SYNC_SEQUENCE_LOCAL > 0 AND NOT EXISTS (SELECT 1 FROM $TABLE_SYNC_STATE)
        BEGIN INSERT INTO $TABLE_CHANGES ($KEY_TYPE, $KEY_UUID, $KEY_ACCOUNTID, $KEY_SYNC_SEQUENCE_LOCAL) VALUES ('metadata', '_ignored_', new.$KEY_ROWID, new.$KEY_SYNC_SEQUENCE_LOCAL); END;
 """
@@ -839,33 +837,10 @@ abstract class BaseTransactionDatabase(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             execSQL("ALTER TABLE transactions RENAME to transactions_old")
             execSQL(
-                "CREATE TABLE transactions(" +
-                    "_id integer primary key autoincrement, " +
-                    "comment text, " +
-                    "date datetime not null, " +
-                    "value_date datetime not null, " +
-                    "amount integer not null, " +
-                    "cat_id integer references categories(_id), " +
-                    "account_id integer not null references accounts(_id) ON DELETE CASCADE, " +
-                    "payee_id integer references payee(_id), " +
-                    "transfer_peer integer references transactions(_id), " +
-                    "transfer_account integer references accounts(_id)," +
-                    "method_id integer references paymentmethods(_id)," +
-                    "parent_id integer references transactions(_id) ON DELETE CASCADE, " +
-                    "status integer default 0, " +
-                    "cr_status text not null check (cr_status in ('UNRECONCILED','CLEARED','RECONCILED','VOID')) default 'RECONCILED', " +
-                    "number text, " +
-                    "uuid text, " +
-                    "original_amount integer, " +
-                    "original_currency text, " +
-                    "equivalent_amount integer, " +
-                    "debt_id integer references debts(_id) ON DELETE SET NULL)"
+                """CREATE TABLE transactions(_id integer primary key autoincrement, comment text, date datetime not null, value_date datetime not null, amount integer not null, cat_id integer references categories(_id), account_id integer not null references accounts(_id) ON DELETE CASCADE, payee_id integer references payee(_id), transfer_peer integer references transactions(_id), transfer_account integer references accounts(_id),method_id integer references paymentmethods(_id),parent_id integer references transactions(_id) ON DELETE CASCADE, status integer default 0, cr_status text not null check (cr_status in ('UNRECONCILED','CLEARED','RECONCILED','VOID')) default 'RECONCILED', number text, uuid text, original_amount integer, original_currency text, equivalent_amount integer, debt_id integer references debts(_id) ON DELETE SET NULL)"""
             )
             execSQL(
-                "INSERT INTO transactions (" +
-                    "_id,comment,date,value_date,amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,equivalent_amount,debt_id) " +
-                    "SELECT " +
-                    "_id,comment,date,coalesce(value_date,date),amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,equivalent_amount,debt_id FROM transactions_old"
+                """INSERT INTO transactions (_id,comment,date,value_date,amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,equivalent_amount,debt_id) SELECT _id,comment,date,coalesce(value_date,date),amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,equivalent_amount,debt_id FROM transactions_old"""
             )
             execSQL("DROP TABLE transactions_old")
             createOrRefreshTransactionUsageTriggers()
@@ -876,32 +851,10 @@ abstract class BaseTransactionDatabase(
             execSQL(TRANSACTIONS_PAYEE_ID_INDEX)
             execSQL("ALTER TABLE changes RENAME to changes_old")
             execSQL(
-                "CREATE TABLE changes (" +
-                    "account_id integer not null references accounts(_id) ON DELETE CASCADE," +
-                    "type text not null check (type in ('created','updated','deleted','unsplit','metadata','link')), " +
-                    "sync_sequence_local integer, " +
-                    "uuid text not null, " +
-                    "timestamp datetime DEFAULT (strftime('%s','now')), " +
-                    "parent_uuid text, " +
-                    "comment text, " +
-                    "date datetime, " +
-                    "value_date datetime, " +
-                    "amount integer, " +
-                    "original_amount integer, " +
-                    "original_currency text, " +
-                    "equivalent_amount integer, " +
-                    "cat_id integer references categories(_id) ON DELETE SET NULL, " +
-                    "payee_id integer references payee(_id) ON DELETE SET NULL, " +
-                    "transfer_account integer references accounts(_id) ON DELETE SET NULL," +
-                    "method_id integer references paymentmethods(_id) ON DELETE SET NULL," +
-                    "cr_status text check (cr_status in ('UNRECONCILED','CLEARED','RECONCILED','VOID'))," +
-                    "number text)"
+                """CREATE TABLE changes (account_id integer not null references accounts(_id) ON DELETE CASCADE,type text not null check (type in ('created','updated','deleted','unsplit','metadata','link')), sync_sequence_local integer, uuid text not null, timestamp datetime DEFAULT (strftime('%s','now')), parent_uuid text, comment text, date datetime, value_date datetime, amount integer, original_amount integer, original_currency text, equivalent_amount integer, cat_id integer references categories(_id) ON DELETE SET NULL, payee_id integer references payee(_id) ON DELETE SET NULL, transfer_account integer references accounts(_id) ON DELETE SET NULL,method_id integer references paymentmethods(_id) ON DELETE SET NULL,cr_status text check (cr_status in ('UNRECONCILED','CLEARED','RECONCILED','VOID')),number text)"""
             )
             execSQL(
-                "INSERT INTO changes (" +
-                    "account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,number) " +
-                    "SELECT " +
-                    "account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,number FROM changes_old"
+                """INSERT INTO changes (account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,number) SELECT account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,number FROM changes_old"""
             )
             execSQL("DROP TABLE changes_old")
         } else {
@@ -1060,10 +1013,7 @@ abstract class BaseTransactionDatabase(
             "CREATE TABLE changes (account_id integer not null references accounts(_id) ON DELETE CASCADE,type text not null check (type in ('created','updated','deleted','unsplit','metadata','link','tags','attachments','unarchive')), sync_sequence_local integer, uuid text not null, timestamp datetime DEFAULT (strftime('%s','now')), parent_uuid text, comment text, date datetime, value_date datetime, amount integer, original_amount integer, original_currency text, equivalent_amount integer, cat_id integer references categories(_id) ON DELETE SET NULL, payee_id integer references payee(_id) ON DELETE SET NULL, transfer_account integer references accounts(_id) ON DELETE SET NULL,method_id integer references paymentmethods(_id) ON DELETE SET NULL,cr_status text check (cr_status in ('UNRECONCILED','CLEARED','RECONCILED','VOID')), status integer default 0, number text)"
         )
         execSQL(
-            "INSERT INTO changes (" +
-                "account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,status,number) " +
-                "SELECT " +
-                "account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,0,number FROM changes_old"
+            """INSERT INTO changes (account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,status,number) SELECT account_id,type,sync_sequence_local,uuid,timestamp,parent_uuid,comment,date,value_date,amount,original_amount,original_currency,equivalent_amount,cat_id,payee_id,transfer_account,method_id,cr_status,0,number FROM changes_old"""
         )
         execSQL("DROP TABLE changes_old")
         execSQL("CREATE VIEW " + VIEW_CHANGES_EXTENDED + buildViewDefinitionExtended(TABLE_CHANGES))
@@ -1135,10 +1085,7 @@ abstract class BaseTransactionDatabase(
                 "CREATE TABLE transactions(_id integer primary key autoincrement, comment text, date datetime not null, value_date datetime not null, amount integer not null, cat_id integer references categories(_id), account_id integer not null references accounts(_id) ON DELETE CASCADE, payee_id integer references payee(_id), transfer_peer integer references transactions(_id), transfer_account integer references accounts(_id),method_id integer references paymentmethods(_id),parent_id integer references transactions(_id) ON DELETE CASCADE, status integer default 0, cr_status text not null check (cr_status in ('UNRECONCILED','CLEARED','RECONCILED','VOID')) default 'RECONCILED', number text, uuid text, original_amount integer, original_currency text, debt_id integer references debts(_id) ON DELETE SET NULL);\n"
             )
             execSQL(
-                "INSERT INTO transactions (" +
-                    "_id,comment,date,value_date,amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,debt_id) " +
-                    "SELECT " +
-                    "_id,comment,date,value_date,amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,debt_id FROM transactions_old"
+                """INSERT INTO transactions (_id,comment,date,value_date,amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,debt_id) SELECT _id,comment,date,value_date,amount,cat_id,account_id,payee_id,transfer_peer,transfer_account,method_id,parent_id,status,cr_status,number,uuid,original_amount,original_currency,debt_id FROM transactions_old"""
             )
             execSQL("DROP TABLE transactions_old")
             createOrRefreshTransactionUsageTriggers()
@@ -1579,6 +1526,40 @@ abstract class BaseTransactionDatabase(
         )
     }
 
+    fun SupportSQLiteDatabase.upgradeTo194() {
+        execSQL("DROP TRIGGER IF EXISTS update_change_log")
+        execSQL(TRANSACTIONS_UPDATE_TRIGGER_CREATE)
+    }
+
+    fun SupportSQLiteDatabase.upgradeTo195() {
+        createOrRefreshAccountMetadataTrigger()
+    }
+
+    fun SupportSQLiteDatabase.upgradeTo196() {
+        repairWithSealedAccountsAndDebts {
+            execSQL(
+                """
+                UPDATE $TABLE_TRANSACTIONS
+                SET $KEY_CR_STATUS = (
+                    SELECT parent.$KEY_CR_STATUS
+                    FROM $TABLE_TRANSACTIONS parent
+                    WHERE parent.$KEY_ROWID = $TABLE_TRANSACTIONS.$KEY_PARENTID
+                )
+                WHERE $KEY_PARENTID IN (
+                    SELECT $KEY_ROWID
+                    FROM $TABLE_TRANSACTIONS
+                    WHERE $KEY_CATID = $SPLIT_CATID AND $KEY_STATUS != $STATUS_ARCHIVE
+                )
+                AND $KEY_CR_STATUS != (
+                    SELECT parent.$KEY_CR_STATUS
+                    FROM $TABLE_TRANSACTIONS parent
+                    WHERE parent.$KEY_ROWID = $TABLE_TRANSACTIONS.$KEY_PARENTID
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
     protected fun SupportSQLiteDatabase.createOrRefreshAccountTriggers() {
         execSQL("DROP TRIGGER IF EXISTS update_account_sync_null")
         execSQL("DROP TRIGGER IF EXISTS sort_key_default")
@@ -1981,13 +1962,9 @@ abstract class BaseTransactionDatabase(
             val read = FileInputStream(file).use { it.read(buffer) }
             when {
                 read <= 0 -> "empty"
-
                 (0 until read).all { buffer[it] == 0.toByte() } -> "zero($read)"
-
                 read == SQLITE_MAGIC.size && buffer.contentEquals(SQLITE_MAGIC) -> "sqlite3"
-
                 read < SQLITE_MAGIC.size -> "short($read,hex=${buffer.hexPrefix(minOf(read, 4))})"
-
                 else -> "other(hex=${buffer.hexPrefix(4)})"
             }
         }.getOrElse { "unreadable(${it.javaClass.simpleName})" }

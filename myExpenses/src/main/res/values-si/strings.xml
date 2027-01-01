@@ -178,6 +178,10 @@
     <string name="pm_type_neutral">මධ්‍යස්ත </string>
     <string name="pref_app_dir_title">අපනයන සහ උපස්ටහ සදහාවූ ගොනුව </string>
     <string name="pref_backup_summary">දත්ත ගබඩාවෙහි සහ මනාප හි උපස්තයක් නිර්මාණය කරන්න </string>
+    <string name="pref_digit_system_title">ඉලක්කම් පද්ධතිය</string>
+    <string name="pref_digit_system_default">භාෂාවේ පෙරනිමිය</string>
+    <string name="pref_digit_system_latin">ලතින් (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">අරාබි-ඉන්දියානු (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">පාවිච්චි කල ගනන </string>
     <string name="pref_category_title_export">අපනයනය </string>
     <string name="pref_category_title_import">ආනයනය </string>
@@ -379,6 +383,12 @@
     <string name="onboarding_step_sync_title">වලාකුළු සේවාව තෝරන්න</string>
     <string name="onboarding_sqlcrypt_download_title">සංකේතන මොඩියුලය බාගන්න</string>
     <string name="onboarding_sqlcrypt_download_message">දත්ත ගබඩාව සංකේතනය කිරීම සඳහා සංකේතන මොඩියුලය බාගැනීම අවශ්‍ය වේ. ඔබට එය දැන් බාගැනීමට අවශ්‍යද?</string>
+    <string name="sqlcrypt_recovery_title">සංකේතන මොඩියුලය අස්ථානගත වී ඇත</string>
+    <string name="sqlcrypt_recovery_message">ඔබගේ දත්ත ගබඩාව සංකේතනය කර ඇත, නමුත් අවශ්‍ය සංකේතන මොඩියුලය ස්ථාපනය කර නැත. ඔබගේ දත්ත ආරක්ෂිත වන අතර මොඩියුලය ස්ථාපනය කළ පසු ඔබට එයට නැවත ප්‍රවේශ විය හැකිය.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">මෙම යෙදුම Google Play (%s) පිටතින් ස්ථාපනය හෝ යාවත්කාලීන කර ඇති අතර එමඟින් සංකේතන මොඩියුලය ඉවත් වී තිබිය හැකිය. Google Play වෙතින් යාවත්කාලීන කරන්න හෝ නැවත ස්ථාපනය කරන්න, නැතහොත් GitHub හෝ F-Droid වෙතින් ස්වාධීන අනුවාදය භාවිතා කරන්න.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">බාගැනීම නොමැති නම්, Google Play වෙතින් යෙදුම යාවත්කාලීන කරන්න හෝ නැවත ස්ථාපනය කරන්න, නැතහොත් GitHub හෝ F-Droid වෙතින් ස්වාධීන අනුවාදය භාවිතා කරන්න.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Google Play හි විවෘත කරන්න</string>
+    <string name="sqlcrypt_recovery_downloading">සංකේතන මොඩියුලය බාගනිමින්…</string>
     <string name="onboarding_no_backups_found">උපස්ථ කිසිවක් හමු නොවීය.</string>
     <string name="onboarding_sync_accounts_available">සමමුහුර්ත ගිණුම් තිබේ.</string>
     <string name="onboarding_no_sync_accounts_found">සමමුහුර්ත ගිණුම් කිසිවක් හමු නොවීය.</string>
@@ -1046,4 +1056,8 @@
     <string name="important_upgrade_information_heading">වැදගත් තොරතුරු</string>
     <string name="single_pane_view">තනි පැනලය</string>
     <string name="split_pane_view">බෙදූ දසුන</string>
+    <string name="remap_amount">තෝරාගත් සියලුම ගනුදෙනු වල ප්‍රමාණය %s ලෙස සකසනු ලැබේ.</string>
+    <string name="dialog_title_remap_amount">නව ප්‍රමාණය සකසන්න</string>
+    <string name="pref_ocr_crop_title">රූපය කපන්න</string>
+    <string name="pref_ocr_crop_summary">පෙළ හඳුනාගැනීමට පෙර ගත් රූපය කපන්න හෝ කරකවන්න</string>
 </resources>

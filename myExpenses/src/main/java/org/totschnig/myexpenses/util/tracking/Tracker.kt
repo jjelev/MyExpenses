@@ -6,13 +6,18 @@ import org.totschnig.myexpenses.util.licence.LicenceStatus
 
 interface Tracker {
     fun init(context: Context, licenceStatus: LicenceStatus?)
+
     fun logEvent(eventName: String, params: Bundle?)
+
     fun setEnabled(enabled: Boolean)
 
     fun trackCommand(command: String) {
-        logEvent(EVENT_DISPATCH_COMMAND, Bundle().apply {
-            putString(EVENT_PARAM_ITEM_ID, command)
-        })
+        logEvent(
+            EVENT_DISPATCH_COMMAND,
+            Bundle().apply {
+                putString(EVENT_PARAM_ITEM_ID, command)
+            }
+        )
     }
 
     companion object {
@@ -36,7 +41,11 @@ interface Tracker {
         const val EVENT_FINTS_ACCOUNT_IMPORTED = "fints_account_imported"
         const val EVENT_FINTS_TRANSACTIONS_LOADED = "fints_transactions_loaded"
 
-        //only used for interstitial
+        const val EVENT_FEATURE_INSTALLED = "feature_installed"
+        const val EVENT_FEATURE_CONFIRMATION_REQUIRED = "feature_confirmation_required"
+        const val EVENT_FEATURE_CONFIRMATION_RESULT = "feature_confirmation_result"
+
+        // only used for interstitial
         const val EVENT_AD_SHOWN = "ad_shown"
         const val EVENT_PARAM_AD_PROVIDER = "provider"
         const val EVENT_PARAM_AD_TYPE = "type"
@@ -46,5 +55,8 @@ interface Tracker {
         const val EVENT_PARAM_ITEM_ID = "item_id"
         const val EVENT_PARAM_BUTTON_ID = "button_id"
         const val EVENT_PARAM_BLZ = "blz"
+        const val EVENT_PARAM_FEATURE = "feature"
+        const val EVENT_PARAM_MODULES = "modules"
+        const val EVENT_PARAM_CONFIRMED = "confirmed"
     }
 }

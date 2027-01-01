@@ -57,6 +57,7 @@ class ManageSyncBackends : SyncBackendSetupActivity(), ContribIFace {
 
     @State
     var incomingAccountDeleted = false
+
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupWithFragment(savedInstanceState == null, false) {
@@ -134,16 +135,20 @@ class ManageSyncBackends : SyncBackendSetupActivity(), ContribIFace {
                 val uuid = args.getString(KEY_UUID)!!
                 val syncAccountName = args.getString(KEY_SYNC_ACCOUNT_NAME)!!
 
-                if (uuid == intent.getStringExtra(KEY_UUID)) {
-                    incomingAccountDeleted = true
-                    onBackPressedCallback.isEnabled = true
-                }
-
                 syncViewModel.syncLinkRemote(uuid, syncAccountName).observe(this) { result ->
-                    result.onFailure {
-                        if (it is AccountSealedException) {
-                            showSnackBar(R.string.object_sealed)
+                    result.onSuccess {
+                        if (uuid == intent.getStringExtra(KEY_UUID)) {
+                            incomingAccountDeleted = true
+                            onBackPressedCallback.isEnabled = true
                         }
+                    }.onFailure {
+                        showSnackBar(
+                            if (it is AccountSealedException) {
+                                getString(R.string.object_sealed_debt)
+                            } else {
+                                it.safeMessage
+                            }
+                        )
                     }
                 }
             }
@@ -169,7 +174,7 @@ class ManageSyncBackends : SyncBackendSetupActivity(), ContribIFace {
         }
         when (command) {
             R.id.SYNC_LINK_COMMAND_LOCAL -> {
-                val (uuid, syncAccountName) = tag as Pair<String, String>
+                val [uuid, syncAccountName] = tag as Pair<String, String>
                 ConfirmationDialogFragment.newInstance(
                     Bundle().apply {
                         putString(
@@ -195,7 +200,7 @@ class ManageSyncBackends : SyncBackendSetupActivity(), ContribIFace {
             }
 
             R.id.SYNC_LINK_COMMAND_REMOTE -> {
-                val (uuid, syncAccountName) = tag as Pair<String, String>
+                val [uuid, syncAccountName] = tag as Pair<String, String>
                 ConfirmationDialogFragment.newInstance(
                     Bundle().apply {
                         putString(

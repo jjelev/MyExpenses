@@ -17,12 +17,13 @@ import org.totschnig.myexpenses.feature.WebUiBinder
 class WebUiViewModel(application: Application) : AndroidViewModel(application) {
     private var webInputService: IWebInputService? = null
     private var webInputServiceBound: Boolean = false
-    private val _serviceState: MutableSharedFlow<Result<String?>> = MutableSharedFlow(extraBufferCapacity = 1)
+    private val _serviceState: MutableSharedFlow<Result<String?>> =
+        MutableSharedFlow(extraBufferCapacity = 1)
     val serviceState: SharedFlow<Result<String?>> = _serviceState
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
             webInputService = (service as WebUiBinder).getService()?.apply {
-                registerObserver(object: ServerStateObserver {
+                registerObserver(object : ServerStateObserver {
                     override fun postAddress(address: String) {
                         _serviceState.tryEmit(Result.success(address))
                     }
@@ -60,15 +61,29 @@ class WebUiViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
+        private const val WEB_INPUT_SERVICE_CLASS = "org.totschnig.webui.WebInputService"
+
+        val isWebUiClassAvailable: Boolean
+            get() = try {
+                Class.forName(
+                    WEB_INPUT_SERVICE_CLASS,
+                    false,
+                    WebUiViewModel::class.java.classLoader
+                )
+                true
+            } catch (_: ClassNotFoundException) {
+                false
+            }
+
         fun getServiceIntent(require: Boolean = true): Result<Intent> = runCatching {
             Intent().apply {
                 setClassName(
                     BuildConfig.APPLICATION_ID,
-                    Class.forName("org.totschnig.webui.WebInputService").name
+                    Class.forName(WEB_INPUT_SERVICE_CLASS).name
                 )
             }
         }.onFailure {
-            if(require) {
+            if (require) {
                 IWebInputService.report(it)
             }
         }

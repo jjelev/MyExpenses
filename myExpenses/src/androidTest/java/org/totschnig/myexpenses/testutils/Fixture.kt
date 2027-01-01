@@ -201,6 +201,8 @@ class Fixture(inst: Instrumentation) {
 
             "RSD" -> 140.34
 
+            "BAM" -> 2.34
+
             else -> throw IllegalArgumentException(
                 "Exchange rate missing for: ${defaultCurrency.code}"
             )
@@ -208,17 +210,17 @@ class Fixture(inst: Instrumentation) {
         val accountTypeCash = repository.findAccountType(PREDEFINED_NAME_CASH)!!
         val accountTypeBank = repository.findAccountType(PREDEFINED_NAME_BANK)!!
         account1 = Account(
-            label = appContext.getString(R.string.testData_account1Label),
+            label = testContext.getString(RT.string.testData_account1Label),
             currency = defaultCurrency.code,
             openingBalance = 90000,
-            description = appContext.getString(R.string.testData_account1Description),
+            description = testContext.getString(RT.string.testData_account1Description),
             type = accountTypeCash,
             syncAccountName = syncAccount1
         ).createIn(repository)
         repository.setGrouping(account1.id, Grouping.WEEK)
         val formatter = DateTimeFormatter.ofPattern("MMMM yyyy")
         account2 = Account(
-            label = appContext.getString(R.string.testData_account2Label),
+            label = testContext.getString(RT.string.testData_account2Label),
             currency = foreignCurrency.code,
             openingBalance = 50000,
             description = formatter.format(LocalDate.now()),
@@ -233,10 +235,10 @@ class Fixture(inst: Instrumentation) {
             defaultCurrency.code
         )
         account3 = Account(
-            label = appContext.getString(R.string.testData_account3Label),
+            label = testContext.getString(RT.string.testData_account3Label),
             currency = defaultCurrency.code,
             openingBalance = 200000,
-            description = appContext.getString(R.string.testData_account3Description),
+            description = testContext.getString(RT.string.testData_account3Description),
             type = accountTypeBank,
             color = testContext.resources.getColor(RT.color.material_blue),
             grouping = Grouping.DAY,
@@ -376,7 +378,7 @@ class Fixture(inst: Instrumentation) {
             viewModel.saveTrades(portfolioFullAccount, portfolioIntents)
         }
 
-        val johnDoe = appContext.getString(R.string.testData_templatePayee)
+        val johnDoe = testContext.getString(RT.string.testData_templatePayee)
 
         // set up categories
         setUpCategories(appContext.contentResolver)
@@ -428,7 +430,7 @@ class Fixture(inst: Instrumentation) {
                     )
                 )
                 .date(offset.minusHours(3))
-                .comment(appContext.getString(R.string.testData_transaction2Comment))
+                .comment(testContext.getString(RT.string.testData_transaction2Comment))
                 .persist()
 
             TransactionBuilder()
@@ -452,7 +454,7 @@ class Fixture(inst: Instrumentation) {
                         mainCat2
                     )
                 )
-                .payee(appContext.getString(R.string.testData_transaction4Payee))
+                .payee(testContext.getString(RT.string.testData_transaction4Payee))
                 .date(offset.minusHours(9))
                 .persist()
 
@@ -516,7 +518,7 @@ class Fixture(inst: Instrumentation) {
                 )
             )
         )
-        val label = appContext.getString(R.string.testData_tag_project)
+        val label = testContext.getString(RT.string.testData_tag_project)
         repository.saveTagsForTransaction(listOf(saveTag(label)), split.id)
 
         // Template
@@ -559,7 +561,7 @@ class Fixture(inst: Instrumentation) {
         val budget = Budget(
             0L,
             account1.id,
-            appContext.getString(R.string.testData_account1Description),
+            testContext.getString(RT.string.testData_account1Description),
             "DESCRIPTION",
             defaultCurrency.code,
             Grouping.MONTH,
@@ -590,10 +592,10 @@ class Fixture(inst: Instrumentation) {
         if (!::account1.isInitialized) {
             val accountTypeCash = repository.findAccountType(PREDEFINED_NAME_CASH)!!
             account1 = Account(
-                label = appContext.getString(R.string.testData_account1Label),
+                label = testContext.getString(RT.string.testData_account1Label),
                 currency = defaultCurrency.code,
                 openingBalance = 90000,
-                description = appContext.getString(R.string.testData_account1Description),
+                description = testContext.getString(RT.string.testData_account1Description),
                 type = accountTypeCash,
                 syncAccountName = syncAccount1
             ).createIn(repository)
@@ -634,7 +636,7 @@ class Fixture(inst: Instrumentation) {
                 .amount(-4500L)
                 .catId(findCat(RT.string.testData_transaction2SubCat, mainCat2))
                 .date(dateW51_1)
-                .comment(appContext.getString(R.string.testData_transaction2Comment)),
+                .comment(testContext.getString(RT.string.testData_transaction2Comment)),
             TransactionBuilder()
                 .accountId(account1.id)
                 .amount(-3200L)
@@ -666,7 +668,7 @@ class Fixture(inst: Instrumentation) {
                 .accountId(account1.id)
                 .amount(250000L)
                 .date(dateW1_1)
-                .payee(appContext.getString(R.string.testData_templatePayee))
+                .payee(testContext.getString(RT.string.testData_templatePayee))
                 .comment("New Year Bonus"),
             TransactionBuilder()
                 .accountId(account1.id)
@@ -706,10 +708,10 @@ class Fixture(inst: Instrumentation) {
         if (!::account1.isInitialized) {
             val accountTypeCash = repository.findAccountType(PREDEFINED_NAME_CASH)!!
             account1 = Account(
-                label = appContext.getString(R.string.testData_account1Label),
+                label = testContext.getString(RT.string.testData_account1Label),
                 currency = defaultCurrency.code,
                 openingBalance = 90000,
-                description = appContext.getString(R.string.testData_account1Description),
+                description = testContext.getString(RT.string.testData_account1Description),
                 type = accountTypeCash,
                 syncAccountName = syncAccount1
             ).createIn(repository)
@@ -782,6 +784,113 @@ class Fixture(inst: Instrumentation) {
         ).forEach { it.persist() }
     }
 
+    fun setupBulkStatusFixture(
+        repository: Repository,
+        defaultCurrency: CurrencyUnit
+    ) {
+        this.repository = repository
+        if (!::account1.isInitialized) {
+            val accountTypeBank = repository.findAccountType(PREDEFINED_NAME_BANK)!!
+            account1 = Account(
+                label = testContext.getString(RT.string.testData_account3Label),
+                currency = defaultCurrency.code,
+                openingBalance = 250000,
+                description = testContext.getString(RT.string.testData_account3Description),
+                type = accountTypeBank,
+                color = testContext.resources.getColor(RT.color.material_blue),
+                grouping = Grouping.MONTH
+            ).createIn(repository)
+            setUpCategories(appContext.contentResolver)
+        }
+
+        val now = LocalDateTime.now()
+        val mainCat1 = findCat(testContext.getString(RT.string.testData_transaction1MainCat), null)
+        val mainCat2 = findCat(testContext.getString(RT.string.testData_transaction2MainCat), null)
+        val mainCat3 = findCat(testContext.getString(RT.string.testData_transaction3MainCat), null)
+        val mainCat6 = findCat(testContext.getString(RT.string.testData_transaction6MainCat), null)
+
+        listOf(
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-4250L)
+                .catId(findCat(RT.string.testData_transaction2SubCat, mainCat2))
+                .date(now.minusDays(1))
+                .crStatus(CrStatus.UNRECONCILED)
+                .comment(testContext.getString(RT.string.testData_transaction2Comment)),
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-2850L)
+                .catId(findCat(RT.string.testData_transaction4SubCat, mainCat2))
+                .date(now.minusDays(2))
+                .crStatus(CrStatus.UNRECONCILED)
+                .payee(testContext.getString(RT.string.testData_transaction4Payee)),
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-6500L)
+                .catId(findCat(RT.string.testData_transaction3SubCat, mainCat3))
+                .date(now.minusDays(3))
+                .crStatus(CrStatus.UNRECONCILED),
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-3500L)
+                .catId(findCat(RT.string.testData_transaction1SubCat, mainCat1))
+                .date(now.minusDays(4))
+                .crStatus(CrStatus.UNRECONCILED),
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-5490L)
+                .catId(findCat(RT.string.testData_transaction2SubCat, mainCat2))
+                .date(now.minusDays(5))
+                .crStatus(CrStatus.UNRECONCILED),
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-8900L)
+                .catId(mainCat6)
+                .date(now.minusDays(6))
+                .crStatus(CrStatus.UNRECONCILED),
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(-4100L)
+                .catId(findCat(RT.string.testData_transaction3SubCat, mainCat3))
+                .date(now.minusDays(7))
+                .crStatus(CrStatus.UNRECONCILED)
+        ).forEach { it.persist() }
+    }
+
+    fun setupBulkRemapAmountFixture(
+        repository: Repository,
+        defaultCurrency: CurrencyUnit
+    ) {
+        this.repository = repository
+        if (!::account1.isInitialized) {
+            val accountTypeBank = repository.findAccountType(PREDEFINED_NAME_BANK)!!
+            account1 = Account(
+                label = "Savings account",
+                currency = defaultCurrency.code,
+                openingBalance = 1500000,
+                description = appContext.getString(R.string.Main_2),
+                type = accountTypeBank,
+                color = testContext.resources.getColor(RT.color.material_cyan),
+                grouping = Grouping.NONE
+            ).createIn(repository)
+            setUpCategories(appContext.contentResolver)
+        }
+
+        val retirementCat = findCat(appContext.getString(R.string.Main_2), null)
+        val pensionCat = findCat(appContext.getString(R.string.Sub_2_2), retirementCat)
+        val startYear = LocalDate.now().year + 1
+
+        (0 until 10).forEach { offset ->
+            TransactionBuilder()
+                .accountId(account1.id)
+                .amount(120000L)
+                .catId(pensionCat)
+                .date(LocalDateTime.of(startYear + offset, 1, 15, 9, 0))
+                .payee(appContext.getString(R.string.Sub_2_1))
+                .persist()
+        }
+    }
+
     private fun setCategoryBudget(budgetId: Long, categoryId: Long, amount: Long) {
         val result = appContext.contentResolver.update(
             BaseTransactionProvider.budgetAllocationUri(budgetId, categoryId),
@@ -821,6 +930,7 @@ class Fixture(inst: Instrumentation) {
         private var crStatus: CrStatus? = null
         private var comment: String? = null
         private var payee: String? = null
+
         fun accountId(accountId: Long): TransactionBuilder {
             this.accountId = accountId
             return this
@@ -838,6 +948,11 @@ class Fixture(inst: Instrumentation) {
 
         fun date(date: LocalDateTime): TransactionBuilder {
             this.date = date
+            return this
+        }
+
+        fun crStatus(crStatus: CrStatus): TransactionBuilder {
+            this.crStatus = crStatus
             return this
         }
 

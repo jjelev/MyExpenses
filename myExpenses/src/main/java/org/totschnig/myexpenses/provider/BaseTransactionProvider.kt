@@ -14,6 +14,7 @@ import android.database.sqlite.SQLiteDatabase.CONFLICT_NONE
 import android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.database.getDoubleOrNull
 import androidx.core.database.getIntOrNull
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
@@ -38,6 +39,7 @@ import javax.inject.Named
 import javax.inject.Provider
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.roundToLong
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -114,7 +116,9 @@ fun Uri.Builder.appendBooleanQueryParameter(key: String): Uri.Builder =
 object SyncContract {
     const val METHOD_APPLY_CHANGES = "applyChangesFromFile"
     private const val FILE_NAME = "pending_sync.json"
+
     fun getSyncFile(context: Context) = File(context.cacheDir, FILE_NAME)
+
     const val KEY_RESULT = "result"
     const val KEY_EXCEPTION = "exception"
 }
@@ -212,7 +216,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
     fun notifyBulk() {
         synchronized(bulkNotificationUris) {
             val iterator = bulkNotificationUris.iterator()
-            for ((uri, syncToNetwork) in iterator) {
+            for ([uri, syncToNetwork] in iterator) {
                 notifyChangeDo(uri, syncToNetwork)
                 iterator.remove()
             }
@@ -302,16 +306,26 @@ abstract class BaseTransactionProvider : ContentProvider() {
             KEY_PAYEE_NAME,
             KEY_SEALED,
             KEY_EQUIVALENT_AMOUNT,
-            if (withSum) "coalesce((SELECT sum($debtSumExpression) FROM $CTE_TRANSACTION_AMOUNTS WHERE $KEY_DEBT_ID = $TABLE_DEBTS.$KEY_ROWID $exclusionClause),0) AS $KEY_SUM" else null,
-            if (withSum) "coalesce((SELECT sum($debtEquivalentSumExpression) FROM $CTE_TRANSACTION_AMOUNTS WHERE $KEY_DEBT_ID = $TABLE_DEBTS.$KEY_ROWID $exclusionClause),0) AS $KEY_EQUIVALENT_SUM" else null
+            if (withSum) {
+                """coalesce((SELECT sum($debtSumExpression) FROM $CTE_TRANSACTION_AMOUNTS WHERE $KEY_DEBT_ID = $TABLE_DEBTS.$KEY_ROWID $exclusionClause),0) AS $KEY_SUM"""
+            } else {
+                null
+            },
+            if (withSum) {
+                "coalesce((SELECT sum($debtEquivalentSumExpression) FROM $CTE_TRANSACTION_AMOUNTS WHERE $KEY_DEBT_ID = $TABLE_DEBTS.$KEY_ROWID $exclusionClause),0) AS $KEY_EQUIVALENT_SUM"
+            } else {
+                null
+            }
         ).toTypedArray()
     }
 
     private val debtSumExpression
-        get() = "CASE WHEN $TABLE_DEBTS.$KEY_CURRENCY == '$homeCurrency' AND $KEY_CURRENCY != '$homeCurrency' THEN $KEY_EQUIVALENT_AMOUNT ELSE $KEY_AMOUNT END"
+        get() =
+            """CASE WHEN $TABLE_DEBTS.$KEY_CURRENCY == '$homeCurrency' AND $KEY_CURRENCY != '$homeCurrency' THEN $KEY_EQUIVALENT_AMOUNT ELSE $KEY_AMOUNT END"""
 
     private val debtEquivalentSumExpression
-        get() = "CASE WHEN $KEY_CURRENCY != '$homeCurrency' THEN $KEY_EQUIVALENT_AMOUNT ELSE $KEY_AMOUNT END"
+        get() =
+            """CASE WHEN $KEY_CURRENCY != '$homeCurrency' THEN $KEY_EQUIVALENT_AMOUNT ELSE $KEY_AMOUNT END"""
 
     fun needsExtendedJoin(
         projection: Array<String>
@@ -330,15 +344,23 @@ abstract class BaseTransactionProvider : ContentProvider() {
         expandDisplayAmount: Boolean
     ) = projectionIn?.map {
         when (it) {
-            KEY_COMMENT -> if (shortenComment) "case when instr($KEY_COMMENT, X'0A') > 0 THEN substr($KEY_COMMENT, 1, instr($KEY_COMMENT, X'0A')-1) else $KEY_COMMENT end AS $it" else it
+            KEY_COMMENT -> if (shortenComment) {
+                "case when instr($KEY_COMMENT, X'0A') > 0 THEN substr($KEY_COMMENT, 1, instr($KEY_COMMENT, X'0A')-1) else $KEY_COMMENT end AS $it"
+            } else {
+                it
+            }
 
-            KEY_TRANSFER_PEER_PARENT -> "(SELECT $KEY_PARENTID FROM $TABLE_TRANSACTIONS peer WHERE peer.$KEY_ROWID = $table.$KEY_TRANSFER_PEER ) AS $it"
+            KEY_TRANSFER_PEER_PARENT ->
+                """(SELECT $KEY_PARENTID FROM $TABLE_TRANSACTIONS peer WHERE peer.$KEY_ROWID = $table.$KEY_TRANSFER_PEER ) AS $it"""
 
-            KEY_TRANSFER_PEER_IS_ARCHIVED -> "(SELECT $KEY_STATUS FROM $TABLE_TRANSACTIONS peer WHERE peer.$KEY_ROWID = $table.$KEY_TRANSFER_PEER ) = $STATUS_ARCHIVED AS $it"
+            KEY_TRANSFER_PEER_IS_ARCHIVED ->
+                """(SELECT $KEY_STATUS FROM $TABLE_TRANSACTIONS peer WHERE peer.$KEY_ROWID = $table.$KEY_TRANSFER_PEER ) = $STATUS_ARCHIVED AS $it"""
 
-            KEY_TRANSFER_PEER_IS_PORTFOLIO -> "(SELECT $KEY_IS_PORTFOLIO FROM $TABLE_ACCOUNTS WHERE $KEY_ROWID = (SELECT $KEY_ACCOUNTID FROM $TABLE_TRANSACTIONS peer WHERE peer.$KEY_ROWID = $table.$KEY_TRANSFER_PEER)) != $PORTFOLIO_NONE AS $it"
+            KEY_TRANSFER_PEER_IS_PORTFOLIO ->
+                """(SELECT $KEY_IS_PORTFOLIO FROM $TABLE_ACCOUNTS WHERE $KEY_ROWID = (SELECT $KEY_ACCOUNTID FROM $TABLE_TRANSACTIONS peer WHERE peer.$KEY_ROWID = $table.$KEY_TRANSFER_PEER)) != $PORTFOLIO_NONE AS $it"""
 
-            KEY_TRANSFER_AMOUNT -> "CASE WHEN $KEY_TRANSFER_PEER THEN (SELECT $KEY_AMOUNT FROM $TABLE_TRANSACTIONS WHERE $KEY_ROWID = $table.$KEY_TRANSFER_PEER) ELSE null END AS $it"
+            KEY_TRANSFER_AMOUNT ->
+                """CASE WHEN $KEY_TRANSFER_PEER THEN (SELECT $KEY_AMOUNT FROM $TABLE_TRANSACTIONS WHERE $KEY_ROWID = $table.$KEY_TRANSFER_PEER) ELSE null END AS $it"""
 
             KEY_SEALED -> checkSealedWithAlias(table)
 
@@ -399,7 +421,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
 
     companion object {
 
-        fun balanceUri(date: String?, forBalanceSheet: Boolean) =
+        fun balanceUri(date: String?, forBalanceSheet: Boolean): Uri =
             TransactionProvider.ACCOUNTS_URI.buildUpon()
                 .appendQueryParameter(
                     TransactionProvider.QUERY_PARAMETER_FULL_PROJECTION_WITH_SUMS,
@@ -694,20 +716,16 @@ abstract class BaseTransactionProvider : ContentProvider() {
         val cte = if (minimal) {
             ""
         } else {
-            val endOfDay = if (date == "now") {
-                runBlocking {
-                    enumValueOrDefault(
-                        dataStore.data.first()[
-                            prefHandler.getStringPreferencesKey(
-                                PrefKey.CRITERION_FUTURE
-                            )
-                        ],
-                        FutureCriterion.EndOfDay
-                    )
-                } != FutureCriterion.Current
-            } else {
-                true
-            }
+            val endOfDay = date != "now" || runBlocking {
+                enumValueOrDefault(
+                    dataStore.data.first()[
+                        prefHandler.getStringPreferencesKey(
+                            PrefKey.CRITERION_FUTURE
+                        )
+                    ],
+                    FutureCriterion.EndOfDay
+                )
+            } != FutureCriterion.Current
             val aggregateInvisible = runBlocking {
                 dataStore.data.first()[
                     prefHandler.getBooleanPreferencesKey(
@@ -1177,7 +1195,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
     fun budgetCategoryUpsert(db: SupportSQLiteDatabase, uri: Uri, values: ContentValues): Int {
         db.beginTransaction()
         return try {
-            val (budgetId, catId) = parseBudgetCategoryUri(uri)
+            val [budgetId, catId] = parseBudgetCategoryUri(uri)
             val year: String? = values.getAsString(KEY_YEAR)
             val second: String? = values.getAsString(KEY_SECOND_GROUP)
             check((year != null) == (second != null))
@@ -1270,7 +1288,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
     ): Long? {
         val segment2 = uri.pathSegments[2]
         val accountId = segment2.toLongOrNull()
-        val (accountSelection, accountSelectionArg) = when {
+        val [accountSelection, accountSelectionArg] = when {
             accountId == null -> "$KEY_CURRENCY = ?" to segment2
 
             accountId > 0 -> "$KEY_ACCOUNTID = ?" to accountId
@@ -1278,6 +1296,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
             accountId == HOME_AGGREGATE_ID -> "$KEY_CURRENCY = ?" to AGGREGATE_HOME_CURRENCY_CODE
 
             else -> {
+                @Suppress("ktlint:standard:max-line-length")
                 "$KEY_CURRENCY = (select $KEY_CURRENCY from $TABLE_CURRENCIES where $KEY_ROWID = ?)" to
                     -accountId
             }
@@ -1317,7 +1336,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
                 "SELECT EXISTS (SELECT 1 FROM $TABLE_CATEGORIES WHERE $KEY_ROWID NOT IN ($defaultCatIds))"
             )
                 .use {
-                    if (it.moveToFirst()) it.getInt(0) == 1 else false
+                    it.moveToFirst() && it.getInt(0) == 1
                 }
         )
     }
@@ -1411,8 +1430,12 @@ abstract class BaseTransactionProvider : ContentProvider() {
             ).map {
             when (it) {
                 KEY_LABEL -> KEY_CODE
-                KEY_OPENING_BALANCE -> "(SELECT $aggregateFunction($KEY_OPENING_BALANCE) $accountSelect)"
+
+                KEY_OPENING_BALANCE ->
+                    "(SELECT $aggregateFunction($KEY_OPENING_BALANCE) $accountSelect)"
+
                 KEY_CURRENCY -> KEY_CODE
+
                 else -> throw IllegalArgumentException("unknown column $it")
             } + " AS $it"
         }.toTypedArray()
@@ -1430,8 +1453,12 @@ abstract class BaseTransactionProvider : ContentProvider() {
             ).map {
             when (it) {
                 KEY_LABEL -> KEY_LABEL
-                KEY_OPENING_BALANCE -> "(SELECT $aggregateFunction($KEY_OPENING_BALANCE) $accountSelect)"
+
+                KEY_OPENING_BALANCE ->
+                    "(SELECT $aggregateFunction($KEY_OPENING_BALANCE) $accountSelect)"
+
                 KEY_CURRENCY -> "'$AGGREGATE_HOME_CURRENCY_CODE'"
+
                 else -> throw IllegalArgumentException("unknown column $it")
             } + " AS $it"
         }.toTypedArray()
@@ -1449,8 +1476,12 @@ abstract class BaseTransactionProvider : ContentProvider() {
             ).map {
             when (it) {
                 KEY_LABEL -> KEY_FLAG_LABEL
-                KEY_OPENING_BALANCE -> "(SELECT $aggregateFunction($KEY_OPENING_BALANCE) $accountSelect)"
+
+                KEY_OPENING_BALANCE ->
+                    "(SELECT $aggregateFunction($KEY_OPENING_BALANCE) $accountSelect)"
+
                 KEY_CURRENCY -> "'$AGGREGATE_HOME_CURRENCY_CODE'"
+
                 else -> throw IllegalArgumentException("unknown column $it")
             } + " AS $it"
         }.toTypedArray()
@@ -1967,7 +1998,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
         parentId: Long?
     ): Int {
         check(categoryExport.uuid.isNotEmpty())
-        val (nextParent, created) = ensureCategoryInternal(db, categoryExport, parentId)
+        val [nextParent, created] = ensureCategoryInternal(db, categoryExport, parentId)
         var count = if (created) 1 else 0
         categoryExport.children.forEach {
             count += ensureCategoryTreeInternal(db, it, nextParent)
@@ -2046,7 +2077,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
             }
         }
 
-        val (parentSelection, parentSelectionArgs) = if (parentId == null) {
+        val [parentSelection, parentSelectionArgs] = if (parentId == null) {
             "$KEY_PARENTID is null" to emptyArray()
         } else {
             "$KEY_PARENTID = ?" to arrayOf(parentId.toString())
@@ -2297,6 +2328,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
                 mergeCategory(it.getLong(0), it.getLong(1))
             }
         }
+
         fun update(
             table: String,
             column: String = KEY_CATID,
@@ -2407,7 +2439,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
     }
 
     private fun subSelectTemplate(colum: String) =
-        "(SELECT %1\$s FROM $TABLE_TRANSACTIONS WHERE $KEY_ROWID = ?)".format(Locale.ROOT, colum)
+        $$"(SELECT %1$s FROM $$TABLE_TRANSACTIONS WHERE $$KEY_ROWID = ?)".format(Locale.ROOT, colum)
 
     /**
      * @return number of split parts + 1 (for parent)
@@ -2491,9 +2523,11 @@ abstract class BaseTransactionProvider : ContentProvider() {
             it.simpleQueryForLong() > 0L
         }
 
+    @JvmOverloads
     fun SupportSQLiteDatabase.insertEquivalentAmount(
         transactionId: Long,
-        equivalentAmount: Long
+        equivalentAmount: Long,
+        reportIfIneligible: Boolean = true
     ) {
         if (isEligibleForEquivalentAmount(transactionId)) {
             insert(
@@ -2504,7 +2538,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
                     put(KEY_CURRENCY, homeCurrency)
                 }
             )
-        } else {
+        } else if (reportIfIneligible) {
             CrashHandler.throwOrReport(
                 IllegalArgumentException("Trying to insert unnecessary equivalent amount")
             )
@@ -2547,7 +2581,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
             add(KEY_COLOR)
             add(KEY_CURRENCY)
             add(KEY_METHOD_LABEL)
-            add("$dynamicExchangeRatesDefault AS $KEY_DYNAMIC")
+            add("$KEY_CURRENCY != '$homeCurrency' AND $dynamicExchangeRatesDefault AS $KEY_DYNAMIC")
             add(
                 "${
                     checkForSealedAccount(
@@ -2561,9 +2595,11 @@ abstract class BaseTransactionProvider : ContentProvider() {
         }
     }.toTypedArray()
 
+    @JvmOverloads
     fun SupportSQLiteDatabase.insertOrReplaceEquivalentAmount(
         transactionId: Long,
-        equivalentAmount: Long?
+        equivalentAmount: Long?,
+        reportIfIneligible: Boolean = true
     ) = if (equivalentAmount == null || isEligibleForEquivalentAmount(transactionId)) {
         val whereClause = "$KEY_TRANSACTIONID = ? AND $KEY_CURRENCY = ?"
         val whereArgs = arrayOf<Any>(transactionId, homeCurrency)
@@ -2584,21 +2620,25 @@ abstract class BaseTransactionProvider : ContentProvider() {
                 whereClause,
                 whereArgs
             ).takeIf { it != 0 } ?: run {
-                insertEquivalentAmount(transactionId, equivalentAmount)
+                insertEquivalentAmount(transactionId, equivalentAmount, reportIfIneligible)
                 1
             }
         }
     } else {
-        CrashHandler.throwOrReport(
-            IllegalArgumentException("Trying to insert unnecessary equivalent amount")
-        )
+        if (reportIfIneligible) {
+            CrashHandler.throwOrReport(
+                IllegalArgumentException("Trying to insert unnecessary equivalent amount")
+            )
+        }
         0
     }
 
+    @JvmOverloads
     fun SupportSQLiteDatabase.insertOrReplaceEquivalentAmount(
         equivalentAmount: Long?,
         where: String?,
-        whereArgs: Array<Any>?
+        whereArgs: Array<Any>?,
+        reportIfIneligible: Boolean = true
     ) = query(
         table = TABLE_TRANSACTIONS,
         columns = arrayOf(KEY_ROWID),
@@ -2608,7 +2648,11 @@ abstract class BaseTransactionProvider : ContentProvider() {
         if (it.moveToFirst()) {
             var count = 0
             do {
-                count += insertOrReplaceEquivalentAmount(it.getLong(0), equivalentAmount)
+                count += insertOrReplaceEquivalentAmount(
+                    it.getLong(0),
+                    equivalentAmount,
+                    reportIfIneligible
+                )
             } while (it.moveToNext())
             count
         } else {
@@ -2683,7 +2727,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
 
     fun SupportSQLiteDatabase.recalculateEquivalentAmountsForDate(extras: Bundle): Int {
         val currency = extras.getString(KEY_CURRENCY)!!
-        val date = BundleCompat.getSerializable<LocalDate>(extras, KEY_DATE, LocalDate::class.java)
+        val date = BundleCompat.getSerializable(extras, KEY_DATE, LocalDate::class.java)
         val dateString = date.toString()
         val sql =
             """INSERT OR REPLACE INTO $TABLE_EQUIVALENT_AMOUNTS ($KEY_TRANSACTIONID, $KEY_CURRENCY, $KEY_EQUIVALENT_AMOUNT)
@@ -2701,6 +2745,102 @@ abstract class BaseTransactionProvider : ContentProvider() {
                 )
             )
             it.executeUpdateDelete()
+        }
+    }
+
+    private class RemapAmountDynamicRow(
+        val id: Long,
+        val oldAmount: Long,
+        val oldEquivalent: Long?,
+        val price: Double?
+    ) {
+        fun calculateEquivalent(newAmount: Long): Long? = when {
+            price != null -> (newAmount * price).roundToLong()
+
+            oldEquivalent != null && oldAmount != 0L ->
+                (oldEquivalent.toDouble() * newAmount / oldAmount).roundToLong()
+
+            else -> null
+        }
+    }
+
+    private fun SupportSQLiteDatabase.loadRemapAmountDynamicRows(
+        idList: String
+    ): List<RemapAmountDynamicRow> {
+        val allWhere =
+            "$VIEW_WITH_ACCOUNT.$KEY_ROWID IN ($idList) OR $VIEW_WITH_ACCOUNT.$KEY_TRANSFER_PEER IN ($idList)"
+        return query(
+            """
+            SELECT $VIEW_WITH_ACCOUNT.$KEY_ROWID,
+                   $VIEW_WITH_ACCOUNT.$KEY_AMOUNT,
+                   $TABLE_EQUIVALENT_AMOUNTS.$KEY_EQUIVALENT_AMOUNT,
+                   (SELECT $KEY_VALUE FROM $TABLE_PRICES
+                    WHERE $TABLE_PRICES.$KEY_CURRENCY = ?
+                      AND $TABLE_PRICES.$KEY_COMMODITY = $VIEW_WITH_ACCOUNT.$KEY_CURRENCY
+                      AND $TABLE_PRICES.$KEY_DATE <= strftime('%Y-%m-%d', $VIEW_WITH_ACCOUNT.$KEY_DATE, 'unixepoch', 'localtime')
+                    ORDER BY $KEY_DATE DESC, ${priceSort()} LIMIT 1)
+            FROM $VIEW_WITH_ACCOUNT
+            LEFT JOIN $TABLE_EQUIVALENT_AMOUNTS
+              ON $VIEW_WITH_ACCOUNT.$KEY_ROWID = $TABLE_EQUIVALENT_AMOUNTS.$KEY_TRANSACTIONID
+              AND $TABLE_EQUIVALENT_AMOUNTS.$KEY_CURRENCY = ?
+            WHERE ($allWhere)
+              AND $dynamicExchangeRatesDefault
+              AND $VIEW_WITH_ACCOUNT.$KEY_CURRENCY != ?
+              AND $VIEW_WITH_ACCOUNT.$KEY_PARENTID IS NULL
+            """.trimIndent(),
+            arrayOf(homeCurrency, homeCurrency, homeCurrency)
+        ).useAndMapToList { cursor ->
+            RemapAmountDynamicRow(
+                id = cursor.getLong(0),
+                oldAmount = cursor.getLong(1),
+                oldEquivalent = cursor.getLongOrNull(2),
+                price = cursor.getDoubleOrNull(3)
+            )
+        }
+    }
+
+    fun SupportSQLiteDatabase.remapAmount(extras: Bundle): Int {
+        val transactionIds = extras.getLongArray(TransactionProvider.KEY_TRANSACTION_IDS)
+            ?.takeIf { it.isNotEmpty() } ?: return 0
+        val amount = extras.getLong(KEY_AMOUNT)
+        val list = transactionIds.joinToString()
+        val primaryWhere = "$KEY_ROWID IN ($list)"
+        val peerWhere = "$KEY_TRANSFER_PEER IN ($list) AND $KEY_ROWID NOT IN ($list)"
+
+        beginTransaction()
+        return try {
+            val dynamicRows = loadRemapAmountDynamicRows(list)
+            val primaryUpdate = update(
+                TABLE_TRANSACTIONS,
+                ContentValues(1).apply {
+                    put(KEY_AMOUNT, amount)
+                },
+                primaryWhere,
+                null
+            )
+            val peerUpdate = update(
+                TABLE_TRANSACTIONS,
+                ContentValues(1).apply {
+                    put(KEY_AMOUNT, -amount)
+                },
+                peerWhere,
+                null
+            )
+            val updated = primaryUpdate + peerUpdate
+            if (updated > 0) {
+                val primaryIdSet = transactionIds.toHashSet()
+                for (row in dynamicRows) {
+                    val newAmount = if (row.id in primaryIdSet) amount else -amount
+                    val newEquivalent = row.calculateEquivalent(newAmount)
+                    if (newEquivalent != null || row.oldEquivalent != null) {
+                        insertOrReplaceEquivalentAmount(row.id, newEquivalent)
+                    }
+                }
+            }
+            setTransactionSuccessful()
+            updated
+        } finally {
+            endTransaction()
         }
     }
 
@@ -2972,7 +3112,7 @@ abstract class BaseTransactionProvider : ContentProvider() {
         """.trimIndent()
 
         query(sql, arrayOf(code, code, code, code, code, code, code, code)).use { cursor ->
-            val isUsed = if (cursor.moveToFirst()) cursor.getInt(0) == 1 else false
+            val isUsed = cursor.moveToFirst() && cursor.getInt(0) == 1
             result.putBoolean(KEY_RESULT, isUsed)
         }
         return result

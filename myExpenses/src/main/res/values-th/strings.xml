@@ -17,6 +17,10 @@
     <string name="pm_type_credit">เครดิต</string>
     <string name="pm_type_debit">เดบิต</string>
     <string name="pref_backup_summary">สร้างข้อมูลสำรองของฐานข้อมูลและการตั้งค่า</string>
+    <string name="pref_digit_system_title">ระบบตัวเลข</string>
+    <string name="pref_digit_system_default">ค่าเริ่มต้นตามภาษา</string>
+    <string name="pref_digit_system_latin">ละติน (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">อาหรับ-อินดิก (٠\u200E-\u200E٩)</string>
     <string name="pref_category_title_ui">ส่วนติดต่อผู้ใช้</string>
     <string name="pref_import_from_grisbi_summary">นำเข้าหมวดหมู่และคู่สัญญาจากไฟล์ Grisbi XML</string>
     <string name="pref_manage_categories_summary">เพิ่ม แก้ไข หรือลบหมวดหมู</string>
@@ -331,6 +335,12 @@
     <string name="onboarding_step_sync_title">เลือกบริการคลาวด์</string>
     <string name="onboarding_sqlcrypt_download_title">ดาวน์โหลดโมดูลการเข้ารหัส</string>
     <string name="onboarding_sqlcrypt_download_message">การเข้ารหัสฐานข้อมูลจำเป็นต้องดาวน์โหลดโมดูลการเข้ารหัส คุณต้องการดาวน์โหลดตอนนี้หรือไม่?</string>
+    <string name="sqlcrypt_recovery_title">ไม่พบโมดูลการเข้ารหัส</string>
+    <string name="sqlcrypt_recovery_message">ฐานข้อมูลของคุณถูกเข้ารหัสไว้ แต่ไม่ได้ติดตั้งโมดูลการเข้ารหัสที่จำเป็น ข้อมูลของคุณปลอดภัย และคุณจะสามารถเข้าถึงได้อีกครั้งเมื่อติดตั้งโมดูลแล้ว</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">แอปนี้ได้รับการติดตั้งหรืออัปเดตจากภายนอก Google Play (%s) ซึ่งอาจทำให้ไม่มีโมดูลการเข้ารหัส โปรดอัปเดตหรือติดตั้งใหม่จาก Google Play หรือใช้เวอร์ชันแบบสแตนด์อโลนจาก GitHub หรือ F-Droid</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">หากไม่สามารถดาวน์โหลดได้ โปรดอัปเดตหรือติดตั้งแอปใหม่จาก Google Play หรือใช้เวอร์ชันแบบสแตนด์อโลนจาก GitHub หรือ F-Droid</string>
+    <string name="sqlcrypt_recovery_open_store_button">เปิดใน Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">กำลังดาวน์โหลดโมดูลการเข้ารหัส…</string>
     <string name="onboarding_no_backups_found">ไม่พบข้อมูลสำรอง</string>
     <string name="onboarding_sync_accounts_available">พบบัญชีสำหรับการซิงค์</string>
     <string name="onboarding_no_sync_accounts_found">ไม่พบบัญชีสำหรับการซิงค์</string>
@@ -993,4 +1003,8 @@
     <string name="warning_expense_category_credit">คุณกำลังกำหนดหมวดหมู่รายจ่ายให้กับรายการรายรับ ส่งผลให้รายการนี้จะลดผลรวมของรายจ่ายของคุณ และจะแสดงเป็นสีแดงตามค่าเริ่มต้น</string>
     <string name="warning_income_category_debit">คุณกำลังกำหนดหมวดหมู่รายรับให้กับรายการรายจ่าย ส่งผลให้รายการนี้จะลดผลรวมของรายรับของคุณ และจะแสดงเป็นสีเขียวตามค่าเริ่มต้น</string>
     <string name="inactive_accounts_tooltip_text">บัญชีที่ทำเครื่องหมายว่าไม่ใช้งานจะถูกซ่อนจากรายการบัญชี คุณสามารถจัดการหรือยกเลิกการซ่อนได้ที่ %1$s &gt; %2$s</string>
+    <string name="remap_amount">ในรายการที่เลือกทั้งหมด จำนวนเงินจะถูกตั้งเป็น %s</string>
+    <string name="dialog_title_remap_amount">ตั้งจำนวนเงินใหม่</string>
+    <string name="pref_ocr_crop_title">ครอบตัดรูปภาพ</string>
+    <string name="pref_ocr_crop_summary">ครอบตัดหรือหมุนรูปภาพที่ถ่ายก่อนการจดจำข้อความ</string>
 </resources>

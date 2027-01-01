@@ -137,6 +137,19 @@ class VersionDialogFragment : ComposeBaseDialogFragment(), DialogInterface.OnCli
                                             text = stringResource(it.summary),
                                             style = MaterialTheme.typography.bodyMedium
                                         )
+                                        it.moreInfoUrl?.let { url ->
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Text(
+                                                text = stringResource(R.string.learn_more),
+                                                color = MaterialTheme.colorScheme.primary,
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    textDecoration = TextDecoration.Underline
+                                                ),
+                                                modifier = Modifier.clickable {
+                                                    showMoreInfo(url)
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -267,6 +280,7 @@ class VersionDialogFragment : ComposeBaseDialogFragment(), DialogInterface.OnCli
 
     companion object {
         private const val KEY_FROM = "from"
+
         fun newInstance(from: Int) =
             VersionDialogFragment().apply {
                 arguments = Bundle().apply {

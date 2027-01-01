@@ -2,6 +2,8 @@ package org.totschnig.myexpenses.feature
 
 import android.app.Activity
 import android.content.Context
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
 import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.activity.BaseActivity
+import org.totschnig.myexpenses.di.DataModule
 import org.totschnig.myexpenses.preference.PrefHandler
 import org.totschnig.myexpenses.preference.PrefKey
 import org.totschnig.myexpenses.preference.enumValueOrDefault
@@ -96,6 +99,7 @@ sealed class Feature(vararg val requiredModules: Module) {
     }
 
     data object CAPTURE : Feature(Module.OCR)
+
     data object OCR : Feature(Module.OCR) {
         override fun allRequiredModules(context: Context, prefHandler: PrefHandler): Set<Module> {
             val engine = getUserConfiguredOcrEngine(context, prefHandler)
@@ -154,14 +158,23 @@ sealed class Feature(vararg val requiredModules: Module) {
     )
 
     data object DEVA : MlkitProcessor(Module.MLKIT_DEVA)
+
     data object HAN : MlkitProcessor(Module.MLKIT_HAN)
+
     data object JPAN : MlkitProcessor(Module.MLKIT_JPAN)
+
     data object KORE : MlkitProcessor(Module.MLKIT_KORE)
+
     data object LATN : MlkitProcessor(Module.MLKIT_LATN)
+
     data object DRIVE : SyncBackend(Module.DRIVE)
+
     data object DROPBOX : SyncBackend(Module.DROPBOX, Module.JACKSON)
+
     data object WEBDAV : SyncBackend(Module.WEBDAV)
+
     data object ONEDRIVE : SyncBackend(Module.ONEDRIVE, Module.JACKSON)
+
     data object SQLCRYPT : Feature(Module.SQLCRYPT) {
         override suspend fun canUninstall(
             context: Context,
@@ -256,12 +269,12 @@ abstract class FeatureManager {
     }
 
     open fun initActivity(activity: Activity) {}
-    open fun isFeatureInstalled(feature: Feature, context: Context) =
-        if (feature == Feature.OCR) {
-            ocrFeature?.isAvailable(context) ?: false
-        } else {
-            true
-        }
+
+    open fun isFeatureInstalled(feature: Feature, context: Context) = when (feature) {
+        Feature.OCR -> ocrFeature?.isAvailable(context) ?: false
+        Feature.SQLCRYPT -> DataModule.isSqlCryptClassAvailable
+        else -> true
+    }
 
     open fun requestFeature(feature: Feature, context: Context) {
         if (feature == Feature.OCR) {
@@ -281,7 +294,15 @@ abstract class FeatureManager {
         callback = null
     }
 
+    open fun startConfirmationDialog(
+        sessionId: Int,
+        launcher: ActivityResultLauncher<IntentSenderRequest>
+    ): Boolean = false
+
+    open fun onConfirmationResult(confirmed: Boolean) {}
+
     open fun allowsUninstall() = false
+
     open suspend fun installedModules(
         context: Context,
         prefHandler: PrefHandler,
@@ -290,14 +311,22 @@ abstract class FeatureManager {
     ): Set<String> = emptySet()
 
     open fun installedLanguages(): Set<String> = emptySet()
+
     open fun uninstallModules(features: Set<String>) {}
+
     open fun uninstallLanguages(languages: Set<String>) {}
 }
 
 interface Callback {
     fun onLanguageAvailable(language: String) {}
+
     fun onFeatureAvailable(feature: Feature) {}
+
     fun onAsyncStartedFeature(feature: Feature) {}
+
     fun onAsyncStartedLanguage(displayLanguage: String) {}
+
+    fun onConfirmationRequired(sessionId: Int, feature: Feature? = null) {}
+
     fun onError(throwable: Throwable, feature: Feature? = null) {}
 }

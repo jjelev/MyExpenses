@@ -1,10 +1,8 @@
 package org.totschnig.myexpenses.compose
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import android.content.res.Resources
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.TextAutoSizeDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -12,12 +10,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import org.totschnig.myexpenses.viewmodel.data.ExtraIcon
@@ -30,13 +31,20 @@ fun Icon(
     modifier: Modifier = Modifier,
     size: TextUnit? = 24.sp,
     color: Color? = null,
-    iconResolver: (String) -> IIconInfo? = IIconInfo::resolveIcon
+    contentDescription: String? = null,
+    iconResolver: (Resources, String) -> IIconInfo? = IIconInfo::resolveIcon
 ) {
-    val iconInfo = iconResolver(icon)
+    val iconInfo = iconResolver(LocalResources.current, icon)
     if (iconInfo == null) {
         Text(color = Color.Red, text = icon, modifier = modifier)
     } else {
-        Icon(iconInfo, modifier, size, color)
+        Icon(
+            iconInfo = iconInfo,
+            modifier = modifier,
+            size = size,
+            color = color,
+            contentDescription = contentDescription
+        )
     }
 }
 
@@ -46,6 +54,7 @@ fun Icon(
     modifier: Modifier = Modifier,
     size: TextUnit? = 24.sp,
     color: Color? = null,
+    contentDescription: String? = null
 ) {
     when (iconInfo) {
         is ExtraIcon -> {
@@ -53,8 +62,10 @@ fun Icon(
                 modifier = modifier.optional(size) {
                     size(it)
                 },
-                painter = rememberDrawablePainter(drawable = iconInfo.asDrawable(LocalContext.current)),
-                contentDescription = stringResource(id = iconInfo.label),
+                painter = rememberDrawablePainter(
+                    drawable = iconInfo.asDrawable(LocalContext.current)
+                ),
+                contentDescription = contentDescription,
                 tint = color ?: LocalContentColor.current
             )
         }
@@ -62,7 +73,12 @@ fun Icon(
         is IconInfo -> {
             CharIcon(
                 char = iconInfo.unicode,
-                modifier = modifier,
+                modifier = modifier.clearAndSetSemantics {
+                    if (contentDescription != null) {
+                        this.contentDescription = contentDescription
+                        this.role = Role.Image
+                    }
+                },
                 fontFamily = iconInfo.fontFamily,
                 size = size,
                 color = color
@@ -80,7 +96,7 @@ fun CharIcon(
     modifier: Modifier = Modifier,
     fontFamily: FontFamily? = null,
     size: TextUnit? = 24.sp,
-    color: Color? = null,
+    color: Color? = null
 ) {
     if (size == null) {
         BasicText(
@@ -105,7 +121,6 @@ fun CharIcon(
         )
     }
 }
-
 
 @Preview
 @Composable

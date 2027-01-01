@@ -206,6 +206,10 @@
     <string name="pref_app_dir_title">用來備份與匯出的檔案夾</string>
     <string name="pref_auto_fill_summary">若交易對象是同一個 收款人/付款人 時，系統將自動填入上次交易的數據。</string>
     <string name="pref_backup_summary">建立資料庫與偏好設定的備份檔</string>
+    <string name="pref_digit_system_title">數字系統</string>
+    <string name="pref_digit_system_default">語言預設</string>
+    <string name="pref_digit_system_latin">拉丁數字 (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">阿拉伯-印度數字 (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">使用次數</string>
     <string name="pref_category_title_export">匯出</string>
     <string name="pref_category_title_import">匯入</string>
@@ -495,6 +499,12 @@
     <string name="onboarding_step_sync_title">選擇雲端後端</string>
     <string name="onboarding_sqlcrypt_download_title">下載加密模組</string>
     <string name="onboarding_sqlcrypt_download_message">加密資料庫需要下載加密模組。您現在要下載嗎？</string>
+    <string name="sqlcrypt_recovery_title">缺少加密模組</string>
+    <string name="sqlcrypt_recovery_message">您的資料庫已加密，但未安裝所需的加密模組。您的資料安全無虞，安裝該模組後即可重新存取。</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">此應用程式是從 Google Play 以外（%s）安裝或更新的，可能會遺漏加密模組。請從 Google Play 更新或重新安裝，或使用 GitHub 或 F-Droid 的獨立版本。</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">如果無法下載，請從 Google Play 更新或重新安裝此應用程式，或使用 GitHub 或 F-Droid 的獨立版本。</string>
+    <string name="sqlcrypt_recovery_open_store_button">在 Google Play 中開啟</string>
+    <string name="sqlcrypt_recovery_downloading">正在下載加密模組…</string>
     <string name="onboarding_no_backups_found">找不到備份。</string>
     <string name="onboarding_sync_accounts_available">有可用的同步帳戶。</string>
     <string name="onboarding_no_sync_accounts_found">找不到同步帳戶。</string>
@@ -998,4 +1008,8 @@
     <string name="pick_image_intent_chooser_title">總是提供應用程式選擇器</string>
     <string name="pref_title_gms_document_scanner">使用文件掃描器</string>
     <string name="inactive_accounts_tooltip_text">標記為未啟用的帳戶會在帳戶清單中隱藏。您可以在 %1$s &gt; %2$s 中管理或重新顯示它們。</string>
+    <string name="remap_amount">在所有選取的交易中，金額將設定為 %s。</string>
+    <string name="dialog_title_remap_amount">設定新金額</string>
+    <string name="pref_ocr_crop_title">裁切圖片</string>
+    <string name="pref_ocr_crop_summary">在文字辨識前裁切或旋轉拍攝的圖片</string>
 </resources>

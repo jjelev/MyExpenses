@@ -12,12 +12,14 @@ import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.model.AccountFlag
 import org.totschnig.myexpenses.viewmodel.data.Account
 
-sealed class SpinnerItem() {
+sealed class SpinnerItem {
     abstract val itemId: Long
 
     data class Header<H>(val header: H, override val itemId: Long) : SpinnerItem()
+
     data class Item<T : IdHolder>(val data: T) : SpinnerItem() {
         override val itemId: Long = data.id
+
         override fun toString() = data.toString()
     }
 
@@ -30,8 +32,11 @@ open class GroupedSpinnerAdapter<H, T : IdHolder>(
     private val headerToString: (H) -> String
 ) : BaseAdapter() {
     private val items: MutableList<SpinnerItem> = mutableListOf()
+
     override fun getCount(): Int = items.size
+
     override fun getItem(position: Int): SpinnerItem = items[position]
+
     override fun getItemId(position: Int): Long = getItem(position).itemId
 
     fun clear() {
@@ -40,14 +45,14 @@ open class GroupedSpinnerAdapter<H, T : IdHolder>(
     }
 
     fun addAll(items: List<Pair<H, List<T>>>) {
-        //if we have only one group, we skip display of headers
+        // if we have only one group, we skip display of headers
         if (items.size == 1) {
             items.first().second.forEach {
                 this.items.add(SpinnerItem.Item(it))
             }
         } else {
             var itemId = 0L
-            items.forEachIndexed { index, (header, data) ->
+            items.forEachIndexed { index, [header, data] ->
                 if (showHeader(header)) {
                     this.items.add(SpinnerItem.Header(header, itemId--))
                 }
@@ -66,8 +71,11 @@ open class GroupedSpinnerAdapter<H, T : IdHolder>(
         val data = (it as? SpinnerItem.Item<*>)?.data
         data == item || (item.id != 0L && data?.id == item.id)
     }
+
     fun getPosition(id: Long) = items.indexOfFirst { it.itemId == id }
-    fun getFirstSelectable(): IndexedValue<SpinnerItem>? = items.withIndex().firstOrNull { (_, item) -> item is SpinnerItem.Item<*> }
+
+    fun getFirstSelectable(): IndexedValue<SpinnerItem>? =
+        items.withIndex().firstOrNull { [_, item] -> item is SpinnerItem.Item<*> }
 
     open fun showHeader(header: H): Boolean = true
 
@@ -76,16 +84,19 @@ open class GroupedSpinnerAdapter<H, T : IdHolder>(
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
         val item = items[position]
-        return ((convertView ?: LayoutInflater.from(context)
-            .inflate(android.R.layout.simple_spinner_item, parent, false)) as TextView).apply {
+        return (
+            (
+                convertView ?: LayoutInflater.from(context)
+                    .inflate(android.R.layout.simple_spinner_item, parent, false)
+                ) as TextView
+            ).apply {
             @Suppress("UNCHECKED_CAST")
             text = if (item is SpinnerItem.Item<*>) itemToString(item.data as T) else ""
         }
     }
 
-    override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup?): View {
-        val item = items[position]
-        return when (item) {
+    override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup?): View =
+        when (val item = items[position]) {
             is SpinnerItem.Header<*> -> {
                 @Suppress("UNCHECKED_CAST")
                 val header = item.header as H
@@ -115,16 +126,18 @@ open class GroupedSpinnerAdapter<H, T : IdHolder>(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         (2 * resources.displayMetrics.density).toInt()
                     )
-                    val colorOutline = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutline,
-                        Color.GRAY)
+                    val colorOutline = MaterialColors.getColor(
+                        context,
+                        com.google.android.material.R.attr.colorOutline,
+                        Color.GRAY
+                    )
                     setBackgroundColor(colorOutline)
                 }
             }
         }
-    }
 }
 
-class AccountAdapter(context: Context): GroupedSpinnerAdapter<AccountFlag, Account>(
+class AccountAdapter(context: Context) : GroupedSpinnerAdapter<AccountFlag, Account>(
     context,
     itemToString = { it.label },
     headerToString = { if (it.id == 0L) "" else it.title(context) }

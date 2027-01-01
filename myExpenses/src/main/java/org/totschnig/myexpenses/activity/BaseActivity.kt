@@ -45,6 +45,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
@@ -109,6 +110,7 @@ import org.totschnig.myexpenses.dialog.MessageDialogFragment
 import org.totschnig.myexpenses.dialog.ProgressDialogFragment
 import org.totschnig.myexpenses.dialog.TransactionDetailFragment
 import org.totschnig.myexpenses.dialog.VersionDialogFragment
+import org.totschnig.myexpenses.exception.NothingToPrintException
 import org.totschnig.myexpenses.feature.BankingFeature
 import org.totschnig.myexpenses.feature.Feature
 import org.totschnig.myexpenses.feature.FeatureManager
@@ -145,6 +147,7 @@ import org.totschnig.myexpenses.util.ads.AdHandlerFactory
 import org.totschnig.myexpenses.util.config.Configurator
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler.Companion.report
+import org.totschnig.myexpenses.util.digitSystem
 import org.totschnig.myexpenses.util.distrib.DistributionHelper.getVersionInfo
 import org.totschnig.myexpenses.util.distrib.DistributionHelper.marketSelfUri
 import org.totschnig.myexpenses.util.getLocale
@@ -154,9 +157,11 @@ import org.totschnig.myexpenses.util.tracking.Tracker
 import org.totschnig.myexpenses.util.ui.UiUtils
 import org.totschnig.myexpenses.util.ui.getAmountColor
 import org.totschnig.myexpenses.util.ui.setBackgroundTintList
+import org.totschnig.myexpenses.util.withDigitSystem
 import org.totschnig.myexpenses.viewmodel.BaseFunctionalityViewModel
 import org.totschnig.myexpenses.viewmodel.FeatureViewModel
 import org.totschnig.myexpenses.viewmodel.OcrViewModel
+import org.totschnig.myexpenses.viewmodel.WebUiViewModel
 import org.totschnig.myexpenses.viewmodel.data.EventObserver
 import org.totschnig.myexpenses.widget.EXTRA_START_FROM_WIDGET_DATA_ENTRY
 
@@ -173,7 +178,7 @@ abstract class BaseActivity :
     private var snackBar: Snackbar? = null
     private var pwDialog: AlertDialog? = null
 
-    private var _focusAfterRestoreInstanceState: Pair<Int, Int>? = null
+    private var focusAfterRestoreInstanceState: Pair<Int, Int>? = null
 
     private var scheduledRestart = false
     private var confirmCredentialResult: Boolean? = null
@@ -183,12 +188,12 @@ abstract class BaseActivity :
     open val fabActionName: String? = null
 
     override fun setFocusAfterRestoreInstanceState(focusView: Pair<Int, Int>?) {
-        _focusAfterRestoreInstanceState = focusView
+        focusAfterRestoreInstanceState = focusView
     }
 
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
-        _focusAfterRestoreInstanceState?.let {
+        focusAfterRestoreInstanceState?.let {
             findViewById<View>(it.first)?.findViewById<View>(it.second)?.requestFocus()
         }
     }
@@ -232,7 +237,7 @@ abstract class BaseActivity :
         toolbar.setSubtitleTextColor(getAmountColor(sign))
     }
 
-    fun enqueuePlanner(forceImmediate: Boolean) {
+    open fun enqueuePlanner(forceImmediate: Boolean) {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
                 enqueueSelf(this@BaseActivity, prefHandler, forceImmediate)
@@ -337,6 +342,10 @@ abstract class BaseActivity :
     }
 
     fun activateWebUi() {
+        if (!WebUiViewModel.isWebUiClassAvailable) {
+            showSnackBar(R.string.app_restart_required)
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !NotificationManagerCompat.from(this).areNotificationsEnabled()
         ) {
@@ -418,7 +427,8 @@ abstract class BaseActivity :
     }
 
     @CallSuper
-    open fun onFeatureError(throwable: Throwable, feature: Feature? = null) {}
+    open fun onFeatureError(throwable: Throwable, feature: Feature? = null) {
+    }
 
     fun harmonizeColors() {
         HarmonizedColors.applyToContextIfAvailable(
@@ -482,18 +492,30 @@ abstract class BaseActivity :
                     )
 
                     is FeatureViewModel.FeatureState.FeatureAvailable -> {
+                        featureManager.initActivity(this)
                         showSnackBar(
                             getString(
                                 R.string.feature_downloaded,
                                 getString(featureState.feature.labelResId)
                             )
                         )
-                        // after the dynamic feature module has been installed, we need to
-                        // check if data needed by the module (e.g. Tesseract) has been
-                        // downloaded
-                        featureViewModel.requireFeature(this, featureState.feature) {
+                        if (featureState.feature == Feature.OCR) {
+                            // after the dynamic feature module has been installed, we need to
+                            // check if data needed by the module (e.g. Tesseract) has been
+                            // downloaded
+                            featureViewModel.requireFeature(this, featureState.feature) {
+                                onFeatureAvailable(featureState.feature)
+                            }
+                        } else {
                             onFeatureAvailable(featureState.feature)
                         }
+                    }
+
+                    is FeatureViewModel.FeatureState.ConfirmationRequired -> {
+                        featureViewModel.startConfirmationDialog(
+                            featureState.sessionId,
+                            featureInstallConfirmationLauncher
+                        )
                     }
 
                     is FeatureViewModel.FeatureState.Error -> {
@@ -605,12 +627,51 @@ abstract class BaseActivity :
     }
 
     fun setLanguage(language: String) {
-        AppCompatDelegate.setApplicationLocales(
+        setApplicationLocale(
             if (language == MyApplication.DEFAULT_LANGUAGE) {
-                LocaleListCompat.getEmptyLocaleList()
+                null
             } else {
-                LocaleListCompat.forLanguageTags(language)
+                Locale.forLanguageTag(language).withDigitSystem(
+                    AppCompatDelegate.getApplicationLocales()[0]?.digitSystem
+                        ?: MyApplication.DEFAULT_LANGUAGE
+                )
             }
+        )
+    }
+
+    /**
+     * The digit system is part of the application locale. If the app follows the system language,
+     * choosing a digit system sets that language explicitly. Going back to the default digits
+     * undoes this.
+     */
+    fun setDigitSystem(digitSystem: String) {
+        val systemLocale = LocaleManagerCompat.getSystemLocales(this)[0] ?: Locale.getDefault()
+        val locale = (AppCompatDelegate.getApplicationLocales()[0] ?: systemLocale)
+            .withDigitSystem(digitSystem)
+        setApplicationLocale(
+            locale.takeUnless {
+                digitSystem == MyApplication.DEFAULT_LANGUAGE &&
+                    it == systemLocale.withDigitSystem(digitSystem)
+            }
+        )
+    }
+
+    private fun setApplicationLocale(locale: Locale?) {
+        if (locale == null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            // The resources of the application can still have the previous locale. AppCompat takes
+            // it for the system locale and would apply it again.
+            with(applicationContext.resources) {
+                @Suppress("DEPRECATION")
+                updateConfiguration(
+                    Configuration(configuration).apply {
+                        setLocales(Resources.getSystem().configuration.locales)
+                    },
+                    displayMetrics
+                )
+            }
+        }
+        AppCompatDelegate.setApplicationLocales(
+            locale?.let { LocaleListCompat.create(it) } ?: LocaleListCompat.getEmptyLocaleList()
         )
 
         // from Tiramisu on, change of language is handled in onConfigurationChange
@@ -1420,7 +1481,9 @@ abstract class BaseActivity :
     fun isFeatureAvailable(feature: Feature) = featureViewModel.isFeatureAvailable(this, feature)
 
     override fun onNeutral(args: Bundle) {}
+
     override fun onNegative(args: Bundle) {}
+
     override fun onDismissOrCancel() {}
 
     fun hideKeyboard() {
@@ -1490,6 +1553,11 @@ abstract class BaseActivity :
     private val editLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             onEditTransactionResult(result.resultCode == RESULT_OK)
+        }
+
+    private val featureInstallConfirmationLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            featureViewModel.onConfirmationResult(result.resultCode == RESULT_OK)
         }
 
     protected val calledFromOnboarding: Boolean
@@ -1785,7 +1853,7 @@ abstract class BaseActivity :
         collect { result ->
             result?.let {
                 dismissSnackBar()
-                result.onSuccess { (uri, name) ->
+                result.onSuccess { [uri, name] ->
                     recordUsage(ContribFeature.PRINT)
                     showMessage(
                         message = getString(R.string.export_sdcard_success, name),
@@ -1805,7 +1873,9 @@ abstract class BaseActivity :
                         cancellable = false
                     )
                 }.onFailure {
-                    report(it)
+                    if (it !is NothingToPrintException) {
+                        report(it)
+                    }
                     showSnackBar(it.safeMessage)
                 }
                 onPdfResultProcessed()

@@ -225,6 +225,10 @@
     <string name="pref_app_dir_title">Yedekleme ve dışa aktarmalar için klasör</string>
     <string name="pref_auto_fill_summary">Aynı karşı taraf için verileri son muameleden doldur</string>
     <string name="pref_backup_summary">Veri tabanı ve tercihlerin bir yedeğini oluşturun.</string>
+    <string name="pref_digit_system_title">Rakam sistemi</string>
+    <string name="pref_digit_system_default">Dil varsayılanı</string>
+    <string name="pref_digit_system_latin">Latin (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arap-Hint (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Kullanım sayacı</string>
     <string name="pref_category_title_export">Dışa aktar</string>
     <string name="pref_category_title_import">İçe aktar</string>
@@ -533,6 +537,12 @@
     <string name="onboarding_step_sync_title">Bulut arka ucu seçin</string>
     <string name="onboarding_sqlcrypt_download_title">Şifreleme modülünü indir</string>
     <string name="onboarding_sqlcrypt_download_message">Veri tabanını şifrelemek için şifreleme modülünün indirilmesi gerekir. Şimdi indirmek istiyor musunuz?</string>
+    <string name="sqlcrypt_recovery_title">Şifreleme modülü eksik</string>
+    <string name="sqlcrypt_recovery_message">Veri tabanınız şifrelenmiş, ancak gerekli şifreleme modülü yüklü değil. Verileriniz güvende ve modül yüklendiğinde tekrar erişebilirsiniz.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Bu uygulama Google Play dışından (%s) yüklenmiş veya güncellenmiş, bu da şifreleme modülünün eksik olmasına yol açabilir. Google Play üzerinden güncelleyin veya yeniden yükleyin ya da GitHub veya F-Droid üzerindeki bağımsız sürümü kullanın.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">İndirme kullanılamıyorsa, uygulamayı Google Play üzerinden güncelleyin veya yeniden yükleyin ya da GitHub veya F-Droid üzerindeki bağımsız sürümü kullanın.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Google Play\'de aç</string>
+    <string name="sqlcrypt_recovery_downloading">Şifreleme modülü indiriliyor…</string>
     <string name="onboarding_no_backups_found">Yedekleme bulunamadı.</string>
     <string name="onboarding_sync_accounts_available">Eşzamanlama hesapları mevcut.</string>
     <string name="onboarding_no_sync_accounts_found">Eşzamanlama hesabı bulunamadı.</string>
@@ -1117,4 +1127,8 @@
     <string name="pick_image_intent_chooser_title">Her zaman uygulama seçicisini sun</string>
     <string name="pref_title_gms_document_scanner">Belge tarayıcısını kullan</string>
     <string name="inactive_accounts_tooltip_text">Devre dışı olarak işaretlenen hesaplar hesap listesinden gizlenir. Bunları %1$s &gt; %2$s altından yönetebilir veya tekrar görünür yapabilirsiniz.</string>
+    <string name="remap_amount">Seçilen tüm muamelelerde miktar %s olarak ayarlanacak.</string>
+    <string name="dialog_title_remap_amount">Yeni miktarı ayarla</string>
+    <string name="pref_ocr_crop_title">Resmi kırp</string>
+    <string name="pref_ocr_crop_summary">Metin tanımadan önce çekilen resmi kırpın veya döndürün</string>
 </resources>

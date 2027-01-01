@@ -40,9 +40,10 @@ data class CommentCriterion(override val searchString: String?) : TextCriterion(
     @IgnoredOnParcel
     override val column = KEY_COMMENT
 
-    companion object: DisplayInfo {
+    companion object : DisplayInfo {
 
         fun fromStringExtra(extra: String) = CommentCriterion(extra)
+
         override val title = R.string.comment
         override val extendedTitle = R.string.search_comment
         override val icon = Icons.AutoMirrored.Default.Notes

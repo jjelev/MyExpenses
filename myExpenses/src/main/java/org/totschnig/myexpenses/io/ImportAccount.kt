@@ -1,29 +1,28 @@
 package org.totschnig.myexpenses.io
 
+import java.math.BigDecimal
+import java.util.Date
 import org.totschnig.myexpenses.model.AccountType
 import org.totschnig.myexpenses.model.CurrencyUnit
 import org.totschnig.myexpenses.model.Money
-import org.totschnig.myexpenses.model.PREDEFINED_NAME_CASH
+import org.totschnig.myexpenses.model.PREDEFINED_NAME_BANK
 import org.totschnig.myexpenses.model2.Account
-import java.math.BigDecimal
-import java.util.Date
 
 data class ImportAccount(
-    val type: String? = PREDEFINED_NAME_CASH,
+    val type: String = PREDEFINED_NAME_BANK,
     val memo: String = "",
     val desc: String = "",
     val openingBalance: BigDecimal = BigDecimal.ZERO,
     val transactions: List<ImportTransaction> = mutableListOf()
 ) {
-    fun toAccount(currency: CurrencyUnit, type: AccountType): Account {
-        return Account(
-            label = memo,
-            currency = currency.code,
-            openingBalance = Money.buildWithMajor(currency, openingBalance).getOrThrow().amountMinor,
-            description = desc,
-            type = type
-        )
-    }
+    fun toAccount(currency: CurrencyUnit, type: AccountType): Account = Account(
+        label = memo,
+        currency = currency.code,
+        openingBalance = Money.buildWithMajor(currency, openingBalance)
+            .getOrThrow().amountMinor,
+        description = desc,
+        type = type
+    )
 
     class Builder {
         var type: String? = null
@@ -35,16 +34,19 @@ data class ImportAccount(
         private var transactions: MutableList<ImportTransaction.Builder> = mutableListOf()
 
         fun type(type: String) = apply {
-            this.type = AccountType.qif2Internal(type)
+            AccountType.qif2Internal(type)?.let {
+                this.type = it
+            }
         }
 
         fun typeInternal(type: String) = apply {
             this.type = type
         }
 
-
         fun memo(memo: String) = apply { this.memo = memo }
+
         fun desc(desc: String) = apply { this.desc = desc }
+
         fun openingBalance(openingBalance: BigDecimal) =
             apply { this.openingBalance = openingBalance }
 
@@ -52,14 +54,13 @@ data class ImportAccount(
             apply { transactions.add(transaction) }
 
         fun build() = ImportAccount(
-            type = type,
+            type = type ?: PREDEFINED_NAME_BANK,
             memo = memo ?: "",
             desc = desc ?: "",
             openingBalance = openingBalance ?: BigDecimal.ZERO,
             transactions = transactions.mapNotNull { it.build() }
         )
     }
-
 }
 
 data class ImportTransaction(
@@ -97,16 +98,25 @@ data class ImportTransaction(
         fun date(date: Date) = apply { this.date = date }
 
         fun valueDate(valueDate: Date) = apply { this.valueDate = valueDate }
+
         fun amount(amount: BigDecimal) = apply { this.amount = amount }
+
         fun payee(payee: String) = apply { this.payee = payee }
+
         fun memo(memo: String) = apply { this.memo = memo }
+
         fun category(category: String) = apply { this.category = category }
+
         fun categoryClass(categoryClass: String) = apply { this.categoryClass = categoryClass }
+
         fun toAccount(toAccount: String) = apply { this.toAccount = toAccount }
+
         fun status(status: String) = apply { this.status = status }
+
         fun number(number: String) = apply { this.number = number }
 
         fun method(method: String) = apply { this.method = method }
+
         fun addSplit(split: Builder) = apply { splits.add(split.date(date)) }
 
         fun addTags(tagCollection: Collection<String>) = apply { tags.addAll(tagCollection) }
@@ -128,7 +138,13 @@ data class ImportTransaction(
                 number = number,
                 method = method,
                 tags = if (tags.isEmpty()) null else tags,
-                splits = if (splits.isEmpty()) null else splits.mapNotNull { split -> split.build() }
+                splits = if (splits.isEmpty()) {
+                    null
+                } else {
+                    splits.mapNotNull { split ->
+                        split.build()
+                    }
+                }
             )
         }
     }

@@ -35,11 +35,13 @@ import org.totschnig.myexpenses.db2.getGrouping
 import org.totschnig.myexpenses.db2.preDefinedName
 import org.totschnig.myexpenses.db2.updatePlan
 import org.totschnig.myexpenses.dialog.MenuItem
+import org.totschnig.myexpenses.feature.OcrTotalIndicators
 import org.totschnig.myexpenses.model.AccountGrouping
 import org.totschnig.myexpenses.model.CrStatus
 import org.totschnig.myexpenses.model.CurrencyEnum
 import org.totschnig.myexpenses.model.PreDefinedPaymentMethod
 import org.totschnig.myexpenses.model.sort.Sort
+import org.totschnig.myexpenses.preference.DecryptionException
 import org.totschnig.myexpenses.preference.PrefKey
 import org.totschnig.myexpenses.preference.SecurePreferenceDataStore
 import org.totschnig.myexpenses.preference.enableAutoFill
@@ -112,15 +114,17 @@ class UpgradeHandlerViewModel(application: Application) :
 
     enum class MigrationInfo(
         @param:StringRes val title: Int,
-        @param:StringRes val summary: Int
+        @param:StringRes val summary: Int,
+        val moreInfoUrl: String? = null
     ) {
         DATABASE_ENCRYPTION_NOTICE(
             R.string.database_encryption_notice_title,
             R.string.database_encryption_notice_summary
         ),
-        SYNC_ENCRYPTION_NOTICE(
-            R.string.sync_encryption_notice_title,
-            R.string.sync_encryption_notice_summary
+        ENCRYPTION_REMEDIATION_NOTICE(
+            R.string.encryption_remediation_notice_title,
+            R.string.encryption_remediation_notice_summary,
+            "https://github.com/mtotschnig/MyExpenses/security/advisories/GHSA-fr2q-qqfx-7m6q"
         )
     }
 
@@ -135,6 +139,7 @@ class UpgradeHandlerViewModel(application: Application) :
     private val _upgradeInfo: MutableStateFlow<UpgradeState> = MutableStateFlow(UpgradePending)
     val upgradeInfo: StateFlow<UpgradeState> = _upgradeInfo
 
+    @Suppress("MagicNumber")
     fun upgrade(
         activity: BaseActivity,
         fromVersion: Int,
@@ -804,7 +809,9 @@ class UpgradeHandlerViewModel(application: Application) :
                             }
                             prefHandler.remove(PrefKey.WEBUI_PASSWORD)
                         }
+                }
 
+                if (fromVersion < 903) {
                     val app = getApplication<MyApplication>()
                     val hasEncryptedSyncAccount =
                         GenericAccountService.getAccountNamesWithEncryption(app)
@@ -812,8 +819,25 @@ class UpgradeHandlerViewModel(application: Application) :
                             GenericAccountService.getAccounts(app).any {
                                 GenericAccountService.loadPassword(app, it) != null
                             }
-                    if (hasEncryptedSyncAccount) {
-                        migrationInfos.add(MigrationInfo.SYNC_ENCRYPTION_NOTICE)
+                    val hasBackupPassword = try {
+                        !securePreferenceDataStore
+                            .getString(prefHandler.getKey(PrefKey.EXPORT_PASSWORD), null)
+                            .isNullOrEmpty()
+                    } catch (_: DecryptionException) {
+                        true
+                    }
+                    if (hasEncryptedSyncAccount || hasBackupPassword) {
+                        migrationInfos.add(MigrationInfo.ENCRYPTION_REMEDIATION_NOTICE)
+                    }
+                    val storedTotalIndicators =
+                        prefHandler.getString(PrefKey.OCR_TOTAL_INDICATORS, null)?.trim()
+                    if (storedTotalIndicators != null &&
+                        (
+                            storedTotalIndicators.isEmpty() ||
+                                storedTotalIndicators in OcrTotalIndicators.LEGACY_DEFAULTS
+                            )
+                    ) {
+                        prefHandler.remove(PrefKey.OCR_TOTAL_INDICATORS)
                     }
                 }
 

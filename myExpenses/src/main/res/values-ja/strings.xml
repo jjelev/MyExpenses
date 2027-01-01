@@ -221,6 +221,10 @@
     <string name="pref_app_dir_title">バックアップとエクスポート先のフォルダー</string>
     <string name="pref_auto_fill_summary">同じ受取人/支払人の最終取引のデータを記入する</string>
     <string name="pref_backup_summary">データベースとプリファレンスのバックアップを作成します。</string>
+    <string name="pref_digit_system_title">数字システム</string>
+    <string name="pref_digit_system_default">ロケールのデフォルト</string>
+    <string name="pref_digit_system_latin">ラテン数字 (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">アラビア・インド数字 (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">使用件数</string>
     <string name="pref_category_title_export">エクスポート</string>
     <string name="pref_category_title_import">インポート</string>
@@ -520,6 +524,12 @@
     <string name="onboarding_step_sync_title">クラウドバックエンドを選択</string>
     <string name="onboarding_sqlcrypt_download_title">暗号化モジュールをダウンロード</string>
     <string name="onboarding_sqlcrypt_download_message">データベースを暗号化するには暗号化モジュールをダウンロードする必要があります。今すぐダウンロードしますか？</string>
+    <string name="sqlcrypt_recovery_title">暗号化モジュールがありません</string>
+    <string name="sqlcrypt_recovery_message">データベースは暗号化されていますが、必要な暗号化モジュールがインストールされていません。データは安全に保護されており、モジュールをインストールすると再びアクセスできます。</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">このアプリは Google Play 以外 (%s) からインストールまたは更新されたため、暗号化モジュールが含まれていない可能性があります。Google Play から更新または再インストールするか、GitHub または F-Droid のスタンドアロン版をご利用ください。</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">ダウンロードできない場合は、Google Play からアプリを更新または再インストールするか、GitHub または F-Droid のスタンドアロン版をご利用ください。</string>
+    <string name="sqlcrypt_recovery_open_store_button">Google Play で開く</string>
+    <string name="sqlcrypt_recovery_downloading">暗号化モジュールをダウンロード中…</string>
     <string name="onboarding_no_backups_found">バックアップが見つかりませんでした。</string>
     <string name="onboarding_sync_accounts_available">同期アカウントが利用可能です。</string>
     <string name="onboarding_no_sync_accounts_found">同期アカウントが見つかりませんでした。</string>
@@ -1069,4 +1079,8 @@
     <string name="pick_image_intent_chooser_title">常にアプリ選択を表示</string>
     <string name="pref_title_gms_document_scanner">ドキュメントスキャナーを使用</string>
     <string name="inactive_accounts_tooltip_text">非アクティブとしてフラグが立てられた口座は口座リストから非表示になります。%1$s &gt; %2$s で管理または再表示できます。</string>
+    <string name="remap_amount">選択したすべての取引の金額が %s に設定されます。</string>
+    <string name="dialog_title_remap_amount">新しい金額を設定</string>
+    <string name="pref_ocr_crop_title">画像をトリミング</string>
+    <string name="pref_ocr_crop_summary">文字認識の前に撮影した画像をトリミングまたは回転する</string>
 </resources>

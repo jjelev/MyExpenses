@@ -88,8 +88,10 @@ fun listOldBackups(appDir: DocumentFile, prefHandler: PrefHandler): List<Documen
                 ) ==
                     true
             }
-            .sortedBy { it.lastModified() }
+            .map { it to it.lastModified() }
+            .sortedBy { it.second }
             .dropLast(keep)
+            .map { it.first }
     } else {
         emptyList()
     }
@@ -137,5 +139,7 @@ private fun requireBackupFile(
 )
 
 fun getBackupDbFile(backupDir: File?) = File(backupDir, BACKUP_DB_FILE_NAME)
+
 fun getBackupPrefFile(backupDir: File?) = File(backupDir, BACKUP_PREF_FILE_NAME)
+
 fun getBackupDataStoreFile(backupDir: File?) = File(backupDir, BACKUP_DATASTORE_FILE_NAME)

@@ -227,6 +227,10 @@
     <string name="pref_app_dir_title">Pasta para backups e exportações</string>
     <string name="pref_auto_fill_summary">Preencha dados da última transação da mesma contraparte</string>
     <string name="pref_backup_summary">Cria um backup do banco de dados e das preferências.</string>
+    <string name="pref_digit_system_title">Sistema de dígitos</string>
+    <string name="pref_digit_system_default">Padrão do idioma</string>
+    <string name="pref_digit_system_latin">Latinos (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arábico-índicos (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Contagem de usos</string>
     <string name="pref_category_title_export">Exportar</string>
     <string name="pref_category_title_import">Importar</string>
@@ -543,6 +547,12 @@
     <string name="onboarding_step_sync_title">Escolher serviço de nuvem</string>
     <string name="onboarding_sqlcrypt_download_title">Baixar módulo de criptografia</string>
     <string name="onboarding_sqlcrypt_download_message">Criptografar o banco de dados requer baixar o módulo de criptografia. Deseja baixá-lo agora?</string>
+    <string name="sqlcrypt_recovery_title">Módulo de criptografia ausente</string>
+    <string name="sqlcrypt_recovery_message">Seu banco de dados está criptografado, mas o módulo de criptografia necessário não está instalado. Seus dados estão seguros e você poderá acessá-los novamente assim que o módulo for instalado.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Este aplicativo foi instalado ou atualizado fora do Google Play (%s), o que pode omitir o módulo de criptografia. Atualize ou reinstale pelo Google Play, ou use a versão independente do GitHub ou F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Se o download não estiver disponível, atualize ou reinstale o aplicativo pelo Google Play, ou use a versão independente do GitHub ou F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Abrir no Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Baixando módulo de criptografia…</string>
     <string name="onboarding_no_backups_found">Nenhum backup encontrado.</string>
     <string name="onboarding_sync_accounts_available">Há contas de sincronização disponíveis.</string>
     <string name="onboarding_no_sync_accounts_found">Nenhuma conta de sincronização encontrada.</string>
@@ -1138,4 +1148,8 @@
     <string name="pick_image_intent_chooser_title">Sempre oferecer seletor de apps</string>
     <string name="pref_title_gms_document_scanner">Usar scanner de documentos</string>
     <string name="inactive_accounts_tooltip_text">As contas marcadas como inativas estão ocultas na lista de contas. Você pode gerenciá-las ou exibi-las em %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Em todas as transações selecionadas, a quantia será definida como %s.</string>
+    <string name="dialog_title_remap_amount">Definir nova quantia</string>
+    <string name="pref_ocr_crop_title">Recortar imagem</string>
+    <string name="pref_ocr_crop_summary">Recortar ou girar a imagem capturada antes do reconhecimento de texto</string>
 </resources>

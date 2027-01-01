@@ -2,19 +2,19 @@ package org.totschnig.myexpenses.model
 
 import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.runtime.saveable.Saver
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.model2.AccountWithGroupingKey
 import org.totschnig.myexpenses.util.crashreporting.CrashHandler
 import org.totschnig.myexpenses.viewmodel.data.FullAccount
-import timber.log.Timber
 
 interface AccountGroupingKey {
     val id: Any
+
     fun title(context: Context): String
 
     object Ungrouped : AccountGroupingKey {
         override val id = Unit
+
         override fun title(context: Context) = context.getString(R.string.grand_total)
     }
 }
@@ -28,14 +28,14 @@ const val KEY_ACCOUNT_GROUPING_GROUP = "ACCOUNT_GROUPING_GROUP"
 
 sealed class AccountGrouping<T : AccountGroupingKey>(
     @param:StringRes val title: Int,
-    val comparator: Comparator<T>,
+    val comparator: Comparator<T>
 ) {
 
     val ordinal: Int
         get() = ALL_VALUES.indexOf(this)
 
     val name: String
-        get() = when(this) {
+        get() = when (this) {
             CURRENCY -> "CURRENCY"
             FLAG -> "FLAG"
             NONE -> "NONE"
@@ -75,29 +75,30 @@ sealed class AccountGrouping<T : AccountGroupingKey>(
         comparator = compareBy { 0 }
     ) {
         override fun getGroupKey(account: AccountWithGroupingKey) = AccountGroupingKey.Ungrouped
-        override fun sortedGroupKeys(accounts: List<FullAccount>): List<AccountGroupingKey.Ungrouped> =
+
+        override fun sortedGroupKeys(
+            accounts: List<FullAccount>
+        ): List<AccountGroupingKey.Ungrouped> =
             emptyList()
     }
 
     companion object {
         val DEFAULT: AccountGrouping<*> get() = TYPE
-        val V1_VALUES by lazy { arrayOf(TYPE, CURRENCY, NONE) }
         val ALL_VALUES by lazy { arrayOf(TYPE, CURRENCY, FLAG, NONE) }
 
         fun valueOf(value: String) = when (value) {
             "TYPE" -> TYPE
+
             "CURRENCY" -> CURRENCY
+
             "FLAG" -> FLAG
+
             "NONE" -> NONE
+
             else -> {
                 CrashHandler.report(IllegalArgumentException("No AccountGrouping $value"))
                 DEFAULT
             }
         }
-
-        val Saver: Saver<AccountGrouping<*>, *> = Saver(
-            save = { value -> value.name },
-            restore = { name -> valueOf(name) }
-        )
     }
 }

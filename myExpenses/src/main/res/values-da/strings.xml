@@ -210,6 +210,10 @@
     <string name="pref_app_dir_title">Mappe til sikkerhedskopier og eksport</string>
     <string name="pref_auto_fill_summary">Udfyld data fra sidste transaktion for samme modtager/betaler</string>
     <string name="pref_backup_summary">Opret en sikkerhedskopi af databasen og indstillingerne.</string>
+    <string name="pref_digit_system_title">Ciffersystem</string>
+    <string name="pref_digit_system_default">Standard for sprog</string>
+    <string name="pref_digit_system_latin">Latinske (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arabisk-indiske (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Antal anvendelser</string>
     <string name="pref_category_title_export">Eksport</string>
     <string name="pref_category_title_import">Import</string>
@@ -501,6 +505,12 @@
     <string name="onboarding_step_sync_title">Vælg skylager</string>
     <string name="onboarding_sqlcrypt_download_title">Download krypteringsmodul</string>
     <string name="onboarding_sqlcrypt_download_message">Kryptering af databasen kræver download af krypteringsmodulet. Vil du downloade det nu?</string>
+    <string name="sqlcrypt_recovery_title">Krypteringsmodul mangler</string>
+    <string name="sqlcrypt_recovery_message">Din database er krypteret, men det påkrævede krypteringsmodul er ikke installeret. Dine data er sikre, og du kan få adgang til dem igen, når modulet er installeret.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Denne app blev installeret eller opdateret uden for Google Play (%s), hvilket kan udelade krypteringsmodulet. Opdater eller geninstaller fra Google Play, eller brug den selvstændige version fra GitHub eller F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Hvis download ikke er tilgængelig, skal du opdatere eller geninstallere appen fra Google Play, eller bruge den selvstændige version fra GitHub eller F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Åbn i Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Downloader krypteringsmodul…</string>
     <string name="onboarding_no_backups_found">Ingen sikkerhedskopier fundet.</string>
     <string name="onboarding_sync_accounts_available">Synkroniseringskonti er tilgængelige.</string>
     <string name="onboarding_no_sync_accounts_found">Ingen synkroniseringskonti fundet.</string>
@@ -1028,4 +1038,8 @@
     <string name="pick_image_intent_chooser_title">Tilbyd altid app-vælger</string>
     <string name="pref_title_gms_document_scanner">Brug dokumentscanner</string>
     <string name="inactive_accounts_tooltip_text">Konti markeret som inaktive er skjult fra kontolisten. Du kan administrere eller vise dem igen under %1$s &gt; %2$s.</string>
+    <string name="remap_amount">På alle valgte transaktioner sættes beløbet til %s.</string>
+    <string name="dialog_title_remap_amount">Angiv nyt beløb</string>
+    <string name="pref_ocr_crop_title">Beskær billede</string>
+    <string name="pref_ocr_crop_summary">Beskær eller roter det optagne billede før tekstgenkendelse</string>
 </resources>

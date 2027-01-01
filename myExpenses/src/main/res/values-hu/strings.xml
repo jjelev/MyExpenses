@@ -225,6 +225,10 @@
     <string name="pref_app_dir_title">Biztonsági mentések és exportálások mappája</string>
     <string name="pref_auto_fill_summary">Töltse ki az utolsó tranzakció adataival ugyanannak a kedvezményezettnek/fizetőnek.</string>
     <string name="pref_backup_summary">Mentés készítése az adatbázisról és a beállításokról az SD-kártyára.</string>
+    <string name="pref_digit_system_title">Számjegyrendszer</string>
+    <string name="pref_digit_system_default">Nyelvi alapértelmezett</string>
+    <string name="pref_digit_system_latin">Latin (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arab-indiai (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Használat száma</string>
     <string name="pref_category_title_export">Export</string>
     <string name="pref_category_title_import">Import</string>
@@ -533,6 +537,12 @@
     <string name="onboarding_step_sync_title">Felhőszolgáltatás kiválasztása</string>
     <string name="onboarding_sqlcrypt_download_title">Titkosítási modul letöltése</string>
     <string name="onboarding_sqlcrypt_download_message">Az adatbázis titkosításához le kell tölteni a titkosítási modult. Szeretné most letölteni?</string>
+    <string name="sqlcrypt_recovery_title">Hiányzik a titkosítási modul</string>
+    <string name="sqlcrypt_recovery_message">Az adatbázis titkosítva van, de a szükséges titkosítási modul nincs telepítve. Az adatai biztonságban vannak, és a modul telepítése után újra hozzáférhet hozzájuk.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Ez az alkalmazás a Google Playen kívülről (%s) lett telepítve vagy frissítve, ami kihagyhatja a titkosítási modult. Frissítse vagy telepítse újra a Google Playről, vagy használja az önálló verziót a GitHubról vagy az F-Droidról.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Ha a letöltés nem elérhető, frissítse vagy telepítse újra az alkalmazást a Google Playről, vagy használja az önálló verziót a GitHubról vagy az F-Droidról.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Megnyitás a Google Playben</string>
+    <string name="sqlcrypt_recovery_downloading">Titkosítási modul letöltése…</string>
     <string name="onboarding_no_backups_found">Nem találhatók biztonsági mentések.</string>
     <string name="onboarding_sync_accounts_available">Szinkronizálási fiókok érhetők el.</string>
     <string name="onboarding_no_sync_accounts_found">Nem találhatók szinkronizálási fiókok.</string>
@@ -1115,4 +1125,8 @@
     <string name="pick_image_intent_chooser_title">Mindig ajánlja fel az alkalmazásválasztót</string>
     <string name="pref_title_gms_document_scanner">Dokumentum-szkenner használata</string>
     <string name="inactive_accounts_tooltip_text">Inaktívként megjelölt fiókok rejtve vannak a fióklistában. Kezelheti vagy újra megjelenítheti őket a %1$s &gt; %2$s menüpontban.</string>
+    <string name="remap_amount">Az összes kiválasztott tranzakció összege %s lesz.</string>
+    <string name="dialog_title_remap_amount">Új összeg beállítása</string>
+    <string name="pref_ocr_crop_title">Kép körülvágása</string>
+    <string name="pref_ocr_crop_summary">A rögzített kép körülvágása vagy elforgatása a szövegfelismerés előtt</string>
 </resources>

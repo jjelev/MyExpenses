@@ -225,6 +225,10 @@
     <string name="pref_app_dir_title">Ordner für Datensicherungen und Exporte</string>
     <string name="pref_auto_fill_summary">Daten von der letzten Buchung für die selbe Gegenpartei ausfüllen</string>
     <string name="pref_backup_summary">Erzeugt eine Datensicherung der Datenbank und der Einstellungen.</string>
+    <string name="pref_digit_system_title">Ziffernsystem</string>
+    <string name="pref_digit_system_default">Sprachstandard</string>
+    <string name="pref_digit_system_latin">Lateinisch (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arabisch-Indisch (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Häufigkeit der Benutzung</string>
     <string name="pref_category_title_export">Export</string>
     <string name="pref_category_title_import">Import</string>
@@ -532,6 +536,12 @@
     <string name="onboarding_step_sync_title">Cloud-Backend auswählen</string>
     <string name="onboarding_sqlcrypt_download_title">Verschlüsselungsmodul herunterladen</string>
     <string name="onboarding_sqlcrypt_download_message">Für die Verschlüsselung der Datenbank muss das Verschlüsselungsmodul heruntergeladen werden. Möchten Sie es jetzt herunterladen?</string>
+    <string name="sqlcrypt_recovery_title">Verschlüsselungsmodul fehlt</string>
+    <string name="sqlcrypt_recovery_message">Ihre Datenbank ist verschlüsselt, aber das erforderliche Verschlüsselungsmodul ist nicht installiert. Ihre Daten sind sicher und wieder zugänglich, sobald das Modul installiert ist.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Diese App wurde außerhalb von Google Play (%s) installiert oder aktualisiert, wodurch das Verschlüsselungsmodul fehlen kann. Aktualisieren oder installieren Sie sie über Google Play neu, oder verwenden Sie die eigenständige Version von GitHub oder F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Falls der Download nicht verfügbar ist, aktualisieren oder installieren Sie die App über Google Play neu, oder verwenden Sie die eigenständige Version von GitHub oder F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">In Google Play öffnen</string>
+    <string name="sqlcrypt_recovery_downloading">Verschlüsselungsmodul wird heruntergeladen…</string>
     <string name="onboarding_no_backups_found">Keine Sicherungen gefunden.</string>
     <string name="onboarding_sync_accounts_available">Synchronisationskonten sind verfügbar.</string>
     <string name="onboarding_no_sync_accounts_found">Keine Synchronisationskonten gefunden.</string>
@@ -1117,4 +1127,8 @@
     <string name="pref_title_gms_document_scanner">Dokumentenscanner verwenden</string>
     <string name="preferences_year_start_date_title">Jahr beginnt am</string>
     <string name="inactive_accounts_tooltip_text">Als inaktiv gekennzeichnete Konten werden in der Kontoliste ausgeblendet. Sie können diese unter %1$s &gt; %2$s verwalten oder wieder einblenden.</string>
+    <string name="remap_amount">Bei allen ausgewählten Buchungen wird der Betrag auf %s gesetzt.</string>
+    <string name="dialog_title_remap_amount">Neuen Betrag festlegen</string>
+    <string name="pref_ocr_crop_title">Bild zuschneiden</string>
+    <string name="pref_ocr_crop_summary">Aufgenommenes Bild vor der Texterkennung zuschneiden oder drehen</string>
 </resources>

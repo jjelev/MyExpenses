@@ -88,7 +88,6 @@ class CustomizeMenuDialogFragment : ComposeBaseDialogFragment3() {
 
     @Composable
     override fun ColumnScope.MainContent() {
-
         var loaded by remember { mutableStateOf(false) }
 
         val all = MenuItem.all(menuContext)
@@ -109,7 +108,9 @@ class CustomizeMenuDialogFragment : ComposeBaseDialogFragment3() {
             val isTablet = isTablet
 
             val navigationMode =
-                navigationModeAccessor.flow.collectAsState(initial = MenuItem.NavigationMode.DEFAULT)
+                navigationModeAccessor.flow.collectAsState(
+                    initial = MenuItem.NavigationMode.DEFAULT
+                )
                     .value
                     .validate(isTablet)
 
@@ -118,8 +119,16 @@ class CustomizeMenuDialogFragment : ComposeBaseDialogFragment3() {
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
             ) {
-
-                (if (isTablet) MenuItem.NavigationMode.forTablet else MenuItem.NavigationMode.forPhone).forEachIndexed { index, item ->
+                (
+                    if (isTablet) {
+                        MenuItem.NavigationMode.forTablet
+                    } else {
+                        MenuItem.NavigationMode.forPhone
+                    }
+                    ).forEachIndexed {
+                        index,
+                        item
+                    ->
                     SegmentedButton(
                         selected = navigationMode == item,
                         onClick = { scope.launch { navigationModeAccessor.set(item) } },
@@ -132,7 +141,6 @@ class CustomizeMenuDialogFragment : ComposeBaseDialogFragment3() {
         }
 
         if (loaded) {
-
             MenuConfigurator(activeItems, inactiveItems, Modifier.weight(1f))
             ButtonRow {
                 TextButton(onClick = { dismiss() }) {
@@ -175,9 +183,10 @@ class CustomizeMenuDialogFragment : ComposeBaseDialogFragment3() {
 private fun MenuConfigurator(
     activeItems: SnapshotStateList<MenuItem>,
     inactiveItems: SnapshotStateList<MenuItem>,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val lazyListState = rememberLazyListState()
+
     fun onMove(from: Int, to: Int) {
         if (to < activeItems.size) {
             activeItems.add(to, activeItems.removeAt(from))
@@ -195,7 +204,7 @@ private fun MenuConfigurator(
     LazyColumnWithScrollbar(
         modifier = modifier,
         state = lazyListState,
-        itemsAvailable = MenuItem.values.size,
+        itemsAvailable = MenuItem.values.size
     ) {
         itemsIndexed(activeItems, key = { _, item -> item.id }) { index, item ->
             ReorderableItem(reorderableLazyListState, key = item.id) { _ ->
@@ -208,7 +217,8 @@ private fun MenuConfigurator(
                                     onMove(index, index - 1)
                                     true
                                 }
-                            ))
+                            )
+                        )
                         add(
                             CustomAccessibilityAction(
                                 label = moveTopLabel,
@@ -216,7 +226,8 @@ private fun MenuConfigurator(
                                     onMove(index, 0)
                                     true
                                 }
-                            ))
+                            )
+                        )
                     }
                     if (index < activeItems.lastIndex) {
                         add(
@@ -226,7 +237,8 @@ private fun MenuConfigurator(
                                     onMove(index, index + 1)
                                     true
                                 }
-                            ))
+                            )
+                        )
                         add(
                             CustomAccessibilityAction(
                                 label = moveBottomLabel,
@@ -234,7 +246,8 @@ private fun MenuConfigurator(
                                     onMove(index, activeItems.lastIndex)
                                     true
                                 }
-                            ))
+                            )
+                        )
                     }
                 }
                 ItemRow(
@@ -247,7 +260,9 @@ private fun MenuConfigurator(
                             activeItems.remove(item)
                             inactiveItems.add(item)
                         }
-                    } else null,
+                    } else {
+                        null
+                    },
                     customActions = customActions
                 )
             }
@@ -284,7 +299,7 @@ private fun ItemRow(
     index: Int,
     checked: Boolean,
     onCheckedChange: (() -> Unit)?,
-    customActions: List<CustomAccessibilityAction>?,
+    customActions: List<CustomAccessibilityAction>?
 ) {
     Row(
         modifier = Modifier

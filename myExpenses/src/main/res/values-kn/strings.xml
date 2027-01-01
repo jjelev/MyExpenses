@@ -224,6 +224,10 @@
     <string name="pref_app_dir_title">ಬ್ಯಾಕಪ್‌ಗಳು ಮತ್ತು ರಫ್ತುಗಳಿಗಾಗಿ ಫೋಲ್ಡರ್</string>
     <string name="pref_auto_fill_summary">ಅದೇ ಪಾವತಿದಾರ / ಪಾವತಿಸುವವರಿಗೆ ಕೊನೆಯ ವಹಿವಾಟಿನಿಂದ ಡೇಟಾವನ್ನು ಭರ್ತಿ ಮಾಡಿ</string>
     <string name="pref_backup_summary">ಡೇಟಾಬೇಸ್ ಮತ್ತು ಆದ್ಯತೆಗಳ ಬ್ಯಾಕಪ್ ರಚಿಸಿ.</string>
+    <string name="pref_digit_system_title">ಅಂಕಿ ವ್ಯವಸ್ಥೆ</string>
+    <string name="pref_digit_system_default">ಭಾಷೆಯ ಡೀಫಾಲ್ಟ್</string>
+    <string name="pref_digit_system_latin">ಲ್ಯಾಟಿನ್ (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">ಅರೇಬಿಕ್-ಇಂಡಿಕ್ (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">ಬಳಕೆಗಳ ಎಣಿಕೆ</string>
     <string name="pref_category_title_export">ರಫ್ತು ಮಾಡಿ</string>
     <string name="pref_category_title_import">ಆಮದು</string>
@@ -531,6 +535,12 @@
     <string name="onboarding_step_sync_title">ಕ್ಲೌಡ್ ಬ್ಯಾಕೆಂಡ್ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="onboarding_sqlcrypt_download_title">ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="onboarding_sqlcrypt_download_message">ಡೇಟಾಬೇಸ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲು ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಅಗತ್ಯವಿದೆ. ನೀವು ಅದನ್ನು ಈಗಲೇ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಬಯಸುವಿರಾ?</string>
+    <string name="sqlcrypt_recovery_title">ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಕಾಣೆಯಾಗಿದೆ</string>
+    <string name="sqlcrypt_recovery_message">ನಿಮ್ಮ ಡೇಟಾಬೇಸ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ, ಆದರೆ ಅಗತ್ಯವಿರುವ ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ. ನಿಮ್ಮ ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿದೆ ಮತ್ತು ಮಾಡ್ಯೂಲ್ ಸ್ಥಾಪಿಸಿದ ನಂತರ ನೀವು ಅದನ್ನು ಮತ್ತೆ ಪ್ರವೇಶಿಸಬಹುದು.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">ಈ ಆ್ಯಪ್ ಅನ್ನು Google Play (%s) ಹೊರಗಿನಿಂದ ಸ್ಥಾಪಿಸಲಾಗಿದೆ ಅಥವಾ ನವೀಕರಿಸಲಾಗಿದೆ, ಇದರಿಂದ ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಬಿಟ್ಟುಹೋಗಿರಬಹುದು. Google Play ನಿಂದ ನವೀಕರಿಸಿ ಅಥವಾ ಮರುಸ್ಥಾಪಿಸಿ, ಅಥವಾ GitHub ಅಥವಾ F-Droid ನಿಂದ ಸ್ವತಂತ್ರ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">ಡೌನ್‌ಲೋಡ್ ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ, Google Play ನಿಂದ ಆ್ಯಪ್ ಅನ್ನು ನವೀಕರಿಸಿ ಅಥವಾ ಮರುಸ್ಥಾಪಿಸಿ, ಅಥವಾ GitHub ಅಥವಾ F-Droid ನಿಂದ ಸ್ವತಂತ್ರ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Google Play ನಲ್ಲಿ ತೆರೆಯಿರಿ</string>
+    <string name="sqlcrypt_recovery_downloading">ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಮಾಡ್ಯೂಲ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="onboarding_no_backups_found">ಯಾವುದೇ ಬ್ಯಾಕಪ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</string>
     <string name="onboarding_sync_accounts_available">ಸಿಂಕ್ ಖಾತೆಗಳು ಲಭ್ಯವಿವೆ.</string>
     <string name="onboarding_no_sync_accounts_found">ಯಾವುದೇ ಸಿಂಕ್ ಖಾತೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</string>
@@ -866,4 +876,8 @@
     <string name="search_fts_help_column">ನಿರ್ದಿಷ್ಟ ಕಾಲಮ್‌ಗೆ ಹುಡುಕಾಟವನ್ನು ನಿರ್ಬಂಧಿಸಲು ಪೂರ್ವಪ್ರತ್ಯಯವನ್ನು ಸೇರಿಸಿ (ಉದಾ. payee:dmart, category:ಆಹಾರ, tag:ಕೆಲಸ). ಲಭ್ಯವಿದೆ: \'comment\' (ಟಿಪ್ಪಣಿಗಳು), \'payee\' (ಪ್ರತಿಪಕ್ಷ), \'category\' (ವರ್ಗ), \'tag\' (ಟ್ಯಾಗ್‌ಗಳು), \'ref\' (ರೆಫ಼ರೆನ್ಸ್ ಸಂಖ್ಯೆ)</string>
     <string name="search_fts_error_malformed">ಅಪೂರ್ಣ ಹುಡುಕಾಟ ಆಪರೇಟರ್ ಅಥವಾ ಹೊಂದಿಕೆಯಾಗದ ಉಲ್ಲೇಖಗಳು</string>
     <string name="inactive_accounts_tooltip_text">ನಿಷ್ಕ್ರಿಯವೆಂದು ಗುರುತಿಸಲಾದ ಖಾತೆಗಳನ್ನು ಖಾತೆ ಪಟ್ಟಿಯಿಂದ ಮರೆಮಾಡಲಾಗಿದೆ. ನೀವು %1$s &gt; %2$s ಅಡಿಯಲ್ಲಿ ಅವುಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು ಅಥವಾ ಮರೆಮಾಡಿರುವುದನ್ನು ರದ್ದುಗೊಳಿಸಬಹುದು.</string>
+    <string name="remap_amount">ಆಯ್ದ ಎಲ್ಲಾ ವಹಿವಾಟುಗಳಲ್ಲಿ, ಮೊತ್ತವನ್ನು %s ಗೆ ಹೊಂದಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="dialog_title_remap_amount">ಹೊಸ ಮೊತ್ತವನ್ನು ಹೊಂದಿಸಿ</string>
+    <string name="pref_ocr_crop_title">ಚಿತ್ರವನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ</string>
+    <string name="pref_ocr_crop_summary">ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆಯ ಮೊದಲು ಸೆರೆಹಿಡಿದ ಚಿತ್ರವನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ ಅಥವಾ ತಿರುಗಿಸಿ</string>
 </resources>

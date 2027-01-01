@@ -372,6 +372,12 @@
     <string name="onboarding_step_sync_title">Выбраць воблачнае сховішча</string>
     <string name="onboarding_sqlcrypt_download_title">Спампаваць модуль шыфравання</string>
     <string name="onboarding_sqlcrypt_download_message">Для шыфравання базы дадзеных неабходна спампаваць модуль шыфравання. Спампаваць яго зараз?</string>
+    <string name="sqlcrypt_recovery_title">Адсутнічае модуль шыфравання</string>
+    <string name="sqlcrypt_recovery_message">Ваша база дадзеных зашыфравана, але неабходны модуль шыфравання не ўсталяваны. Вашы дадзеныя ў бяспецы, і вы зможаце зноў атрымаць да іх доступ пасля ўсталявання модуля.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Гэта праграма была ўсталявана або абноўлена па-за Google Play (%s), з-за чаго модуль шыфравання можа адсутнічаць. Абнавіце або пераўсталюйце праграму з Google Play, або выкарыстоўвайце аўтаномную зборку з GitHub ці F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Калі спампоўка недаступная, абнавіце або пераўсталюйце праграму з Google Play, або выкарыстоўвайце аўтаномную зборку з GitHub ці F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Адкрыць у Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Спампоўка модуля шыфравання…</string>
     <string name="onboarding_no_backups_found">Рэзервовыя копіі не знойдзены.</string>
     <string name="onboarding_sync_accounts_available">Даступныя ўліковыя запісы сінхранізацыі.</string>
     <string name="onboarding_no_sync_accounts_found">Уліковыя запісы сінхранізацыі не знойдзены.</string>
@@ -442,6 +448,10 @@
     <string name="pref_auto_fill_summary">Запоўніце дадзеныя з апошняй транзакцыі для таго ж контрагента</string>
     <string name="pref_app_dir_title">Папка для рэзервовых копій і экспарту</string>
     <string name="pref_backup_summary">Стварыце рэзервовую копію базы дадзеных і налад.</string>
+    <string name="pref_digit_system_title">Сістэма лічбаў</string>
+    <string name="pref_digit_system_default">Па змаўчанні для мовы</string>
+    <string name="pref_digit_system_latin">Лацінскія (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Арабска-індыйскія (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Колькасць выкарыстанняў</string>
     <string name="pref_category_title_export">Экспарт</string>
     <string name="pref_more_info_dialog_title">Ліцэнзія і стваральнікі</string>
@@ -1025,4 +1035,8 @@
     <string name="search_fts_help_column">Дадайце прэфікс, каб абмежаваць пошук пэўным слупком (напрыклад payee:еўраопт, category:ежа, tag:праца). Даступныя: \'comment\' (нататкі), \'payee\' (кантрагент), \'category\' (катэгорыя), \'tag\' (тэгі), \'ref\' (нумар спасылкі)</string>
     <string name="search_fts_error_malformed">Няпоўны оператар пошуку або незакрытыя кавычкі</string>
     <string name="inactive_accounts_tooltip_text">Уліковыя запісы, пазначаныя як неактыўныя, схаваны са спісу ўліковых запісаў. Вы можаце кіраваць імі або зноў адлюстраваць іх у %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Для ўсіх выбраных транзакцый будзе ўсталявана сума %s.</string>
+    <string name="dialog_title_remap_amount">Усталяваць новую суму</string>
+    <string name="pref_ocr_crop_title">Абрэзаць выяву</string>
+    <string name="pref_ocr_crop_summary">Абрэзаць або павярнуць знятую выяву перад распазнаваннем тэксту</string>
 </resources>

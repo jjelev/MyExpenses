@@ -233,6 +233,10 @@
     <string name="pref_app_dir_title">ব্যাকআপ এবং এক্সপোর্টর জন্য ফোল্ডার</string>
     <string name="pref_auto_fill_summary">একই কাউন্টারপার্টির জন্য শেষ লেনদেনের ডেটা পূরণ করুন</string>
     <string name="pref_backup_summary">ডাটাবেস এবং পছন্দসমূহের একটি ব্যাকআপ তৈরি করুন।</string>
+    <string name="pref_digit_system_title">সংখ্যা পদ্ধতি</string>
+    <string name="pref_digit_system_default">ভাষার ডিফল্ট</string>
+    <string name="pref_digit_system_latin">লাতিন (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">আরবি-ভারতীয় (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">ব্যবহারের সংখ্যা</string>
     <string name="pref_category_title_export">এক্সপোর্ট</string>
     <string name="pref_category_title_import">ইমপোর্ট</string>
@@ -550,6 +554,12 @@
     <string name="onboarding_step_sync_title">ক্লাউড ব্যাকএন্ড নির্বাচন করুন</string>
     <string name="onboarding_sqlcrypt_download_title">এনক্রিপশন মডিউল ডাউনলোড করুন</string>
     <string name="onboarding_sqlcrypt_download_message">ডাটাবেস এনক্রিপ্ট করার জন্য এনক্রিপশন মডিউল ডাউনলোড করা প্রয়োজন। আপনি কি এখনই এটি ডাউনলোড করতে চান?</string>
+    <string name="sqlcrypt_recovery_title">এনক্রিপশন মডিউল অনুপস্থিত</string>
+    <string name="sqlcrypt_recovery_message">আপনার ডাটাবেস এনক্রিপ্ট করা আছে, কিন্তু প্রয়োজনীয় এনক্রিপশন মডিউলটি ইনস্টল করা নেই। আপনার ডেটা নিরাপদ আছে, এবং মডিউলটি ইনস্টল করা হলে আপনি আবার এটি অ্যাক্সেস করতে পারবেন।</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">এই অ্যাপটি Google Play (%s)-এর বাইরে থেকে ইনস্টল বা আপডেট করা হয়েছে, যার ফলে এনক্রিপশন মডিউলটি বাদ পড়ে থাকতে পারে। Google Play থেকে আপডেট বা পুনরায় ইনস্টল করুন, অথবা GitHub বা F-Droid থেকে স্বতন্ত্র সংস্করণ ব্যবহার করুন।</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">ডাউনলোড উপলব্ধ না হলে, Google Play থেকে অ্যাপটি আপডেট বা পুনরায় ইনস্টল করুন, অথবা GitHub বা F-Droid থেকে স্বতন্ত্র সংস্করণ ব্যবহার করুন।</string>
+    <string name="sqlcrypt_recovery_open_store_button">Google Play-তে খুলুন</string>
+    <string name="sqlcrypt_recovery_downloading">এনক্রিপশন মডিউল ডাউনলোড হচ্ছে…</string>
     <string name="onboarding_no_backups_found">কোনো ব্যাকআপ পাওয়া যায়নি।</string>
     <string name="onboarding_sync_accounts_available">সিঙ্ক অ্যাকাউন্ট উপলব্ধ রয়েছে।</string>
     <string name="onboarding_no_sync_accounts_found">কোনো সিঙ্ক অ্যাকাউন্ট পাওয়া যায়নি।</string>
@@ -1174,4 +1184,8 @@
     <string name="pick_image_intent_chooser_title">সর্বদা অ্যাপ চয়নকারী প্রদান করুন</string>
     <string name="pref_title_gms_document_scanner">ডকুমেন্ট স্ক্যানার ব্যবহার করুন</string>
     <string name="inactive_accounts_tooltip_text">নিষ্ক্রিয় হিসাবে চিহ্নিত অ্যাকাউন্টগুলি অ্যাকাউন্ট তালিকা থেকে লুকানো থাকে। আপনি %1$s &gt; %2$s এর অধীনে সেগুলি পরিচালনা করতে বা পুনরায় দৃশ্যমান করতে পারেন।</string>
+    <string name="remap_amount">সমস্ত নির্বাচিত লেনদেনে, পরিমাণ %s তে সেট করা হবে।</string>
+    <string name="dialog_title_remap_amount">নতুন পরিমাণ সেট করুন</string>
+    <string name="pref_ocr_crop_title">ছবি ক্রপ করুন</string>
+    <string name="pref_ocr_crop_summary">টেক্সট শনাক্তকরণের আগে তোলা ছবিটি ক্রপ বা ঘোরান</string>
 </resources>

@@ -18,6 +18,7 @@ import java.io.File
 import java.io.IOException
 import java.io.PushbackInputStream
 import java.security.GeneralSecurityException
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -71,9 +72,17 @@ class RestoreViewModel(application: Application) : ContentResolvingAndroidViewMo
 
     private val _permissionRequested = MutableLiveData<Unit?>(null)
     val permissionRequested: LiveData<Unit?> = _permissionRequested
-    var permissionRequestFuture: CompletableDeferred<Boolean>? = null
-    fun submitPermissionRequestResult(granted: Boolean) {
-        permissionRequestFuture?.complete(granted)
+    private val permissionRequestFuture = AtomicReference<CompletableDeferred<Boolean>?>(null)
+
+    val isWaitingForPermissionResult: Boolean
+        get() = permissionRequestFuture.get() != null
+
+    fun submitPermissionRequestResult(granted: Boolean): Boolean =
+        permissionRequestFuture.getAndSet(null)?.complete(granted) ?: false
+
+    @androidx.annotation.VisibleForTesting
+    internal fun setPermissionRequestFutureForTest(deferred: CompletableDeferred<Boolean>) {
+        permissionRequestFuture.set(deferred)
     }
 
     @Inject
@@ -231,11 +240,15 @@ class RestoreViewModel(application: Application) : ContentResolvingAndroidViewMo
                     .getString(prefHandler.getKey(PrefKey.PLANNER_CALENDAR_PATH), "")
                 if (!(calendarId == "-1" || calendarPath == "")) {
                     if (!PermissionHelper.hasCalendarPermission(getApplication())) {
+                        val deferred = CompletableDeferred<Boolean>()
+                        permissionRequestFuture.set(deferred)
                         _permissionRequested.postValue(Unit)
-                        val granted = CompletableDeferred<Boolean>().also {
-                            permissionRequestFuture = it
-                        }.await()
-                        _permissionRequested.postValue(null)
+                        val granted = try {
+                            deferred.await()
+                        } finally {
+                            permissionRequestFuture.compareAndSet(deferred, null)
+                            _permissionRequested.postValue(null)
+                        }
                         if (!granted) {
                             failureResult(
                                 Utils.getTextWithAppName(
@@ -432,7 +445,7 @@ class RestoreViewModel(application: Application) : ContentResolvingAndroidViewMo
                                     backupFiles.firstOrNull { it.name == fileName }
                                         ?.let { it to it.nameWithoutExtension }
                                 }
-                                )?.let { (image, fileName) ->
+                                )?.let { [image, fileName] ->
                                 val restoredImage = PictureDirHelper.getOutputMediaFile(
                                     fileName = fileName,
                                     temp = false,
@@ -512,8 +525,8 @@ class RestoreViewModel(application: Application) : ContentResolvingAndroidViewMo
                 do {
                     val accountId = it.getLong(0)
                     val accountName = it.getString(1)
-                    val localKey = SyncAdapter.KEY_LAST_SYNCED_LOCAL(accountId)
-                    val remoteKey = SyncAdapter.KEY_LAST_SYNCED_REMOTE(accountId)
+                    val localKey = SyncAdapter.keyLastSyncedLocal(accountId)
+                    val remoteKey = SyncAdapter.keyLastSyncedRemote(accountId)
                     if (accounts.contains(accountName)) {
                         val account = GenericAccountService.getAccount(accountName)
                         accountManager.setUserData(

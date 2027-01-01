@@ -31,6 +31,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,7 +44,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
@@ -102,6 +102,7 @@ import org.totschnig.myexpenses.provider.DataBaseAccount.Companion.GROUPING_AGGR
 import org.totschnig.myexpenses.provider.DataBaseAccount.Companion.SORT_BY_AGGREGATE
 import org.totschnig.myexpenses.provider.DataBaseAccount.Companion.SORT_DIRECTION_AGGREGATE
 import org.totschnig.myexpenses.provider.KEY_ACCOUNTID
+import org.totschnig.myexpenses.provider.KEY_AMOUNT
 import org.totschnig.myexpenses.provider.KEY_BUDGET
 import org.totschnig.myexpenses.provider.KEY_BUDGETID
 import org.totschnig.myexpenses.provider.KEY_BUDGET_ROLLOVER_PREVIOUS
@@ -129,7 +130,10 @@ import org.totschnig.myexpenses.provider.KEY_YEAR
 import org.totschnig.myexpenses.provider.TABLE_ACCOUNTS
 import org.totschnig.myexpenses.provider.TransactionProvider.DUAL_URI
 import org.totschnig.myexpenses.provider.TransactionProvider.KEY_REPLACE
+import org.totschnig.myexpenses.provider.TransactionProvider.KEY_RESULT
+import org.totschnig.myexpenses.provider.TransactionProvider.KEY_TRANSACTION_IDS
 import org.totschnig.myexpenses.provider.TransactionProvider.LATEST_PRICES_URI
+import org.totschnig.myexpenses.provider.TransactionProvider.METHOD_REMAP_AMOUNT
 import org.totschnig.myexpenses.provider.TransactionProvider.METHOD_SAVE_TRANSACTION_TAGS
 import org.totschnig.myexpenses.provider.TransactionProvider.QUERY_PARAMETER_MAPPED_OBJECTS
 import org.totschnig.myexpenses.provider.TransactionProvider.TRANSACTIONS_URI
@@ -167,6 +171,7 @@ import org.totschnig.myexpenses.viewmodel.data.FullAccount.Companion.partitionBy
 import org.totschnig.myexpenses.viewmodel.data.HeaderData
 import org.totschnig.myexpenses.viewmodel.data.HeaderDataEmpty
 import org.totschnig.myexpenses.viewmodel.data.HeaderDataError
+import org.totschnig.myexpenses.viewmodel.data.HeaderDataResult
 import org.totschnig.myexpenses.viewmodel.data.PageAccount
 import org.totschnig.myexpenses.viewmodel.data.Tag
 import org.totschnig.myexpenses.viewmodel.data.Transaction2
@@ -181,6 +186,7 @@ const val PAGE_SIZE = 150
 
 sealed class ResolvedExtraInfo {
     data class Split(val items: List<Pair<String, String?>>) : ResolvedExtraInfo()
+
     data class Trade(val trade: org.totschnig.myexpenses.viewmodel.data.Trade) : ResolvedExtraInfo()
 }
 
@@ -276,7 +282,10 @@ open class MyExpensesViewModel(
         val crStatus: CrStatus,
         val accountType: Long?,
         val isPortfolio: Boolean,
-        val sumAmount: Long = amount.amountMinor
+        val sumAmount: Long = amount.amountMinor,
+        val currency: String = amount.currencyUnit.code,
+        val isSameCurrency: Boolean = true,
+        val isTransferPeerRemappable: Boolean = true
     ) : Parcelable {
         constructor(transaction: Transaction2) : this(
             transaction.id,
@@ -287,7 +296,12 @@ open class MyExpensesViewModel(
             transaction.crStatus,
             transaction.accountType,
             transaction.isPortfolio,
-            transaction.sumAmount
+            transaction.sumAmount,
+            transaction.currency ?: transaction.displayAmount.currencyUnit.code,
+            transaction.isSameCurrency,
+            transaction.transferPeerParent == null &&
+                transaction.transferPeerIsArchived != true &&
+                transaction.transferPeerIsPortfolio != true
         )
 
         val isTransfer: Boolean
@@ -422,11 +436,12 @@ open class MyExpensesViewModel(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribedWithTimeout, SumInfo.EMPTY)
     }
 
+    private val headerDataCache = mutableMapOf<Any, StateFlow<HeaderDataResult>>()
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun buildHeaderData(account: PageAccount, v2: Boolean = false) =
+    private fun buildHeaderData(account: PageAccount) =
         filterPersistence.getValue(account.id).whereFilter.flatMapLatest { filter ->
-            val groupingQuery =
-                if (v2) account.groupingQueryV2(filter) else account.groupingQuery(filter)
+            val groupingQuery = account.groupingQuery(filter)
             contentResolver.observeQuery(
                 uri = groupingQuery.first.build(),
                 selection = groupingQuery.second,
@@ -572,14 +587,17 @@ open class MyExpensesViewModel(
 
     val List<FullAccount>.withNaturalSort: List<FullAccount>
         get() = if (sortOrderAccounts == Sort.LABEL) {
-            val (aggregates, nonAggregates) = partition { it.isAggregate }
+            val [aggregates, nonAggregates] = partition { it.isAggregate }
             nonAggregates.safeSortedWith(compareBy(getNaturalComparator()) { it.label }) +
                 aggregates
         } else {
             this
         }
 
-    fun headerData(account: PageAccount, v2: Boolean) = buildHeaderData(account, v2)
+    fun headerData(account: PageAccount): StateFlow<HeaderDataResult> =
+        headerDataCache.getOrPut(account.headerDataKey) {
+            buildHeaderData(account)
+        }
 
     fun budgetData(account: PageAccount): Flow<BudgetData?> =
         if (licenceHandler.hasTrialAccessTo(ContribFeature.BUDGET)) {
@@ -843,6 +861,24 @@ open class MyExpensesViewModel(
         value: Long,
         updateValueDate: Boolean = false
     ): Int {
+        if (transactionIds.isEmpty()) return 0
+        return when (column) {
+            KEY_AMOUNT -> remapAmount(transactionIds, value)
+
+            KEY_DATE if !updateValueDate -> remapDateWithoutValueDate(
+                buildRemapSelection(transactionIds, column),
+                value
+            )
+
+            else -> remapColumn(
+                buildRemapSelection(transactionIds, column),
+                column,
+                value
+            )
+        }
+    }
+
+    private fun buildRemapSelection(transactionIds: List<Long>, column: String): String {
         val list = transactionIds.joinToString()
         var selection = "$KEY_ROWID IN ($list)"
         if (column == KEY_ACCOUNTID) {
@@ -851,47 +887,61 @@ open class MyExpensesViewModel(
         if (column == KEY_CATID || column == KEY_DATE) {
             selection += " OR $KEY_TRANSFER_PEER IN ($list)"
         }
-        return if (column == KEY_DATE && !updateValueDate) {
-            val cashAccountType = repository.findAccountType(PREDEFINED_NAME_CASH)
-            val cashTypeId = cashAccountType?.id ?: -1L
-            val dateValue = value.takeIf { it != NULL_ITEM_ID }
-
-            val cashSelection =
-                """($selection) AND $KEY_ACCOUNTID IN (SELECT $KEY_ROWID FROM $TABLE_ACCOUNTS WHERE $KEY_TYPE = $cashTypeId)"""
-            val cashUpdate = contentResolver.update(
-                TRANSACTIONS_URI,
-                ContentValues().apply {
-                    put(KEY_DATE, dateValue)
-                    put(KEY_VALUE_DATE, dateValue)
-                },
-                cashSelection,
-                null
-            )
-            val nonCashSelection =
-                """($selection) AND $KEY_ACCOUNTID NOT IN (SELECT $KEY_ROWID FROM $TABLE_ACCOUNTS WHERE $KEY_TYPE = $cashTypeId)"""
-            val nonCashUpdate = contentResolver.update(
-                TRANSACTIONS_URI,
-                ContentValues().apply {
-                    put(KEY_DATE, dateValue)
-                },
-                nonCashSelection,
-                null
-            )
-            cashUpdate + nonCashUpdate
-        } else {
-            contentResolver.update(
-                TRANSACTIONS_URI,
-                ContentValues().apply {
-                    put(column, value.takeIf { it != NULL_ITEM_ID })
-                    if (column == KEY_DATE) {
-                        put(KEY_VALUE_DATE, value.takeIf { it != NULL_ITEM_ID })
-                    }
-                },
-                selection,
-                null
-            )
-        }
+        return selection
     }
+
+    private fun remapAmount(transactionIds: List<Long>, value: Long): Int =
+        contentResolver.call(
+            DUAL_URI,
+            METHOD_REMAP_AMOUNT,
+            null,
+            Bundle(2).apply {
+                putLongArray(KEY_TRANSACTION_IDS, transactionIds.toLongArray())
+                putLong(KEY_AMOUNT, value)
+            }
+        )!!.getInt(KEY_RESULT)
+
+    private fun remapDateWithoutValueDate(selection: String, value: Long): Int {
+        val cashAccountType = repository.findAccountType(PREDEFINED_NAME_CASH)
+        val cashTypeId = cashAccountType?.id ?: -1L
+        val dateValue = value.takeIf { it != NULL_ITEM_ID }
+
+        val cashSelection =
+            """($selection) AND $KEY_ACCOUNTID IN (SELECT $KEY_ROWID FROM $TABLE_ACCOUNTS WHERE $KEY_TYPE = $cashTypeId)"""
+        val cashUpdate = contentResolver.update(
+            TRANSACTIONS_URI,
+            ContentValues().apply {
+                put(KEY_DATE, dateValue)
+                put(KEY_VALUE_DATE, dateValue)
+            },
+            cashSelection,
+            null
+        )
+        val nonCashSelection =
+            """($selection) AND $KEY_ACCOUNTID NOT IN (SELECT $KEY_ROWID FROM $TABLE_ACCOUNTS WHERE $KEY_TYPE = $cashTypeId)"""
+        val nonCashUpdate = contentResolver.update(
+            TRANSACTIONS_URI,
+            ContentValues().apply {
+                put(KEY_DATE, dateValue)
+            },
+            nonCashSelection,
+            null
+        )
+        return cashUpdate + nonCashUpdate
+    }
+
+    private fun remapColumn(selection: String, column: String, value: Long): Int =
+        contentResolver.update(
+            TRANSACTIONS_URI,
+            ContentValues().apply {
+                put(column, value.takeIf { it != NULL_ITEM_ID })
+                if (column == KEY_DATE) {
+                    put(KEY_VALUE_DATE, value.takeIf { it != NULL_ITEM_ID })
+                }
+            },
+            selection,
+            null
+        )
 
     fun tag(transactionIds: List<Long>, tagList: ArrayList<Tag>, replace: Boolean) {
         val tagIds = tagList.map { tag -> tag.id }
@@ -927,6 +977,28 @@ open class MyExpensesViewModel(
         }
     }
 
+    suspend fun setCrStatus(itemIds: List<Long>, status: CrStatus): Int {
+        require(status == CrStatus.CLEARED || status == CrStatus.UNRECONCILED) {
+            "setCrStatus only supports CLEARED and UNRECONCILED, got $status"
+        }
+        if (itemIds.isEmpty()) return 0
+        val sourceStatus = if (status == CrStatus.CLEARED) {
+            CrStatus.UNRECONCILED
+        } else {
+            CrStatus.CLEARED
+        }
+        return viewModelScope.async(coroutineDispatcher) {
+            contentResolver.update(
+                TRANSACTIONS_URI,
+                ContentValues(1).apply {
+                    put(KEY_CR_STATUS, status.name)
+                },
+                "$KEY_ROWID IN (${itemIds.joinToString()}) AND $KEY_CR_STATUS = ?",
+                arrayOf(sourceStatus.name)
+            )
+        }.await()
+    }
+
     fun split(ids: LongArray) = liveData(context = coroutineContext()) {
         emit(repository.groupToSplitTransaction(ids))
     }
@@ -948,10 +1020,16 @@ open class MyExpensesViewModel(
         }
     }
 
+    @Suppress("ComplexCondition")
     fun canLinkSelection(): Boolean {
-        check(selectionState.value.size == 2)
-        val transaction1 = selectionState.value[0]
-        val transaction2 = selectionState.value[1]
+        val selection = selectionState.value
+        if (selection.size != 2 || selection.any {
+                it.isSplit || it.isTransfer || it.crStatus == CrStatus.VOID
+            }
+        ) {
+            return false
+        }
+        val [transaction1, transaction2] = selection
         return transaction1.accountId != transaction2.accountId && (
             transaction1.amount.amountMinor == -transaction2.amount.amountMinor ||
                 transaction1.amount.currencyUnit.code !=
@@ -988,7 +1066,7 @@ open class MyExpensesViewModel(
 
     fun print(account: PageAccount, whereFilter: Criterion?) {
         viewModelScope.launch(coroutineContext()) {
-            _pdfResult.update {
+            publishPdfResult(
                 AppDirHelper.checkAppDir(getApplication()).mapCatching {
                     val colorSource = enumValueOrDefault(
                         dataStore.data.first()[
@@ -1000,15 +1078,15 @@ open class MyExpensesViewModel(
                     )
                     pdfPrinter.print(localizedContext, account, it, whereFilter, colorSource)
                 }
-            }
+            )
         }
     }
 
     fun printBalanceSheet() {
         viewModelScope.launch(coroutineContext()) {
-            _pdfResult.update {
+            publishPdfResult(
                 AppDirHelper.checkAppDir(getApplication()).mapCatching {
-                    val (date, accounts) = accountsForBalanceSheet.first()
+                    val [date, accounts] = accountsForBalanceSheet.first()
                     balanceSheetPdfGenerator.generatePdf(
                         context = localizedContext,
                         destDir = it,
@@ -1017,7 +1095,7 @@ open class MyExpensesViewModel(
                         debts = debtSum.first()
                     )
                 }
-            }
+            )
         }
     }
 
@@ -1039,6 +1117,7 @@ open class MyExpensesViewModel(
 
     companion object {
         fun prefNameForCriteriaLegacy(accountId: Long) = "filter_%s_$accountId"
+
         fun prefNameForCriteria(accountId: Long) = "filter_$accountId"
     }
 }

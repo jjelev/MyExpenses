@@ -227,6 +227,10 @@
     <string name="pref_app_dir_title">תיקייה לגיבויים ולייצוא</string>
     <string name="pref_auto_fill_summary">מלא נתונים מהעסקה האחרונה עבור אותו מקבל תשלום / משלם</string>
     <string name="pref_backup_summary">צור גיבוי של מסד נתונים והעדפות.</string>
+    <string name="pref_digit_system_title">מערכת ספרות</string>
+    <string name="pref_digit_system_default">ברירת מחדל של השפה</string>
+    <string name="pref_digit_system_latin">לטיניות (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">ערביות-הודיות (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">ספירת שימושים</string>
     <string name="pref_category_title_export">יצוא</string>
     <string name="pref_category_title_import">יבוא</string>
@@ -543,6 +547,12 @@
     <string name="onboarding_step_sync_title">בחר שירות ענן</string>
     <string name="onboarding_sqlcrypt_download_title">הורדת מודול הצפנה</string>
     <string name="onboarding_sqlcrypt_download_message">הצפנת מסד הנתונים מחייבת הורדת מודול ההצפנה. האם ברצונך להוריד אותו כעת?</string>
+    <string name="sqlcrypt_recovery_title">מודול ההצפנה חסר</string>
+    <string name="sqlcrypt_recovery_message">מסד הנתונים שלך מוצפן, אך מודול ההצפנה הנדרש אינו מותקן. הנתונים שלך בטוחים ותוכל לגשת אליהם שוב לאחר התקנת המודול.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">אפליקציה זו הותקנה או עודכנה מחוץ ל-Google Play (%s), דבר שעלול להשמיט את מודול ההצפנה. עדכן או התקן מחדש מ-Google Play, או השתמש בגרסה העצמאית מ-GitHub או F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">אם ההורדה אינה זמינה, עדכן או התקן מחדש את האפליקציה מ-Google Play, או השתמש בגרסה העצמאית מ-GitHub או F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">פתיחה ב-Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">מוריד את מודול ההצפנה…</string>
     <string name="onboarding_no_backups_found">לא נמצאו גיבויים.</string>
     <string name="onboarding_sync_accounts_available">חשבונות סנכרון זמינים.</string>
     <string name="onboarding_no_sync_accounts_found">לא נמצאו חשבונות סנכרון.</string>
@@ -1135,4 +1145,8 @@
     <string name="pick_image_intent_chooser_title">הצע תמיד בחירת אפליקציה</string>
     <string name="pref_title_gms_document_scanner">שימוש בסורק מסמכים</string>
     <string name="inactive_accounts_tooltip_text">חשבונות שסומנו כבלתי פעילים מוסתרים מרשימת החשבונות. ניתן לנהל או להציג אותם מחדש תחת %1$s &gt; %2$s.</string>
+    <string name="remap_amount">בכל העסקאות הנבחרות, הסכום יוגדר ל-%s.</string>
+    <string name="dialog_title_remap_amount">הגדרת סכום חדש</string>
+    <string name="pref_ocr_crop_title">חיתוך תמונה</string>
+    <string name="pref_ocr_crop_summary">חיתוך או סיבוב התמונה שצולמה לפני זיהוי טקסט</string>
 </resources>

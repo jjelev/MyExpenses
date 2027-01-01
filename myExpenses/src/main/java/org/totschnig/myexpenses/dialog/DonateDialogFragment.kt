@@ -20,16 +20,17 @@ import android.content.DialogInterface
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import javax.inject.Inject
 import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.activity.ContribInfoDialogActivity
 import org.totschnig.myexpenses.injector
 import org.totschnig.myexpenses.util.licence.LicenceHandler
 import org.totschnig.myexpenses.util.licence.Package
-import javax.inject.Inject
 
 class DonateDialogFragment : BaseDialogFragment() {
     @Inject
     lateinit var licenceHandler: LicenceHandler
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (requireActivity().application as MyApplication).appComponent.inject(this)
@@ -69,6 +70,7 @@ class DonateDialogFragment : BaseDialogFragment() {
 
     companion object {
         private const val KEY_PACKAGE = "package"
+
         fun newInstance(aPackage: Package) = DonateDialogFragment().apply {
             arguments = Bundle().apply {
                 putString(KEY_PACKAGE, aPackage.id)

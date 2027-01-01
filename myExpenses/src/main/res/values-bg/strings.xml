@@ -225,6 +225,10 @@
     <string name="pref_app_dir_title">Папка за архивиране и експорт</string>
     <string name="pref_auto_fill_summary">Попълни данните от последната транзакция за същия контрагент</string>
     <string name="pref_backup_summary">Запиши сега резервно копие на базата данни и предпочитания.</string>
+    <string name="pref_digit_system_title">Система на цифрите</string>
+    <string name="pref_digit_system_default">По подразбиране за езика</string>
+    <string name="pref_digit_system_latin">Латински (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Арабско-индийски (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">По брой използвания</string>
     <string name="pref_category_title_export">Експортиране</string>
     <string name="pref_category_title_import">Внасяне на данни</string>
@@ -533,6 +537,12 @@
     <string name="onboarding_step_sync_title">Избор на облачно хранилище</string>
     <string name="onboarding_sqlcrypt_download_title">Изтегляне на модула за криптиране</string>
     <string name="onboarding_sqlcrypt_download_message">Криптирането на базата данни изисква изтегляне на модула за криптиране. Искате ли да го изтеглите сега?</string>
+    <string name="sqlcrypt_recovery_title">Липсва модулът за криптиране</string>
+    <string name="sqlcrypt_recovery_message">Базата ви данни е криптирана, но необходимият модул за криптиране не е инсталиран. Данните ви са в безопасност и ще можете да ги достъпите отново, след като модулът бъде инсталиран.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Това приложение е инсталирано или актуализирано извън Google Play (%s), което може да пропусне модула за криптиране. Актуализирайте или преинсталирайте от Google Play, или използвайте самостоятелната версия от GitHub или F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Ако изтеглянето не е налично, актуализирайте или преинсталирайте приложението от Google Play, или използвайте самостоятелната версия от GitHub или F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Отваряне в Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Изтегляне на модула за криптиране…</string>
     <string name="onboarding_no_backups_found">Не са намерени архиви.</string>
     <string name="onboarding_sync_accounts_available">Налични са профили за синхронизация.</string>
     <string name="onboarding_no_sync_accounts_found">Не са намерени профили за синхронизация.</string>
@@ -1117,4 +1127,8 @@
     <string name="pref_title_gms_document_scanner">Използвай скенер на документи</string>
     <string name="pick_image_intent_chooser_title">Винаги предлагай избор на приложение</string>
     <string name="inactive_accounts_tooltip_text">Сметките, маркирани като неактивни, са скрити от списъка със сметки. Можете да ги управлявате или да ги покажете отново в %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Сумата на всички избрани транзакции ще бъде зададена на %s.</string>
+    <string name="dialog_title_remap_amount">Задаване на нова сума</string>
+    <string name="pref_ocr_crop_title">Изрязване на изображението</string>
+    <string name="pref_ocr_crop_summary">Изрежете или завъртете заснетото изображение преди разпознаване на текст</string>
 </resources>

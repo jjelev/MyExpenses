@@ -414,6 +414,8 @@ public class TransactionProvider extends BaseTransactionProvider {
 
   public static final String METHOD_RECALCULATE_EQUIVALENT_AMOUNTS = "recalculateEquivalentAmounts";
   public static final String METHOD_RECALCULATE_EQUIVALENT_AMOUNTS_FOR_DATE = "recalculateEquivalentAmountsForDate";
+  public static final String METHOD_REMAP_AMOUNT = "remapAmount";
+  public static final String KEY_TRANSACTION_IDS = "transactionIds";
 
   public static final String METHOD_CLEANUP_UNUSED_PAYEES = "cleanupUnusedPayees";
 
@@ -1087,7 +1089,7 @@ public class TransactionProvider extends BaseTransactionProvider {
         try {
           id = MoreDbUtilsKt.insert(db, TABLE_TRANSACTIONS, values);
           if (equivalentAmount != null) {
-            insertEquivalentAmount(db, id, equivalentAmount);
+            insertEquivalentAmount(db, id, equivalentAmount, callerIsNotSyncAdapter(uri));
           }
           saveTransactionTags(db, id, tagList, true);
           db.setTransactionSuccessful();
@@ -1471,7 +1473,16 @@ public class TransactionProvider extends BaseTransactionProvider {
             count = 0;
           }
           if (hasEquivalentAmount) {
-            count = insertOrReplaceEquivalentAmount(db, equivalentAmount, where, whereArgs);
+            int equivalentCount = insertOrReplaceEquivalentAmount(
+                db,
+                equivalentAmount,
+                where,
+                whereArgs,
+                callerIsNotSyncAdapter(uri)
+            );
+            if (count == 0) {
+              count = equivalentCount;
+            }
           }
           db.setTransactionSuccessful();
         } finally {
@@ -1496,7 +1507,15 @@ public class TransactionProvider extends BaseTransactionProvider {
             count = 0;
           }
           if (hasEquivalentAmount) {
-            count = insertOrReplaceEquivalentAmount(db, id, equivalentAmount);
+            int equivalentCount = insertOrReplaceEquivalentAmount(
+                db,
+                id,
+                equivalentAmount,
+                callerIsNotSyncAdapter(uri)
+            );
+            if (count == 0) {
+              count = equivalentCount;
+            }
           }
           saveTransactionTags(db, id, tagList, true);
           db.setTransactionSuccessful();
@@ -1698,9 +1717,9 @@ public class TransactionProvider extends BaseTransactionProvider {
       for (int i = 0; i < numOperations; i++) {
         final ContentProviderOperation contentProviderOperation = operations.get(i);
         try {
-          Timber.d("URI: %s", contentProviderOperation.getUri());
+          Timber.d("applyBatch URI: %s", contentProviderOperation.getUri());
           ContentProviderResult result = contentProviderOperation.apply(this, results, i);
-          Timber.d("Result: %s", result);
+          Timber.d("applyBatch Result: %s", result);
           results[i] = result;
         } catch (Exception e) {
           Map<String, String> customData = new HashMap<>();
@@ -1815,6 +1834,19 @@ public class TransactionProvider extends BaseTransactionProvider {
         result.putInt(KEY_RESULT, recalculateEquivalentAmountsForDate(getHelper().getWritableDatabase(), Objects.requireNonNull(extras)));
         notifyChange(TRANSACTIONS_URI, true);
         notifyChange(ACCOUNTS_URI, false);
+        return result;
+      }
+      case METHOD_REMAP_AMOUNT -> {
+        Bundle result = new Bundle(1);
+        int updated = remapAmount(getHelper().getWritableDatabase(), Objects.requireNonNull(extras));
+        result.putInt(KEY_RESULT, updated);
+        if (updated > 0) {
+          setDirty(true);
+          notifyChange(TRANSACTIONS_URI, true);
+          notifyChange(ACCOUNTS_URI, false);
+          notifyChange(DEBTS_URI, false);
+          notifyChange(CATEGORIES_URI, false);
+        }
         return result;
       }
       case METHOD_FLAG_SORT -> {

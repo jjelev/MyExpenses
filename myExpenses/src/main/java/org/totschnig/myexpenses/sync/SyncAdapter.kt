@@ -50,6 +50,7 @@ import org.totschnig.myexpenses.provider.KEY_COLOR
 import org.totschnig.myexpenses.provider.KEY_CRITERION
 import org.totschnig.myexpenses.provider.KEY_CURRENCY
 import org.totschnig.myexpenses.provider.KEY_DESCRIPTION
+import org.totschnig.myexpenses.provider.KEY_DYNAMIC
 import org.totschnig.myexpenses.provider.KEY_EXCHANGE_RATE
 import org.totschnig.myexpenses.provider.KEY_EXCLUDE_FROM_TOTALS
 import org.totschnig.myexpenses.provider.KEY_KEY
@@ -246,12 +247,12 @@ class SyncAdapter @JvmOverloads constructor(
                                     // make sure user data did not stick around after a user might have cleared data
                                     accountManager.setUserData(
                                         account,
-                                        KEY_LAST_SYNCED_LOCAL(accountId),
+                                        keyLastSyncedLocal(accountId),
                                         null
                                     )
                                     accountManager.setUserData(
                                         account,
-                                        KEY_LAST_SYNCED_REMOTE(accountId),
+                                        keyLastSyncedRemote(accountId),
                                         null
                                     )
                                 } catch (e: RemoteException) {
@@ -283,8 +284,8 @@ class SyncAdapter @JvmOverloads constructor(
                         if (cursor.moveToFirst()) {
                             do {
                                 val accountId = cursor.getLong(0)
-                                val lastLocalSyncKey = KEY_LAST_SYNCED_LOCAL(accountId)
-                                val lastRemoteSyncKey = KEY_LAST_SYNCED_REMOTE(accountId)
+                                val lastLocalSyncKey = keyLastSyncedLocal(accountId)
+                                val lastRemoteSyncKey = keyLastSyncedRemote(accountId)
                                 var lastSyncedLocal = getUserDataWithDefault(
                                     accountManager,
                                     account,
@@ -598,6 +599,7 @@ class SyncAdapter @JvmOverloads constructor(
         values.put(KEY_TYPE, repository.requireAccountTypeForSync(accountMetaData.type).id)
         values.put(KEY_COLOR, accountMetaData.color)
         values.put(KEY_EXCLUDE_FROM_TOTALS, accountMetaData.excludeFromTotals)
+        values.put(KEY_DYNAMIC, accountMetaData.dynamicExchangeRates)
         if (accountMetaData.criterion != 0L) {
             values.put(KEY_CRITERION, accountMetaData.criterion)
         }
@@ -812,7 +814,7 @@ class SyncAdapter @JvmOverloads constructor(
         notification.flags = Notification.FLAG_AUTO_CANCEL
         (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(
             "SYNC",
-            account?.hashCode() ?: 0,
+            account.hashCode(),
             notification
         )
     }
@@ -947,27 +949,25 @@ class SyncAdapter @JvmOverloads constructor(
         return result
     }
 
-    private fun buildChangesUri(currentSync: Long, accountId: Long): Uri = TransactionProvider.CHANGES_URI.buildUpon()
-        .appendQueryParameter(KEY_ACCOUNTID, accountId.toString())
-        .appendQueryParameter(
-            KEY_SYNC_SEQUENCE_LOCAL,
-            currentSync.toString()
-        )
-        .build()
+    private fun buildChangesUri(currentSync: Long, accountId: Long): Uri =
+        TransactionProvider.CHANGES_URI.buildUpon()
+            .appendQueryParameter(KEY_ACCOUNTID, accountId.toString())
+            .appendQueryParameter(
+                KEY_SYNC_SEQUENCE_LOCAL,
+                currentSync.toString()
+            )
+            .build()
 
-    private fun buildInitializationUri(accountId: Long): Uri = TransactionProvider.CHANGES_URI.buildUpon()
-        .appendQueryParameter(KEY_ACCOUNTID, accountId.toString())
-        .appendBooleanQueryParameter(TransactionProvider.QUERY_PARAMETER_INIT)
-        .build()
+    private fun buildInitializationUri(accountId: Long): Uri =
+        TransactionProvider.CHANGES_URI.buildUpon()
+            .appendQueryParameter(KEY_ACCOUNTID, accountId.toString())
+            .appendBooleanQueryParameter(TransactionProvider.QUERY_PARAMETER_INIT)
+            .build()
 
     @Throws(RemoteException::class)
     private fun hasLocalChanges(provider: ContentProviderClient, changesUri: Uri) =
         provider.query(changesUri, arrayOf("count(*)"), null, null, null)?.use {
-            if (it.moveToFirst()) {
-                it.getLong(0) > 0
-            } else {
-                false
-            }
+            it.moveToFirst() && it.getLong(0) > 0
         } == true
 
     private fun getBooleanSetting(
@@ -1038,10 +1038,10 @@ class SyncAdapter @JvmOverloads constructor(
         const val TAG = "SyncAdapter"
 
         @JvmStatic
-        fun KEY_LAST_SYNCED_REMOTE(accountId: Long): String = "last_synced_remote_$accountId"
+        fun keyLastSyncedRemote(accountId: Long): String = "last_synced_remote_$accountId"
 
         @JvmStatic
-        fun KEY_LAST_SYNCED_LOCAL(accountId: Long): String = "last_synced_local_$accountId"
+        fun keyLastSyncedLocal(accountId: Long): String = "last_synced_local_$accountId"
 
         private fun getIoDelaySeconds(
             backOffMillis: Long = IO_DEFAULT_DELAY_MILLIS

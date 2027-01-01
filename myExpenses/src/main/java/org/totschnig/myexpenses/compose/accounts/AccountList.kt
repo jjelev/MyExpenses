@@ -46,7 +46,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -100,11 +99,17 @@ const val SIGMA = "Σ"
 
 sealed class AccountEvent {
     data object Edit : AccountEvent()
+
     data object Delete : AccountEvent()
+
     data class SetFlag(val flagId: Long) : AccountEvent()
+
     data object ToggleSealed : AccountEvent()
+
     data object ToggleExcludeFromTotals : AccountEvent()
+
     data object ToggleDynamicExchangeRate : AccountEvent()
+
     data class ViewPriceHistory(val commodity: String) : AccountEvent()
 }
 
@@ -401,9 +406,7 @@ fun AccountCardV2(
                 org.totschnig.myexpenses.compose.Icon(
                     icon = icon,
                     size = 12.sp,
-                    modifier = Modifier.semantics {
-                        contentDescription = account.flag.title(context)
-                    }
+                    contentDescription = account.flag.title(context)
                 )
             }
         }
@@ -572,7 +575,7 @@ fun PortfolioInventory(
                 )
                 // Quantity in Asset Units
                 if (isAsset) {
-                    asset.latestExchangeRate?.let { (_, rate) ->
+                    asset.latestExchangeRate?.let { [_, rate] ->
                         val realRate = calculateRealExchangeRate(
                             rate,
                             asset.currencyUnit,
@@ -649,7 +652,7 @@ fun AccountIndicator(
         .padding(end = 6.dp)
         .size(size)
 
-    account.progress?.let { (sign, progress) ->
+    account.progress?.let { [sign, progress] ->
         DonutInABox(
             modifier = modifier,
             progress = progress,

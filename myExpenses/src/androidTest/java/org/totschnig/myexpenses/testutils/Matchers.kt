@@ -14,6 +14,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withParent
 import androidx.test.espresso.matcher.ViewMatchers.withParentIndex
 import com.kazy.fontdrawable.FontDrawable
+import java.time.LocalDate
 import org.hamcrest.CoreMatchers.instanceOf
 import org.hamcrest.Description
 import org.hamcrest.Matcher
@@ -29,26 +30,22 @@ import org.totschnig.myexpenses.model.CrStatus
 import org.totschnig.myexpenses.ui.DateButton
 import org.totschnig.myexpenses.viewmodel.data.Account
 import org.totschnig.myexpenses.viewmodel.data.Currency
-import org.totschnig.myexpenses.viewmodel.data.FontAwesomeIcons
+import org.totschnig.myexpenses.viewmodel.data.IIconInfo
+import org.totschnig.myexpenses.viewmodel.data.IconInfo
 import org.totschnig.myexpenses.viewmodel.data.PaymentMethod
-import java.time.LocalDate
 
 fun withMethod(label: String): Matcher<Any> =
     object : BoundedMatcher<Any, PaymentMethod>(PaymentMethod::class.java) {
-        override fun matchesSafely(myObj: PaymentMethod): Boolean {
-            return myObj.label == label
-        }
+        override fun matchesSafely(myObj: PaymentMethod): Boolean = myObj.label == label
 
         override fun describeTo(description: Description) {
-            description.appendText("with method '${label}'")
+            description.appendText("with method '$label'")
         }
     }
 
 fun withStatus(status: CrStatus): Matcher<Any> =
     object : BoundedMatcher<Any, CrStatus>(CrStatus::class.java) {
-        override fun matchesSafely(myObj: CrStatus): Boolean {
-            return myObj == status
-        }
+        override fun matchesSafely(myObj: CrStatus): Boolean = myObj == status
 
         override fun describeTo(description: Description) {
             description.appendText("with status '${status.name}'")
@@ -57,9 +54,7 @@ fun withStatus(status: CrStatus): Matcher<Any> =
 
 fun withOperationType(type: Int): Matcher<Any> =
     object : BoundedMatcher<Any, OperationType>(OperationType::class.java) {
-        override fun matchesSafely(myObj: OperationType): Boolean {
-            return myObj.type == type
-        }
+        override fun matchesSafely(myObj: OperationType): Boolean = myObj.type == type
 
         override fun describeTo(description: Description) {
             description.appendText("with operation type '$type'")
@@ -68,9 +63,7 @@ fun withOperationType(type: Int): Matcher<Any> =
 
 fun withCurrency(currency: String): Matcher<Any> =
     object : BoundedMatcher<Any, Currency>(Currency::class.java) {
-        override fun matchesSafely(myObj: Currency): Boolean {
-            return myObj.code == currency
-        }
+        override fun matchesSafely(myObj: Currency): Boolean = myObj.code == currency
 
         override fun describeTo(description: Description) {
             description.appendText("with currency '$currency'")
@@ -83,22 +76,18 @@ fun withAccountType(expectedTypeName: String) =
             description.appendText("SpinnerItem.Item<AccountType>: '$expectedTypeName'")
         }
 
-        override fun matchesSafely(item: SpinnerItem.Item<AccountType>): Boolean {
-            return item.data.name == expectedTypeName
-        }
+        override fun matchesSafely(item: SpinnerItem.Item<AccountType>): Boolean =
+            item.data.name == expectedTypeName
     }
 
 fun withAccount(content: String): Matcher<Any> =
     object : BoundedMatcher<Any, IdHolder>(IdHolder::class.java) {
-        override fun matchesSafely(myObj: IdHolder): Boolean {
-            return myObj.toString() == content
-        }
+        override fun matchesSafely(myObj: IdHolder): Boolean = myObj.toString() == content
 
         override fun describeTo(description: Description) {
             description.appendText("with label '$content'")
         }
     }
-
 
 fun withAccountGrouped(expectedAccount: String): Matcher<SpinnerItem.Item<Account>> =
     object : TypeSafeMatcher<SpinnerItem.Item<Account>>() {
@@ -106,9 +95,8 @@ fun withAccountGrouped(expectedAccount: String): Matcher<SpinnerItem.Item<Accoun
             description.appendText("SpinnerItem.Item<Account>: '$expectedAccount'")
         }
 
-        override fun matchesSafely(item: SpinnerItem.Item<Account>): Boolean {
-            return item.data.label == expectedAccount
-        }
+        override fun matchesSafely(item: SpinnerItem.Item<Account>): Boolean =
+            item.data.label == expectedAccount
     }
 
 /**
@@ -123,7 +111,7 @@ fun withPositionInParent(parentViewId: Int, position: Int): Matcher<View> =
 fun toolbarTitle(): ViewInteraction =
     onView(allOf(instanceOf(TextView::class.java), withParent(withId(R.id.toolbar))))
 
-//Espresso recorder
+// Espresso recorder
 fun childAtPosition(parentMatcher: Matcher<View>, position: Int) =
     object : TypeSafeMatcher<View>() {
         override fun describeTo(description: Description) {
@@ -133,13 +121,12 @@ fun childAtPosition(parentMatcher: Matcher<View>, position: Int) =
 
         public override fun matchesSafely(view: View): Boolean {
             val parent = view.parent
-            return parent is ViewGroup && parentMatcher.matches(parent)
-                    && view == parent.getChildAt(position)
+            return parent is ViewGroup && parentMatcher.matches(parent) &&
+                view == parent.getChildAt(position)
         }
     }
 
-
-//https://google.github.io/android-testing-support-library/docs/espresso/advanced/#asserting-that-a-data-item-is-not-in-an-adapter
+// https://google.github.io/android-testing-support-library/docs/espresso/advanced/#asserting-that-a-data-item-is-not-in-an-adapter
 fun withAdaptedData(dataMatcher: Matcher<out Any>) = object : TypeSafeMatcher<View>() {
 
     override fun describeTo(description: Description) {
@@ -174,9 +161,8 @@ fun withListSize(integerMatcher: Matcher<Int>) =
             integerMatcher.describeTo(description)
         }
 
-        public override fun matchesSafely(adapterView: AdapterView<*>): Boolean {
-            return integerMatcher.matches(adapterView.adapter.count)
-        }
+        public override fun matchesSafely(adapterView: AdapterView<*>): Boolean =
+            integerMatcher.matches(adapterView.adapter.count)
     }
 
 fun withIdAndParent(id: Int, parentId: Int): Matcher<View> =
@@ -196,20 +182,13 @@ fun withChain(id: Int, ancestor1: Int, ancestor2: Int) =
         )
     )
 
-fun dateButtonHasDate(expectedDate: LocalDate): Matcher<View> {
-    return object : TypeSafeMatcher<View>() {
-        override fun describeTo(description: Description?) {
-            description?.appendText("DateButton has date: ")
-            description?.appendValue(expectedDate.toString())
-        }
-
-        override fun matchesSafely(item: View?): Boolean {
-            if (item !is DateButton) {
-                return false
-            }
-            return item.date == expectedDate
-        }
+fun dateButtonHasDate(expectedDate: LocalDate): Matcher<View> = object : TypeSafeMatcher<View>() {
+    override fun describeTo(description: Description?) {
+        description?.appendText("DateButton has date: ")
+        description?.appendValue(expectedDate.toString())
     }
+
+    override fun matchesSafely(item: View?) = item is DateButton && item.date == expectedDate
 }
 
 fun withDrawableState(state: Int): Matcher<View> {
@@ -236,16 +215,12 @@ fun withDrawableState(state: Int): Matcher<View> {
  * @param uriPrefix The string prefix to match against the Uri.
  * @return A Matcher<Uri> that can be used with IntentMatchers.hasData().
 </Uri> */
-fun uriStartsWith(uriPrefix: String?): Matcher<Uri> {
-    return object : TypeSafeMatcher<Uri>() {
-        override fun describeTo(description: Description) {
-            description.appendText("a Uri that starts with " + uriPrefix)
-        }
-
-        override fun matchesSafely(uri: Uri): Boolean {
-            return uri.toString().startsWith(uriPrefix!!)
-        }
+fun uriStartsWith(uriPrefix: String?): Matcher<Uri> = object : TypeSafeMatcher<Uri>() {
+    override fun describeTo(description: Description) {
+        description.appendText("a Uri that starts with $uriPrefix")
     }
+
+    override fun matchesSafely(uri: Uri): Boolean = uri.toString().startsWith(uriPrefix!!)
 }
 
 fun withCategoryIcon(icon: String): TypeSafeMatcher<View> {
@@ -267,12 +242,7 @@ fun withCategoryIcon(icon: String): TypeSafeMatcher<View> {
                 else -> null
             }
 
-            if (startIcon !is FontDrawable) {
-                return false
-            }
-
-            // --- 3. Use reflection to access the private 'fontCode' field ---
-            return try {
+            return startIcon is FontDrawable && try {
                 // Get the class of the drawable
                 val fontDrawableClass = startIcon.javaClass
 
@@ -286,13 +256,20 @@ fun withCategoryIcon(icon: String): TypeSafeMatcher<View> {
                 val actualFontCode = fontCodeField.get(startIcon) as? Char
 
                 // 4. Perform the comparison with the expected FontAwesome icon's unicode
-                actualFontCode == FontAwesomeIcons[icon]?.unicode
+                actualFontCode == (
+                    IIconInfo.resolveIcon(
+                        item.resources,
+                        icon
+                    ) as? IconInfo
+                    )?.unicode
             } catch (e: Exception) {
                 // If reflection fails for any reason (e.g., field name changes in a future library update),
                 // the match should fail gracefully.
                 e.printStackTrace()
                 false
             }
+
+            // --- 3. Use reflection to access the private 'fontCode' field ---
         }
     }
 }

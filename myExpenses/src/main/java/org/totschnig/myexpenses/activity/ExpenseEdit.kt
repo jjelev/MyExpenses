@@ -94,6 +94,10 @@ import org.totschnig.myexpenses.dialog.ConfirmationDialogFragment.ConfirmationDi
 import org.totschnig.myexpenses.dialog.CriterionInfo
 import org.totschnig.myexpenses.dialog.CriterionReachedDialogFragment
 import org.totschnig.myexpenses.dialog.OnCriterionDialogDismissedListener
+import org.totschnig.myexpenses.exception.AttachmentCopyStreamException
+import org.totschnig.myexpenses.exception.AttachmentDestinationWriteException
+import org.totschnig.myexpenses.exception.AttachmentSaveException
+import org.totschnig.myexpenses.exception.AttachmentSourceReadException
 import org.totschnig.myexpenses.exception.ExternalStorageNotAvailableException
 import org.totschnig.myexpenses.exception.UnknownPictureSaveException
 import org.totschnig.myexpenses.feature.Feature
@@ -126,6 +130,7 @@ import org.totschnig.myexpenses.provider.KEY_SHORT_NAME
 import org.totschnig.myexpenses.provider.KEY_TEMPLATEID
 import org.totschnig.myexpenses.provider.KEY_TYPE
 import org.totschnig.myexpenses.provider.KEY_URI
+import org.totschnig.myexpenses.supportsSqlCryptRecovery
 import org.totschnig.myexpenses.ui.AmountInput
 import org.totschnig.myexpenses.ui.ContextAwareRecyclerView
 import org.totschnig.myexpenses.ui.DateButton
@@ -395,6 +400,11 @@ open class ExpenseEdit :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (supportsSqlCryptRecovery && requireApplication().isMissingSqlCrypt) {
+            startActivity(OnboardingActivity.createSqlCryptRecoveryIntent(this, intent))
+            finish()
+            return
+        }
         setHelpVariant(HELP_VARIANT_TRANSACTION, false)
         rootBinding = OneExpenseBinding.inflate(LayoutInflater.from(this))
         rootBinding.TagRow.TagLabel.setText(R.string.tags)
@@ -521,7 +531,7 @@ open class ExpenseEdit :
                 }
                 val isNewTemplate = intent.getBooleanExtra(KEY_NEW_TEMPLATE, false)
                 if (isSplitParent) {
-                    val (contribFeature, allowed) = if (isNewTemplate) {
+                    val [contribFeature, allowed] = if (isNewTemplate) {
                         ContribFeature.SPLIT_TEMPLATE to
                             prefHandler.getBoolean(PrefKey.NEW_SPLIT_TEMPLATE_ENABLED, true)
                     } else {
@@ -678,7 +688,7 @@ open class ExpenseEdit :
     private fun showAttachments(uris: List<Pair<Uri, AttachmentInfo>>) {
         rootBinding.AttachmentGroup.removeViews(0, rootBinding.AttachmentGroup.childCount - 1)
 
-        uris.forEach { (uri, info) ->
+        uris.forEach { [uri, info] ->
             val itemBinding = AttachmentItemBinding.inflate(
                 layoutInflater,
                 rootBinding.AttachmentGroup,
@@ -1636,6 +1646,25 @@ open class ExpenseEdit :
                         }
                         CrashHandler.report(it, customData)
                         "Error while saving picture"
+                    }
+
+                    is AttachmentSaveException -> {
+                        val customData = it.toCustomData()
+                        customData.forEach { (key, value) ->
+                            crashHandler.putCustomData(key, value)
+                        }
+                        CrashHandler.report(it, customData)
+                        val detail = it.cause?.safeMessage ?: it.safeMessage
+                        when (it) {
+                            is AttachmentSourceReadException ->
+                                "Error while reading attachment: $detail"
+
+                            is AttachmentDestinationWriteException ->
+                                "Error while saving attachment: $detail"
+
+                            is AttachmentCopyStreamException ->
+                                "Error while copying attachment: $detail"
+                        }
                     }
 
                     is CalendarIntegrationNotAvailableException -> {

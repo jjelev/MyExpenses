@@ -217,6 +217,10 @@
     <string name="pref_app_dir_title">ថត​សម្រាប់​ឯកសារ​ដែល​រក្សាទុក និង​ដែលនាំចេញ</string>
     <string name="pref_auto_fill_summary">បំពេញទិន្នន័យពីប្រតិបត្តិការចុងក្រោយសម្រាប់ភាគីដូចគ្នា</string>
     <string name="pref_backup_summary">បង្កើតការបម្រុងទុក នៃមូលដ្ឋានទិន្នន័យ និងចំណង់​ចំណូល​ចិត្ត លើ sdcard នេះ។</string>
+    <string name="pref_digit_system_title">ប្រព័ន្ធលេខ</string>
+    <string name="pref_digit_system_default">លំនាំដើមតាមភាសា</string>
+    <string name="pref_digit_system_latin">ឡាតាំង (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">អារ៉ាប់-ឥណ្ឌា (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">រាប់នៃការប្រើប្រាស់</string>
     <string name="pref_category_title_export">នាំចេញ</string>
     <string name="pref_category_title_import">នាំចូល</string>
@@ -505,6 +509,12 @@
     <string name="onboarding_step_sync_title">ជ្រើសរើសសេវាកម្មពពក</string>
     <string name="onboarding_sqlcrypt_download_title">ទាញយកម៉ូឌុលអ៊ិនគ្រីប</string>
     <string name="onboarding_sqlcrypt_download_message">ការអ៊ិនគ្រីបមូលដ្ឋានទិន្នន័យតម្រូវឱ្យទាញយកម៉ូឌុលអ៊ិនគ្រីប។ តើអ្នកចង់ទាញយកវាឥឡូវនេះទេ?</string>
+    <string name="sqlcrypt_recovery_title">បាត់ម៉ូឌុលអ៊ិនគ្រីប</string>
+    <string name="sqlcrypt_recovery_message">មូលដ្ឋានទិន្នន័យរបស់អ្នកត្រូវបានអ៊ិនគ្រីប ប៉ុន្តែម៉ូឌុលអ៊ិនគ្រីបដែលត្រូវការមិនត្រូវបានដំឡើងទេ។ ទិន្នន័យរបស់អ្នកមានសុវត្ថិភាព ហើយអ្នកអាចចូលប្រើវាម្ដងទៀតបាននៅពេលដំឡើងម៉ូឌុលរួច។</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">កម្មវិធីនេះត្រូវបានដំឡើង ឬធ្វើបច្ចុប្បន្នភាពនៅក្រៅ Google Play (%s) ដែលអាចខ្វះម៉ូឌុលអ៊ិនគ្រីប។ សូមធ្វើបច្ចុប្បន្នភាព ឬដំឡើងឡើងវិញពី Google Play ឬប្រើកំណែឯករាជ្យពី GitHub ឬ F-Droid។</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">ប្រសិនបើការទាញយកមិនអាចប្រើបានទេ សូមធ្វើបច្ចុប្បន្នភាព ឬដំឡើងកម្មវិធីឡើងវិញពី Google Play ឬប្រើកំណែឯករាជ្យពី GitHub ឬ F-Droid។</string>
+    <string name="sqlcrypt_recovery_open_store_button">បើកក្នុង Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">កំពុងទាញយកម៉ូឌុលអ៊ិនគ្រីប…</string>
     <string name="onboarding_no_backups_found">រកមិនឃើញឯកសារបម្រុងទុកទេ។</string>
     <string name="onboarding_sync_accounts_available">មានគណនីសមកាលកម្ម។</string>
     <string name="onboarding_no_sync_accounts_found">រកមិនឃើញគណនីសមកាលកម្មទេ។</string>
@@ -1006,4 +1016,8 @@
     <string name="search_fts_help_column">បន្ថែមបុព្វបទដើម្បីកម្រិតការស្វែងរកទៅកាន់ជួរឈរជាក់លាក់ (ឧ. payee:ឡាក់គី, category:អាហារ, tag:ការងារ)។ អាចប្រើបាន៖ \'comment\' (កំណត់ហេតុ), \'payee\' (ភាគីផ្ទុយ), \'category\' (ចំណាត់ថ្នាក់), \'tag\' (ស្លាក), \'ref\' (លេខ​យោង)</string>
     <string name="search_fts_error_malformed">ប្រតិបត្តិករស្វែងរកមិនពេញលេញ ឬសញ្ញាសម្រង់មិនស៊ីគ្នា</string>
     <string name="inactive_accounts_tooltip_text">គណនីដែលបានសម្គាល់ថាអសកម្មត្រូវបានលាក់ពីបញ្ជីគណនី។ អ្នកអាចគ្រប់គ្រង ឬបង្ហាញពួកវាឡើងវិញនៅក្រោម %1$s &gt; %2$s។</string>
+    <string name="remap_amount">នៅលើប្រតិបត្តិការដែលបានជ្រើសរើសទាំងអស់ ចំនួនទឹកប្រាក់នឹងត្រូវកំណត់ទៅ %s។</string>
+    <string name="dialog_title_remap_amount">កំណត់ចំនួនទឹកប្រាក់ថ្មី</string>
+    <string name="pref_ocr_crop_title">កាត់រូបភាព</string>
+    <string name="pref_ocr_crop_summary">កាត់ ឬបង្វិលរូបភាពដែលបានថត មុនពេលការទទួលស្គាល់អត្ថបទ</string>
 </resources>

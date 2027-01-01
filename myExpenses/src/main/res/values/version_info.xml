@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="versions">
+        <item>905;4.2.0</item>
+        <item>904;4.1.9</item>
         <item>902;4.1.8</item>
         <item>901;4.1.7</item>
         <item>899;4.1.6</item>
@@ -82,6 +84,7 @@
     <string name="version_more_info_416">117722845588489467</string>
     <string name="version_more_info_417">117773254984401837</string>
     <string name="version_more_info_418">117795309270694728</string>
+    <string name="version_more_info_419">117840558185539945</string>
 
     <!-- Github -->
     <!-- Legacy -->
@@ -125,6 +128,8 @@
     <string name="project_board_416">202</string>
     <string name="project_board_417">203</string>
     <string name="project_board_418">204</string>
+    <string name="project_board_419">205</string>
+    <string name="project_board_420">206</string>
 
     <string-array name="whats_new_380">
         <item>@string/merge_categories_dialog_title</item>

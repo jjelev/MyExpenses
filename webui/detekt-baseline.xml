@@ -3,9 +3,7 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:WebInputService.kt:WebInputService$override fun onStartCommand: Int</ID>
-    <ID>CyclomaticComplexMethod:WebInputService.kt:WebInputService$private fun Route.serve</ID>
     <ID>LongMethod:WebInputService.kt:WebInputService$override fun onStartCommand: Int</ID>
-    <ID>LongMethod:WebInputService.kt:WebInputService$private fun Route.serve</ID>
     <ID>MagicNumber:Certificates.kt:0x0500</ID>
     <ID>MagicNumber:Certificates.kt:0x10</ID>
     <ID>MagicNumber:Certificates.kt:0x17</ID>
@@ -26,7 +24,6 @@
     <ID>MagicNumber:Certificates.kt:8</ID>
     <ID>MagicNumber:WebInputService.kt:WebInputService$9000</ID>
     <ID>MagicNumber:WebInputService.kt:WebInputService$9050</ID>
-    <ID>NewLineAtEndOfFile:TransactionDTO.kt:org.totschnig.webui.TransactionDTO.kt</ID>
     <ID>NewLineAtEndOfFile:WebUiComponent.kt:org.totschnig.webui.WebUiComponent.kt</ID>
     <ID>ReturnCount:WebInputService.kt:WebInputService$override fun onStartCommand: Int</ID>
     <ID>TooManyFunctions:Certificates.kt:org.totschnig.webui.Certificates.kt</ID>

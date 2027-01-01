@@ -60,6 +60,12 @@
     <string name="onboarding_step_sync_title">Pilih backend cloud</string>
     <string name="onboarding_sqlcrypt_download_title">Unduh modul enkripsi</string>
     <string name="onboarding_sqlcrypt_download_message">Mengenkripsi database memerlukan pengunduhan modul enkripsi. Apakah Anda ingin mengunduhnya sekarang?</string>
+    <string name="sqlcrypt_recovery_title">Modul enkripsi tidak ada</string>
+    <string name="sqlcrypt_recovery_message">Database Anda dienkripsi, tetapi modul enkripsi yang diperlukan tidak terpasang. Data Anda aman, dan Anda dapat mengaksesnya kembali setelah modul terpasang.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Aplikasi ini dipasang atau diperbarui di luar Google Play (%s), yang mungkin tidak menyertakan modul enkripsi. Perbarui atau pasang ulang dari Google Play, atau gunakan versi mandiri dari GitHub atau F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Jika unduhan tidak tersedia, perbarui atau pasang ulang aplikasi dari Google Play, atau gunakan versi mandiri dari GitHub atau F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Buka di Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Mengunduh modul enkripsi…</string>
     <string name="onboarding_no_backups_found">Tidak ada cadangan yang ditemukan.</string>
     <string name="onboarding_sync_accounts_available">Akun sinkronisasi tersedia.</string>
     <string name="onboarding_no_sync_accounts_found">Tidak ada akun sinkronisasi yang ditemukan.</string>
@@ -312,6 +318,10 @@
     <string name="pref_app_dir_title">Folder untuk cadangan dan ekspor</string>
     <string name="pref_auto_fill_summary">Isi data dari transaksi terakhir untuk pihak lawan yang sama</string>
     <string name="pref_backup_summary">Buat cadangan database dan preferensi.</string>
+    <string name="pref_digit_system_title">Sistem angka</string>
+    <string name="pref_digit_system_default">Bawaan bahasa</string>
+    <string name="pref_digit_system_latin">Latin (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arab-India (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Jumlah penggunaan</string>
     <string name="pref_category_title_export">Ekspor</string>
     <string name="pref_category_title_import">Impor</string>
@@ -993,4 +1003,8 @@
     <string name="split_pane_view">Tampilan terpisah</string>
     <string name="trade_add_cost">Tambah biaya</string>
     <string name="inactive_accounts_tooltip_text">Akun yang ditandai sebagai tidak aktif disembunyikan dari daftar akun. Anda dapat mengelola atau menampilkan kembali akun tersebut di %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Pada semua transaksi yang dipilih, jumlah akan diatur ke %s.</string>
+    <string name="dialog_title_remap_amount">Atur jumlah baru</string>
+    <string name="pref_ocr_crop_title">Potong gambar</string>
+    <string name="pref_ocr_crop_summary">Potong atau putar gambar yang diambil sebelum pengenalan teks</string>
 </resources>

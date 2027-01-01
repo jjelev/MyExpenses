@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,6 +89,7 @@ import org.totschnig.myexpenses.compose.conditional
 import org.totschnig.myexpenses.compose.isPhone
 import org.totschnig.myexpenses.compose.isTablet
 import org.totschnig.myexpenses.compose.transactions.Action
+import org.totschnig.myexpenses.compose.transactions.SelectionAction
 import org.totschnig.myexpenses.compose.transactions.TransactionScreen
 import org.totschnig.myexpenses.dialog.MenuItem
 import org.totschnig.myexpenses.model.AccountFlag
@@ -130,22 +131,34 @@ sealed class Screen(
 
 sealed class AppEvent {
     object CreateAccount : AppEvent()
+
     object CreatePortfolio : AppEvent()
+
     data class CreateTransaction(
         val action: Action,
         val transferEnabled: Boolean = true
     ) : AppEvent()
 
     data class SetAccountGrouping(val newGrouping: AccountGrouping<*>) : AppEvent()
+
     data class SetTransactionGrouping(val grouping: Grouping) : AppEvent()
+
     data class SetTransactionSort(val transactionSort: TransactionSort) : AppEvent()
+
     object PrintBalanceSheet : AppEvent()
-    data class ContextMenuItemClicked(@param:IdRes val itemId: Int) : AppEvent()
+
+    data class ContextMenuItemClicked(val action: SelectionAction) : AppEvent()
+
     data class MenuItemClicked(@param:IdRes val itemId: Int, val tag: Any? = null) : AppEvent()
+
     object Sort : AppEvent()
+
     data class CopyToClipBoard(val text: String) : AppEvent()
+
     object ToggleNavigation : AppEvent()
-    data class SaveTrade(val intent: TradeIntent) : AppEvent()
+
+    data class SaveTrade(val portfolio: FullAccount, val intent: TradeIntent) : AppEvent()
+
     data class ShowUpgrade(val feature: ContribFeature) : AppEvent()
 }
 
@@ -173,7 +186,6 @@ fun MainScreenAdaptive(
     selectedAccountId: Long,
     onAppEvent: AppEventHandler,
     onAccountEvent: AccountEventHandler,
-    onPrepareContextMenuItem: (itemId: Int) -> Boolean,
     onPrepareMenuItem: (itemId: Int) -> Boolean,
     flags: List<AccountFlag> = emptyList(),
     bankIcon: (@Composable (Modifier, Long) -> Unit)? = null,
@@ -374,7 +386,7 @@ fun MainScreenAdaptive(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.statusBars)
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
     ) {
         adView(isAdLoaded)
         NavigationSuiteScaffold(
@@ -564,7 +576,6 @@ fun MainScreenAdaptive(
                                 viewModel = viewModel,
                                 onEvent = onAppEvent,
                                 onAccountEvent = onAccountEvent,
-                                onPrepareContextMenuItem = onPrepareContextMenuItem,
                                 onPrepareMenuItem = onPrepareMenuItem,
                                 pageContent = pageContent,
                                 bankIcon = bankIcon,

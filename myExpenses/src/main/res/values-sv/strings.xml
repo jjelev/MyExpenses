@@ -461,6 +461,12 @@
     <string name="onboarding_step_sync_title">Välj molntjänst</string>
     <string name="onboarding_sqlcrypt_download_title">Ladda ner krypteringsmodul</string>
     <string name="onboarding_sqlcrypt_download_message">Kryptering av databasen kräver att krypteringsmodulen laddas ner. Vill du ladda ner den nu?</string>
+    <string name="sqlcrypt_recovery_title">Krypteringsmodul saknas</string>
+    <string name="sqlcrypt_recovery_message">Din databas är krypterad, men den nödvändiga krypteringsmodulen är inte installerad. Dina data är säkra och du kan komma åt dem igen när modulen är installerad.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Den här appen installerades eller uppdaterades utanför Google Play (%s), vilket kan utelämna krypteringsmodulen. Uppdatera eller installera om från Google Play, eller använd den fristående versionen från GitHub eller F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Om nedladdningen inte är tillgänglig, uppdatera eller installera om appen från Google Play, eller använd den fristående versionen från GitHub eller F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Öppna i Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">Laddar ner krypteringsmodul…</string>
     <string name="onboarding_no_backups_found">Inga säkerhetskopior hittades.</string>
     <string name="onboarding_sync_accounts_available">Synkroniseringskonton är tillgängliga.</string>
     <string name="onboarding_no_sync_accounts_found">Inga synkroniseringskonton hittades.</string>
@@ -494,6 +500,10 @@
     <string name="planner_create_calendar_failure">Kan inte skapa lokal planerarkalender</string>
     <string name="planner_create_calendar_success">Lokal planerarkalender framgångsrikt skapad</string>
     <string name="pref_backup_summary">Skapa en säkerhetskopia av databasen och inställningarna.</string>
+    <string name="pref_digit_system_title">Siffersystem</string>
+    <string name="pref_digit_system_default">Standard för språk</string>
+    <string name="pref_digit_system_latin">Latinska (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arabisk-indiska (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Antal användningar</string>
     <string name="pref_manage_sync_backends_title">Synkroniseringsbackends</string>
     <string name="pref_manage_sync_backends_summary">Lägg till backends för att synkronisera konton (%s).</string>
@@ -1014,4 +1024,8 @@
     <string name="trade_transfer">Överföring</string>
     <string name="trade_withdraw">Uttag</string>
     <string name="inactive_accounts_tooltip_text">Konton som markerats som inaktiva är dolda från kontolistan. Du kan hantera eller visa dem igen under %1$s &gt; %2$s.</string>
+    <string name="remap_amount">På alla valda transaktioner sätts summan till %s.</string>
+    <string name="dialog_title_remap_amount">Ange ny summa</string>
+    <string name="pref_ocr_crop_title">Beskär bild</string>
+    <string name="pref_ocr_crop_summary">Beskär eller rotera den tagna bilden före textigenkänning</string>
 </resources>

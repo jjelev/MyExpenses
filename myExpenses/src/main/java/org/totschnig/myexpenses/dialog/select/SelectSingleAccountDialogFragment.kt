@@ -27,6 +27,7 @@ open class SelectSingleAccountDialogFragment : SelectSingleDialogFragment() {
 
     companion object {
         const val KEY_EXCLUDED_IDS = "excludedIds"
+
         fun newInstance(dialogTitle: Int, emptyMessage: Int, excludedIds: List<Long>) =
             SelectSingleAccountDialogFragment().apply {
                 arguments =
@@ -37,10 +38,9 @@ open class SelectSingleAccountDialogFragment : SelectSingleDialogFragment() {
             dialogTitle: Int,
             emptyMessage: Int? = null,
             requestKey: String,
-            excludedIds: List<Long>,
+            excludedIds: List<Long>
         ) = buildArguments(dialogTitle, emptyMessage, requestKey).apply {
             putLongArray(KEY_EXCLUDED_IDS, excludedIds.toLongArray())
         }
-
     }
 }

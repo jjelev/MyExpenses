@@ -223,6 +223,10 @@
     <string name="pm_type_neutral">Neutrala</string>
     <string name="pref_app_dir_title">Babeskopia eta esportazioetarako karpeta</string>
     <string name="pref_backup_summary">Sortu datu-base eta hobespenen babeskopia bat.</string>
+    <string name="pref_digit_system_title">Digitu-sistema</string>
+    <string name="pref_digit_system_default">Hizkuntzaren lehenetsia</string>
+    <string name="pref_digit_system_latin">Latindarrak (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arabiar-indiarrak (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Erabilera kontaketa</string>
     <string name="pref_category_title_export">Esportatu</string>
     <string name="pref_category_title_import">Inportatu</string>
@@ -526,6 +530,12 @@
     <string name="onboarding_step_sync_title">Aukeratu hodeiko zerbitzua</string>
     <string name="onboarding_sqlcrypt_download_title">Deskargatu zifratze-modulua</string>
     <string name="onboarding_sqlcrypt_download_message">Datu-basea zifratzeko zifratze-modulua deskargatu behar da. Orain deskargatu nahi duzu?</string>
+    <string name="sqlcrypt_recovery_title">Zifratze-modulua falta da</string>
+    <string name="sqlcrypt_recovery_message">Zure datu-basea zifratuta dago, baina beharrezko zifratze-modulua ez dago instalatuta. Zure datuak seguru daude, eta modulua instalatutakoan berriro atzitu ahal izango dituzu.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Aplikazio hau Google Play-tik kanpo instalatu edo eguneratu da (%s), eta horrek zifratze-modulua kanpoan utz dezake. Eguneratu edo berrinstalatu Google Play-tik, edo erabili GitHub edo F-Droid-eko bertsio autonomoa.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Deskarga erabilgarri ez badago, eguneratu edo berrinstalatu aplikazioa Google Play-tik, edo erabili GitHub edo F-Droid-eko bertsio autonomoa.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Ireki Google Play-n</string>
+    <string name="sqlcrypt_recovery_downloading">Zifratze-modulua deskargatzen…</string>
     <string name="onboarding_no_backups_found">Ez da babeskopiarik aurkitu.</string>
     <string name="onboarding_sync_accounts_available">Sinkronizazio-kontuak eskuragarri daude.</string>
     <string name="onboarding_no_sync_accounts_found">Ez da sinkronizazio-konturik aurkitu.</string>
@@ -620,4 +630,8 @@
     <string name="search_fts_error_malformed">Bilaketa-operadore osatugabea edo parekatu gabeko komatxoak</string>
     <string name="inactive_accounts_tooltip_text">Inaktibo gisa markatutako kontuak kontuen zerrendatik ezkutatuta daude. %1$s &gt; %2$s atalean kudeatu edo berriro bistaratu ditzakezu.</string>
     <string name="backup_error_passphrase_decryption">Ezin da gordetako babeskopiaren pasa-esaldia desenkriptatu. Mesedez, berrezarri zure pasa-esaldia Ezarpenak atalean.</string>
+    <string name="remap_amount">Hautatutako transakzio guztietan, kopurua %s gisa ezarriko da.</string>
+    <string name="dialog_title_remap_amount">Ezarri kopuru berria</string>
+    <string name="pref_ocr_crop_title">Moztu irudia</string>
+    <string name="pref_ocr_crop_summary">Moztu edo biratu ateratako irudia testu-ezagutza baino lehen</string>
 </resources>

@@ -1,20 +1,25 @@
 package org.totschnig.myexpenses.testutils
 
 import android.os.Build
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import org.hamcrest.Matchers.containsString
@@ -27,6 +32,7 @@ import org.junit.rules.TestRule
 import org.totschnig.myexpenses.BuildConfig
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.compose.TestTags
+import org.totschnig.myexpenses.compose.transactions.SelectionAction
 import org.totschnig.myexpenses.dialog.MenuItem
 import org.totschnig.myexpenses.preference.PrefKey
 import org.totschnig.myexpenses.test.espresso.SettingsTest
@@ -54,6 +60,7 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
         scenario(scenario)
     }
 
+    @OptIn(ExperimentalTestApi::class)
     private fun scenario(scenario: String) {
         when (scenario) {
             "1" -> {
@@ -85,11 +92,19 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 }
                 takeScreenshot("7_export")
                 pressBack()
+                composeTestRule.waitUntilAtLeastOneExists(
+                    hasTestTag(TestTags.LIST),
+                    timeoutMillis = 5_000
+                )
                 clickContextItem(R.string.details)
                 if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
                     // https://github.com/android/android-test/issues/444
                     Thread.sleep(500)
                 }
+                composeTestRule.waitUntilAtLeastOneExists(
+                    hasText(getString(R.string.menu_edit)),
+                    timeoutMillis = 5_000
+                )
                 composeTestRule.onNodeWithText(getString(R.string.menu_edit)).performClick()
                 closeSoftKeyboard()
                 takeScreenshot("6_split")
@@ -110,6 +125,9 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 takeScreenshot("4_history")
                 pressBack()
                 selectNavigationItem(MenuItem.Budget.testTag)
+                composeTestRule.waitUntil(timeoutMillis = 5_000) {
+                    listNode.onChildren().fetchSemanticsNodes().isNotEmpty()
+                }
                 listNode.onChildren()[0].performClick()
                 if (isLarge) {
                     takeScreenshot("5_budget")
@@ -166,6 +184,10 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 clickMenuItem(R.id.TOGGLE_INCLUDE_TRANSFERS_COMMAND)
                 takeScreenshot("4_history")
                 pressBack()
+                composeTestRule.waitUntilAtLeastOneExists(
+                    hasTestTag(TestTags.LIST),
+                    timeoutMillis = 5_000
+                )
                 listNode.onChildren()
                     .filter(
                         hasText(
@@ -195,6 +217,45 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 takeScreenshot("custom_year_start")
             }
 
+            "5" -> {
+                navigateToTransactions()
+                openCab(SelectionAction.SelectAll)
+                composeTestRule.onNodeWithTag(TestTags.OVERFLOW_MENU).performClick()
+                composeTestRule.waitUntilAtLeastOneExists(
+                    hasTestTag(SelectionAction.MarkCleared.testTag),
+                    timeoutMillis = 5_000
+                )
+                composeTestRule.onNodeWithTag(SelectionAction.MarkCleared.testTag)
+                    .performMouseInput { enter(center) }
+                composeTestRule.waitForIdle()
+                takeScreenshot("bulk_status")
+            }
+
+            "6" -> {
+                navigateToTransactions()
+                openCab(SelectionAction.SelectAll)
+                clickMenuItemOverflowCompose(SelectionAction.REMAP_TEST_TAG)
+                composeTestRule.waitUntilAtLeastOneExists(
+                    hasTestTag(SelectionAction.RemapAmount.testTag),
+                    timeoutMillis = 5_000
+                )
+                clickMenuItemCompose(SelectionAction.RemapAmount)
+                onIdle()
+                onView(
+                    withIdAndParent(
+                        R.id.AmountEditText,
+                        R.id.amount
+                    )
+                ).inRoot(isDialog())
+                    .perform(click(), replaceText("1250"))
+                try {
+                    closeSoftKeyboard()
+                } catch (_: Exception) {
+                }
+                onIdle()
+                takeScreenshot("bulk_remap_amount")
+            }
+
             else -> {
                 throw IllegalArgumentException("Unknown scenario" + BuildConfig.TEST_SCENARIO)
             }
@@ -212,6 +273,14 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
                 app.fixture.setupYearStartFixture(repository, homeCurrency, prefHandler)
             }
 
+            "5" -> {
+                app.fixture.setupBulkStatusFixture(repository, homeCurrency)
+            }
+
+            "6" -> {
+                app.fixture.setupBulkRemapAmountFixture(repository, homeCurrency)
+            }
+
             else -> {
                 app.fixture.setup(scenario == "2", repository, plannerUtils, homeCurrency)
             }
@@ -220,6 +289,10 @@ abstract class TestMain(locale: String?) : BaseMyExpensesTest() {
         prefHandler.putInt(PrefKey.CURRENT_VERSION, versionNumber)
         prefHandler.putInt(PrefKey.FIRST_INSTALL_VERSION, versionNumber)
         launch(app.fixture.account1.id)
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasTestTag(TestTags.LIST),
+            timeoutMillis = 5_000
+        )
     }
 
     private fun takeScreenshot(fileName: String) {

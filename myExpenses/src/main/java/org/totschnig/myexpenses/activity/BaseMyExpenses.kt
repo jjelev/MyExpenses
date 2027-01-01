@@ -8,12 +8,9 @@ import android.os.Parcelable
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.annotation.IdRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -44,7 +41,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.totschnig.myexpenses.R
-import org.totschnig.myexpenses.compose.conditional
 import org.totschnig.myexpenses.compose.filter.FilterCard
 import org.totschnig.myexpenses.compose.filter.FilterDialog
 import org.totschnig.myexpenses.compose.filter.FilterHandler
@@ -57,6 +53,7 @@ import org.totschnig.myexpenses.compose.transactions.HeaderEventHandler
 import org.totschnig.myexpenses.compose.transactions.ItemRenderer
 import org.totschnig.myexpenses.compose.transactions.NewTransactionRenderer
 import org.totschnig.myexpenses.compose.transactions.RenderType
+import org.totschnig.myexpenses.compose.transactions.SelectionAction
 import org.totschnig.myexpenses.compose.transactions.TransactionEvent
 import org.totschnig.myexpenses.compose.transactions.TransactionEventHandler
 import org.totschnig.myexpenses.compose.transactions.TransactionList
@@ -151,6 +148,7 @@ import org.totschnig.myexpenses.viewmodel.UpgradeHandlerViewModel
 import org.totschnig.myexpenses.viewmodel.data.AggregateAccount
 import org.totschnig.myexpenses.viewmodel.data.BaseAccount
 import org.totschnig.myexpenses.viewmodel.data.FullAccount
+import org.totschnig.myexpenses.viewmodel.data.HeaderData
 import org.totschnig.myexpenses.viewmodel.data.HeaderDataEmpty
 import org.totschnig.myexpenses.viewmodel.data.HeaderRow
 import org.totschnig.myexpenses.viewmodel.data.PageAccount
@@ -856,6 +854,16 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
         }
     }
 
+    protected fun setCrStatus(itemIds: List<Long>, status: CrStatus) {
+        if (itemIds.isEmpty()) return
+        lifecycleScope.launch {
+            if (checkSealed(itemIds, withTransfer = false)) {
+                viewModel.setCrStatus(itemIds, status)
+                finishActionMode()
+            }
+        }
+    }
+
     suspend fun checkSealed(itemIds: List<Long>, withTransfer: Boolean = true) =
         viewModel.checkSealedStatus(itemIds, withTransfer).fold(
             onSuccess = {
@@ -1213,34 +1221,10 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
         }
     }
 
-    fun isContextMenuItemVisible(itemId: Int): Boolean {
-        val hasTransfer = selectionState.any { it.isTransfer }
-        val hasSplit = selectionState.any { it.isSplit }
-        val hasVoid = selectionState.any { it.crStatus == CrStatus.VOID }
-        val hasTrade = selectionState.any { it.isPortfolio }
-        return when (itemId) {
-            R.id.REMAP_ACCOUNT_COMMAND -> accountCount > 1 && !hasTrade
-
-            R.id.REMAP_PAYEE_COMMAND -> !hasTransfer && !hasTrade
-
-            R.id.REMAP_CATEGORY_COMMAND -> !hasSplit
-
-            R.id.REMAP_METHOD_COMMAND -> !hasTransfer && !hasTrade
-
-            R.id.SPLIT_TRANSACTION_COMMAND -> !hasSplit && !hasVoid
-
-            R.id.LINK_TRANSFER_COMMAND ->
-                selectionState.count() == 2 &&
-                    !hasSplit && !hasTransfer && !hasVoid &&
-                    viewModel.canLinkSelection()
-
-            R.id.UNDELETE_COMMAND -> hasVoid
-
-            else -> true
-        }
-    }
-
-    fun BaseAccount?.isMenuItemVisible(itemId: Int): Boolean = when (itemId) {
+    fun BaseAccount?.isMenuItemVisible(
+        itemId: Int,
+        hasMatchingItems: Boolean = hasItems
+    ): Boolean = when (itemId) {
         R.id.SEARCH_COMMAND -> hasItems
 
         R.id.DISTRIBUTION_COMMAND -> sumInfo.value.mappedCategories
@@ -1257,7 +1241,8 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
                 when (itemId) {
                     R.id.SYNC_COMMAND -> fullAccount?.syncAccountName != null
 
-                    R.id.HISTORY_COMMAND, R.id.RESET_COMMAND, R.id.PRINT_COMMAND -> hasItems
+                    R.id.HISTORY_COMMAND, R.id.RESET_COMMAND, R.id.PRINT_COMMAND ->
+                        hasItems && hasMatchingItems
 
                     R.id.DISTRIBUTION_COMMAND -> sumInfo.value.mappedCategories
 
@@ -1281,18 +1266,43 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
         }
     }
 
-    fun onContextItemClicked(@IdRes itemId: Int): Boolean {
-        if (remapHandler.handleActionItemClick(itemId)) return true
-        when (itemId) {
-            R.id.DELETE_COMMAND -> delete(selectionState.map { it.id to it.crStatus })
-            R.id.MAP_TAG_COMMAND -> tagHandler.tag()
-            R.id.SPLIT_TRANSACTION_COMMAND -> split(selectionState.map { it.id })
-            R.id.LINK_TRANSFER_COMMAND -> linkTransfer()
-            R.id.SELECT_ALL_COMMAND -> selectAll()
-            R.id.UNDELETE_COMMAND -> undelete(selectionState.map { it.id })
-            else -> return false
+    @Suppress("CyclomaticComplexMethod")
+    fun onContextItemClicked(action: SelectionAction) {
+        when (action) {
+            SelectionAction.Delete -> delete(selectionState.map { it.id to it.crStatus })
+
+            SelectionAction.MapTag -> tagHandler.tag()
+
+            SelectionAction.Split -> split(selectionState.map { it.id })
+
+            SelectionAction.LinkTransfer -> linkTransfer()
+
+            SelectionAction.SelectAll -> selectAll()
+
+            SelectionAction.UnDelete -> undelete(selectionState.map { it.id })
+
+            SelectionAction.MarkCleared -> setCrStatus(
+                selectionState.filter { it.crStatus == CrStatus.UNRECONCILED }.map { it.id },
+                CrStatus.CLEARED
+            )
+
+            SelectionAction.MarkUnreconciled -> setCrStatus(
+                selectionState.filter { it.crStatus == CrStatus.CLEARED }.map { it.id },
+                CrStatus.UNRECONCILED
+            )
+
+            SelectionAction.RemapAccount -> remapHandler.remapAccount()
+
+            SelectionAction.RemapMethod -> remapHandler.remapMethod()
+
+            SelectionAction.RemapPayee -> remapHandler.remapPayee()
+
+            SelectionAction.RemapCategory -> remapHandler.remapCategory()
+
+            SelectionAction.RemapDate -> remapHandler.remapDate()
+
+            SelectionAction.RemapAmount -> remapHandler.remapAmount()
         }
-        return true
     }
 
     private fun split(itemIds: List<Long>) {
@@ -1619,8 +1629,7 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
     fun Page(
         account: PageAccount,
         accountCount: Int,
-        isCurrentPage: Boolean,
-        v2: Boolean = false
+        isCurrentPage: Boolean
     ) {
         val coroutineScope = rememberCoroutineScope()
         val preferredSearchType =
@@ -1671,16 +1680,12 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
         }
 
         val headerData =
-            remember(account.queryKey, account.openingBalance) { viewModel.headerData(account, v2) }
+            remember(account.headerDataKey) { viewModel.headerData(account) }
 
         val isProcessingFilter = remember { mutableStateOf(false) }
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .conditional(!v2) {
-                    background(MaterialTheme.colorScheme.background)
-                }
+            modifier = Modifier.fillMaxSize()
         ) {
             val persistence =
                 remember(account.id) { viewModel.filterPersistence.getValue(account.id) }
@@ -1774,7 +1779,8 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
                     TransactionList(
                         modifier = Modifier.weight(1f),
                         lazyPagingItems = lazyPagingItems,
-                        headerData = headerData,
+                        headerData = (headerData as? HeaderData)?.copy(account = account)
+                            ?: headerData,
                         budgetData = remember(account.grouping) { viewModel.budgetData(account) }
                             .collectAsState(null),
                         selectionHandler = if (modificationAllowed) {
@@ -1952,6 +1958,11 @@ abstract class BaseMyExpenses<T : MyExpensesViewModel> :
                             }
                         }
                     }
+                    true
+                }
+
+                RemapHandler.DIALOG_TAG_REMAP_AMOUNT -> {
+                    remapHandler.onAmountResult(extras)
                     true
                 }
 

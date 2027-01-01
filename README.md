@@ -53,7 +53,7 @@ Credits
 - [Donut](https://github.com/futuredapp/donut)
 - [Copper](https://github.com/cashapp/copper)
 - [andOTP](https://github.com/andOTP/andOTP) (EncryptionHelper)
-- [Font-Awesome](https://github.com/FortAwesome/Font-Awesome) (Category Icons)
+- [Font-Awesome](https://github.com/FortAwesome/Font-Awesome) (7.3.1, Category Icons)
 - [PageIndicatorView](https://github.com/romandanylyk/PageIndicatorView)
 - [FlexboxLayout](https://github.com/google/flexbox-layout)
 - [Android Image Cropper](https://github.com/ArthurHub/Android-Image-Cropper)
@@ -79,6 +79,9 @@ Code has also been contributed by:
 - [cbueth](https://github.com/cbueth) : Mutual TLS for WebDAV
 - [mvanhorn](https://github.com/mvanhorn) : [#1990](https://github.com/mtotschnig/MyExpenses/issues/1990)
 - [castn](https://github.com/castn) : German categories, Setup for Ktlint and Detekt
+- [jssrom](https://github.com/jssrom) : [#1993](https://github.com/mtotschnig/MyExpenses/issues/1993)
+
+- [TimelordLeo](https://github.com/TimelordLeo) reported [GHSA-fr2q-qqfx-7m6q](https://github.com/mtotschnig/MyExpenses/security/advisories/GHSA-fr2q-qqfx-7m6q) and supported work on the fix!
 
 Build
 =====

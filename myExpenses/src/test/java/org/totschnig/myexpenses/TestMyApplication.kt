@@ -30,12 +30,16 @@ class TestMyApplication : MyApplication() {
     var featureManagerDelegate: FeatureManager? = null
     var bankingFeatureDelegate: BankingFeature? = null
 
+    override fun initWorkManager() {
+        // Robolectric tests initialize WorkManager via WorkManagerTestInitHelper
+    }
+
     override fun buildAppComponent(): AppComponent = DaggerAppComponent.builder()
         .licenceModule(MockLicenceModule(Clock.systemUTC()))
         .applicationContext(this)
         .uiModule(object : UiModule() {
             override fun provideDiscoveryHelper(prefHandler: PrefHandler) =
-                IDiscoveryHelper.NO_OP
+                IDiscoveryHelper.NoOp
 
             override fun provideAdHandlerFactory(
                 application: MyApplication,

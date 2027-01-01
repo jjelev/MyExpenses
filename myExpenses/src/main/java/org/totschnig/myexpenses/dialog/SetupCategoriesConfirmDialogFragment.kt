@@ -28,7 +28,6 @@ class SetupCategoriesConfirmDialogFragment : ComposeBaseDialogFragment3() {
 
     @Composable
     override fun ColumnScope.MainContent() {
-
         Category(
             modifier = Modifier.weight(1f),
             category = BundleCompat.getParcelable(
@@ -47,7 +46,7 @@ class SetupCategoriesConfirmDialogFragment : ComposeBaseDialogFragment3() {
                 onClick = {
                     setFragmentResult(IMPORT_OK, Bundle())
                     dismiss()
-                },
+                }
             ) {
                 Text(getString(R.string.menu_import))
             }
@@ -57,6 +56,7 @@ class SetupCategoriesConfirmDialogFragment : ComposeBaseDialogFragment3() {
     companion object {
         private const val KEY_CATEGORY = "category"
         const val IMPORT_OK = "importOK"
+
         fun newInstance(category: DataCategory) = SetupCategoriesConfirmDialogFragment().apply {
             arguments = Bundle().apply {
                 putParcelable(KEY_CATEGORY, category)

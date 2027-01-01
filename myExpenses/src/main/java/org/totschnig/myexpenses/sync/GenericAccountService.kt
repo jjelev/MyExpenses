@@ -41,6 +41,7 @@ import timber.log.Timber
 
 class GenericAccountService : Service() {
     private lateinit var mAuthenticator: Authenticator
+
     override fun onCreate() {
         Timber.i("Service created")
         mAuthenticator = Authenticator(this)
@@ -195,10 +196,8 @@ class GenericAccountService : Service() {
                 CrashHandler.report(it, "Provider", syncAccountName)
             }
 
-        fun getAccountNamesWithEncryption(context: Context): List<Pair<String, Boolean>> = getAccounts(
-            context
-        )
-            .map { account: Account ->
+        fun getAccountNamesWithEncryption(context: Context): List<Pair<String, Boolean>> =
+            getAccounts(context).map { account: Account ->
                 account.name to (
                     AccountManager.get(context)
                         .getUserData(account, KEY_ENCRYPTED) != null

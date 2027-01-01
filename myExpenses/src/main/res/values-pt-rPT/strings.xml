@@ -213,6 +213,10 @@
     <string name="pm_type_neutral">Neutro</string>
     <string name="pref_app_dir_title">Pasta para backups e exportações</string>
     <string name="pref_backup_summary">Cria um backup do banco de dados e das preferências.</string>
+    <string name="pref_digit_system_title">Sistema de dígitos</string>
+    <string name="pref_digit_system_default">Predefinição do idioma</string>
+    <string name="pref_digit_system_latin">Latinos (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Arábico-índicos (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Contagem de usos</string>
     <string name="pref_category_title_export">Exportar</string>
     <string name="pref_category_title_import">Importar</string>
@@ -512,6 +516,12 @@
     <string name="onboarding_step_sync_title">Escolher serviço na nuvem</string>
     <string name="onboarding_sqlcrypt_download_title">Transferir módulo de encriptação</string>
     <string name="onboarding_sqlcrypt_download_message">Encriptar a base de dados requer transferir o módulo de encriptação. Pretende transferi-lo agora?</string>
+    <string name="sqlcrypt_recovery_title">Módulo de encriptação em falta</string>
+    <string name="sqlcrypt_recovery_message">A sua base de dados está encriptada, mas o módulo de encriptação necessário não está instalado. Os seus dados estão seguros e poderá voltar a aceder-lhes assim que o módulo for instalado.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Esta aplicação foi instalada ou atualizada fora do Google Play (%s), o que pode omitir o módulo de encriptação. Atualize ou reinstale a partir do Google Play, ou utilize a versão autónoma do GitHub ou F-Droid.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Se a transferência não estiver disponível, atualize ou reinstale a aplicação a partir do Google Play, ou utilize a versão autónoma do GitHub ou F-Droid.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Abrir no Google Play</string>
+    <string name="sqlcrypt_recovery_downloading">A transferir o módulo de encriptação…</string>
     <string name="onboarding_no_backups_found">Nenhum backup encontrado.</string>
     <string name="onboarding_sync_accounts_available">Existem contas de sincronização disponíveis.</string>
     <string name="onboarding_no_sync_accounts_found">Nenhuma conta de sincronização encontrada.</string>
@@ -1064,4 +1074,8 @@
     <string name="pick_image_intent_chooser_title">Oferecer sempre o seletor de aplicações</string>
     <string name="pref_title_gms_document_scanner">Usar o scanner de documentos</string>
     <string name="inactive_accounts_tooltip_text">As contas marcadas como inativas estão ocultas na lista de contas. Pode geri-las ou voltar a mostrá-las em %1$s &gt; %2$s.</string>
+    <string name="remap_amount">Em todas as transações selecionadas, a quantia será definida como %s.</string>
+    <string name="dialog_title_remap_amount">Definir nova quantia</string>
+    <string name="pref_ocr_crop_title">Recortar imagem</string>
+    <string name="pref_ocr_crop_summary">Recortar ou rodar a imagem capturada antes do reconhecimento de texto</string>
 </resources>

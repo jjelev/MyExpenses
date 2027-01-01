@@ -222,6 +222,10 @@
     <string name="pref_app_dir_title">Фасцикла за резервне копије и извоз</string>
     <string name="pref_auto_fill_summary">Попуни податке из последње трансакције за истог учесника</string>
     <string name="pref_backup_summary">Креирај резервну копију базе података и подешавања.</string>
+    <string name="pref_digit_system_title">Систем цифара</string>
+    <string name="pref_digit_system_default">Подразумевано за језик</string>
+    <string name="pref_digit_system_latin">Латиничне (0-9)</string>
+    <string name="pref_digit_system_arabic_indic">Арапско-индијске (٠\u200E-\u200E٩)</string>
     <string name="pref_sort_order_usages">Број коришћења</string>
     <string name="pref_category_title_export">Извоз</string>
     <string name="pref_category_title_import">Увоз</string>
@@ -526,6 +530,12 @@
     <string name="onboarding_step_sync_title">Изабери позадину у облаку</string>
     <string name="onboarding_sqlcrypt_download_title">Преузми модул за шифровање</string>
     <string name="onboarding_sqlcrypt_download_message">Шифровање базе података захтева преузимање модула за шифровање. Желите ли да га преузмете сада?</string>
+    <string name="sqlcrypt_recovery_title">Недостаје модул за шифровање</string>
+    <string name="sqlcrypt_recovery_message">Ваша база података је шифрована, али потребан модул за шифровање није инсталиран. Ваши подаци су безбедни и моћи ћете поново да им приступите чим се модул инсталира.</string>
+    <string name="sqlcrypt_recovery_third_party_installer_hint">Ова апликација је инсталирана или ажурирана ван Google Play-а (%s), што може изоставити модул за шифровање. Ажурирајте је или поново инсталирајте са Google Play-а, или користите самосталну верзију са GitHub-а или F-Droid-а.</string>
+    <string name="sqlcrypt_recovery_reinstall_hint">Ако преузимање није доступно, ажурирајте или поново инсталирајте апликацију са Google Play-а, или користите самосталну верзију са GitHub-а или F-Droid-а.</string>
+    <string name="sqlcrypt_recovery_open_store_button">Отвори у Google Play-у</string>
+    <string name="sqlcrypt_recovery_downloading">Преузимање модула за шифровање…</string>
     <string name="onboarding_no_backups_found">Нису пронађене резервне копије.</string>
     <string name="onboarding_sync_accounts_available">Доступни су налози за синхронизацију.</string>
     <string name="onboarding_no_sync_accounts_found">Нису пронађени налози за синхронизацију.</string>
@@ -1050,4 +1060,8 @@
     <string name="single_pane_view">Једноструки приказ</string>
     <string name="split_pane_view">Подељени приказ</string>
     <string name="inactive_accounts_tooltip_text">Рачуни означени као неактивни сакривени су са листе рачуна. Можете управљати њима или их поново приказати у %1$s &gt; %2$s.</string>
+    <string name="remap_amount">На свим изабраним трансакцијама износ ће бити постављен на %s.</string>
+    <string name="dialog_title_remap_amount">Постави нови износ</string>
+    <string name="pref_ocr_crop_title">Исеци слику</string>
+    <string name="pref_ocr_crop_summary">Исеците или ротирајте снимљену слику пре препознавања текста</string>
 </resources>

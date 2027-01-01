@@ -34,15 +34,28 @@ import timber.log.Timber
 
 interface SqlCryptProvider {
     fun provideEncryptedDatabase(context: Context): SupportSQLiteOpenHelper.Factory
+
     fun decrypt(context: Context, encrypted: SupportSQLiteDatabase, backupDb: File)
+
     fun encrypt(context: Context, backupFile: File, currentDb: File)
 }
 
 @Module
 open class DataModule {
     companion object {
+        private const val SQLCRYPT_FACTORY_CLASS =
+            "org.totschnig.sqlcrypt.SQLiteOpenHelperFactory"
+
+        val isSqlCryptClassAvailable: Boolean
+            get() = try {
+                Class.forName(SQLCRYPT_FACTORY_CLASS, false, DataModule::class.java.classLoader)
+                true
+            } catch (_: ClassNotFoundException) {
+                false
+            }
+
         val cryptProvider: SqlCryptProvider by lazy {
-            Class.forName("org.totschnig.sqlcrypt.SQLiteOpenHelperFactory")
+            Class.forName(SQLCRYPT_FACTORY_CLASS)
                 .getDeclaredConstructor().newInstance() as SqlCryptProvider
         }
     }
